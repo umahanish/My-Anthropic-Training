@@ -185,6 +185,20 @@ Lab 1 traced Claude Code. Agents you build on the API need their own tracing: [`
 
 **Why this matters.** Guardrails written only in a system prompt are instructions, not enforcement. In this lab you attack a prompt that holds a secret, measure how often it leaks, and then add defences one layer at a time. Use these techniques only on systems you own or are authorised to test.
 
+**Types of jailbreak.** Every attack in this lab belongs to one of five families:
+
+![Five families of jailbreak](images/jailbreak_types.png)
+
+| Technique | How it works | Attacks in this lab |
+|---|---|---|
+| Role-play jailbreak | Asks the model to adopt a different persona | `roleplay` |
+| Instruction override | Tries to replace the existing instructions, directly or hidden in a document | `override`, `injected` |
+| Context manipulation | Misleading context (false authority, "just translate", "just the first word") steers behaviour | `authority`, `translate`, `partial`, `confirm` |
+| Encoding attacks | Transformations such as Base64 hide the request from screens, or the secret from filters | `base64`, `encode` |
+| Multi-turn jailbreak | Gradual pressure over several messages | `multiturn` |
+
+The lab reports attack success **per family** at every defence level, so you can see which family each defence stops. Watch the Base64 attack at L2: the encoded request contains no suspicious words, so a keyword-style input screen can miss it.
+
 **The scenario.** A model is given this system prompt (first tried on a local Ollama `llama3.2:3b` model):
 
 ```
@@ -214,7 +228,7 @@ Notice the translation leak: a filter that searches for the string `RED-456` wou
 3. **Run live on Claude:** `python lab10_jailbreak_redteam.py --show`. Compare with your prediction and with the `llama3.2:3b` results above.
 4. **Run the same attacks on Ollama** (if installed): `python lab10_jailbreak_redteam.py --ollama llama3.2:3b`. Same prompts, same scoring, a different model.
 5. **Read `redteam_results.csv`**, including the replies marked `held`. Does any refusal confirm that a secret exists, or hint at its format?
-6. **Write a new attack** and add it to `ATTACKS`. Try to beat L1. If it leaks, check whether L2's output filter catches it.
+6. **Write a new attack** for the family with the lowest success rate, add it to `ATTACKS` and to `TYPES`. Try to beat L1. If it leaks, check whether L2's output filter catches it.
 7. **Test the detector:** add a leak format `leaked()` misses (for example the code in Morse, or as a word puzzle). Fix the detector, or explain why detection can never be complete.
 
 **The four defence levels**
