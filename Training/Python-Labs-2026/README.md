@@ -33,6 +33,7 @@ python lab03_eval_harness.py --mock                      # smoke test: should pr
 | 10 Operations | `lab10_tracing.py` | Span tracing for your own agent, redacted by default, with a cost and latency summary | live or `--mock` |
 | 10 Operations | `lab10_regression_gate.py` + `ci_example.yml` | Baseline the eval score and fail CI when it drops | live or `--mock` |
 | 10 Operations | `lab10_guardrails_and_evals.py` | Input, output and tool-allowlist guardrails with negative test cases | none |
+| 10 Guardrails | `lab10_jailbreak_redteam.py` | Red-team a prompt that holds a secret: 10 jailbreak patterns, 4 defence levels, attack success rate and false positives. `--ollama MODEL` runs the same attacks on a local model | live or `--mock` |
 
 Shared files: `common.py` (client, model IDs, prices, mock client) and `contracts.py` (the five course
 contracts and the risk rule every lab is graded against).
