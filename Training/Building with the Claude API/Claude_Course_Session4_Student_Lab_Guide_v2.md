@@ -45,15 +45,13 @@ This is your copy — basic theory plus labs, building directly on Module 3. Sam
     }'
    ```
 
-   For windows:
-   ```
+For windows:
+---
 step 1:
 $env:ANTHROPIC_API_KEY = Read-Host "Enter Anthropic API key" -AsSecureString | ForEach-Object {
     [Runtime.InteropServices.Marshal]::PtrToStringAuto(
         [Runtime.InteropServices.Marshal]::SecureStringToBSTR($_))
 }
-
-
 
 step 2:
 
@@ -65,11 +63,10 @@ curl.exe "https://api.anthropic.com/v1/messages" `
   -H "anthropic-version: 2023-06-01" `
   -H "content-type: application/json" `
   --data-binary "@body.json"
-  ---
-
+---
 2. Compare the raw JSON response to what the Workbench showed you — same shape, no SDK in between.
 
----
+
 
 ## 2. Multi-Turn Conversations & Context Windows
 
