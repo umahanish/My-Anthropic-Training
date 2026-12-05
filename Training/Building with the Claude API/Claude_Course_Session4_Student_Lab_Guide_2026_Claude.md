@@ -44,6 +44,26 @@ This is your copy — basic theory plus labs, building directly on Module 3. Sam
         ]
     }'
    ```
+For windows:
+---
+step 1:
+$env:ANTHROPIC_API_KEY = Read-Host "Enter Anthropic API key" -AsSecureString | ForEach-Object {
+    [Runtime.InteropServices.Marshal]::PtrToStringAuto(
+        [Runtime.InteropServices.Marshal]::SecureStringToBSTR($_))
+}
+
+step 2:
+
+$json = '{"model":"claude-sonnet-5-5","max_tokens":300,"messages":[{"role":"user","content":"What should I check first when a vendor contract is about to auto-renew?"}]}'
+[System.IO.File]::WriteAllText("$PWD\body.json", $json)
+
+curl.exe "https://api.anthropic.com/v1/messages" `
+  -H "x-api-key: $env:ANTHROPIC_API_KEY" `
+  -H "anthropic-version: 2023-06-01" `
+  -H "content-type: application/json" `
+  --data-binary "@body.json"
+---
+
 2. Compare the raw JSON response to what the Workbench showed you — same shape, no SDK in between.
 
 ---
