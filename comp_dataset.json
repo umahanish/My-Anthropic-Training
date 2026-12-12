@@ -1,17 +1,17 @@
 [
   {
-    "task": "Parse an AWS CloudWatch log entry and extract the timestamp, log level, and message using a regular expression",
+    "task": "Parse an AWS S3 bucket name from a full S3 URI (e.g., 's3://my-bucket-name/path/to/object') and extract just the bucket name",
     "format": "regex",
-    "solution_criteria": "The regex should correctly capture timestamp in ISO 8601 format, log level (INFO, ERROR, WARN, DEBUG), and the remaining message text from a standard CloudWatch log line"
+    "solution_criteria": "Should correctly extract bucket names from various S3 URI formats, handling URIs with and without trailing paths. Must work with standard AWS bucket naming conventions (lowercase, hyphens, numbers)"
   },
   {
-    "task": "Create a Python function that takes an AWS S3 bucket name and key, then returns a formatted S3 URI (s3://bucket/key)",
-    "format": "python",
-    "solution_criteria": "The function should accept bucket name and key as parameters, handle edge cases like trailing slashes, and return a properly formatted S3 URI string"
-  },
-  {
-    "task": "Generate a JSON policy document for an AWS IAM role that allows read-only access to a specific S3 bucket",
+    "task": "Create a JSON policy document for an AWS IAM role that grants read-only access to a specific S3 bucket",
     "format": "json",
-    "solution_criteria": "The JSON should be a valid IAM policy with proper structure including Effect, Action, Resource fields, allowing s3:GetObject and s3:ListBucket permissions for a specified bucket ARN"
+    "solution_criteria": "Must include proper JSON structure with Version, Statement, Effect, Action, and Resource fields. Actions should be limited to s3:GetObject and s3:ListBucket. Resource ARN should reference the bucket correctly"
+  },
+  {
+    "task": "Write a Python function that validates an AWS access key format (20 alphanumeric characters starting with 'AKIA') and returns True if valid, False otherwise",
+    "format": "python",
+    "solution_criteria": "Function should validate the correct length (20 characters), prefix 'AKIA', and character composition (alphanumeric only). Should handle edge cases like None or empty strings gracefully"
   }
 ]

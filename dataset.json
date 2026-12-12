@@ -1,14 +1,14 @@
 [
   {
-    "task": "Parse an AWS S3 bucket name from an S3 URI like 's3://my-bucket-name/path/to/file.txt'",
+    "task": "Parse an AWS S3 bucket name from a full S3 URI (e.g., s3://my-bucket-name/path/to/file.txt) and extract just the bucket name",
     "format": "regex"
   },
   {
-    "task": "Create a CloudFormation template JSON object that defines an S3 bucket with versioning enabled",
+    "task": "Generate a valid AWS IAM policy JSON document that allows read-only access to a specific S3 bucket",
     "format": "json"
   },
   {
-    "task": "Write a Python function that validates if an AWS IAM user name follows AWS naming conventions (3-64 characters, alphanumeric and allowed special characters)",
+    "task": "Write a Python function that takes an AWS region name and returns the corresponding S3 endpoint URL",
     "format": "python"
   }
 ]

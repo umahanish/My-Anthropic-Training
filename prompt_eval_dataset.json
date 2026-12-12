@@ -1,11 +1,11 @@
 [
   {
-    "task": "Write a Python function that extracts the AWS region from an S3 bucket URL. For example, 'https://my-bucket.s3.us-west-2.amazonaws.com' should return 'us-west-2'."
+    "task": "Write a Python function that extracts the AWS account ID from an ARN string. The function should take an ARN like 'arn:aws:s3:::my-bucket' or 'arn:aws:iam::123456789012:role/MyRole' and return the account ID if present, or None if not found."
   },
   {
-    "task": "Create a JSON object that represents an AWS IAM policy allowing a user to read and list objects from a specific S3 bucket named 'my-data-bucket'."
+    "task": "Create a JSON policy document that grants an IAM user read-only access to objects in a specific S3 bucket named 'my-data-bucket'. The policy should allow ListBucket and GetObject actions only."
   },
   {
-    "task": "Write a regular expression that validates an AWS access key ID format. AWS access keys start with 'AKIA' followed by 16 alphanumeric characters (e.g., 'AKIAIOSFODNN7EXAMPLE')."
+    "task": "Write a regular expression that matches valid AWS EC2 instance IDs. Valid instance IDs follow the pattern of 'i-' followed by 8 or 17 hexadecimal characters (e.g., 'i-1234567890abcdef0')."
   }
 ]
