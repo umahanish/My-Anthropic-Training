@@ -39,11 +39,12 @@ def main() -> int:
         print(f"FAIL  the run did not finish: {problem_declined or problem_approved}")
         print("      Finish the TODOs, then run: python triage_starter.py --mock")
         return 1
-    checks = []
-    checks.append(("Routing: all 5 tickets classified as expected", declined[0] == 5))
-    checks.append(("Evaluator-optimizer: both P1 status updates pass the checks", declined[1] == 2))
-    checks.append(("Human in the loop: nobody paged when approval is declined", declined[2] == 0))
-    checks.append(("Human in the loop: both P1 incidents paged when approved", approved[2] == 2))
+    checks = [
+        ("Routing: all 5 tickets classified as expected", declined[0] == 5),
+        ("Evaluator-optimizer: both P1 status updates pass the checks", declined[1] == 2),
+        ("Human in the loop: nobody paged when approval is declined", declined[2] == 0),
+        ("Human in the loop: both P1 incidents paged when approved", approved[2] == 2),
+    ]
     for name, ok in checks:
         print(f"{'PASS' if ok else 'FAIL'}  {name}")
     passed = sum(ok for _, ok in checks)

@@ -77,30 +77,37 @@ def grade(client, draft: str, round_no: int) -> dict:
                        messages=[{"role": "user", "content": f"{RUBRIC}\n<task>{TASK}</task>\n<email>{draft}</email>"}]))
 
 
+def evaluate(client, draft: str, round_no: int) -> list[str]:
+    """Code checks first (cheap and exact); the model grader only runs if they all pass."""
+    feedback = code_checks(draft)
+    if feedback:
+        print("Code checks FAILED (no grader call needed):")
+    else:
+        verdict = grade(client, draft, round_no)
+        feedback = [] if verdict["pass"] else verdict["feedback"] or ["The grader failed it without a reason."]
+        print("Code checks passed. Grader: " + ("FAIL" if feedback else "PASS"))
+    for line in feedback:
+        print(f"  - {line}")
+    print()
+    return feedback
+
+
 def main() -> None:
     banner("Lab 6: evaluator-optimizer")
     client = make_client(mock_script, latency=0.3)
     rounds = int(option("--rounds", "3"))
-    draft, feedback, passed, round_no = "", [], False, 0
-    for round_no in range(1, rounds + 1):
-        draft = generate(client, round_no, draft, feedback)
-        print(f"--- Round {round_no} draft ({len(draft.split())} words)\n{draft}\n")
-        feedback = code_checks(draft)
-        if feedback:
-            print("Code checks FAILED (no grader call needed):")
-        else:
-            verdict = grade(client, draft, round_no)
-            feedback = [] if verdict["pass"] else verdict["feedback"] or ["The grader failed it without a reason."]
-            print("Code checks passed. Grader: " + ("PASS" if not feedback else "FAIL"))
-        for f in feedback:
-            print(f"  - {f}")
-        print()
+    draft, feedback, used = "", [], 0
+    while used < rounds:
+        used += 1
+        draft = generate(client, used, draft, feedback)
+        print(f"--- Round {used} draft ({len(draft.split())} words)\n{draft}\n")
+        feedback = evaluate(client, draft, used)
         if not feedback:
-            passed = True
             break
+    passed = not feedback
     if not passed:
         print(f"STOPPED after {rounds} round(s) without a pass. A person should finish this draft.")
-    print(f"CHECKPOINT passed: {'yes' if passed else 'no'} after {round_no} round(s) of at most {rounds}")
+    print(f"CHECKPOINT passed: {'yes' if passed else 'no'} after {used} round(s) of at most {rounds}")
     if passed and code_checks(draft):
         raise LabError("A draft passed while a code check still fails.")
 
