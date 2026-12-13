@@ -142,11 +142,12 @@ def main() -> None:
 
 
 # ------------------------------------------------------------------ offline stand-in for Claude
+MOCK_QUESTION = "When must we cancel, and how urgent is it?"
 MOCK_PLAN = [
-    {"vendor": "Nimbus Cloud Services", "question": "When must we cancel, and how urgent is it?"},
-    {"vendor": "BrightPath Security Solutions", "question": "When must we cancel, and how urgent is it?"},
-    {"vendor": "Vertex Networking Group", "question": "When must we cancel, and how urgent is it?"},
-    {"vendor": "Orion Data Systems", "question": "When must we cancel, and how urgent is it?"},
+    {"vendor": "Nimbus Cloud Services", "question": MOCK_QUESTION},
+    {"vendor": "BrightPath Security Solutions", "question": MOCK_QUESTION},
+    {"vendor": "Vertex Networking Group", "question": MOCK_QUESTION},
+    {"vendor": "Orion Data Systems", "question": MOCK_QUESTION},
 ]
 MOCK_BRIEF = ("Two contracts need action this month: Nimbus Cloud Services and BrightPath Security Solutions both "
               "have to be cancelled by 26 August (25 days left) or they renew. Vertex Networking Group follows on "

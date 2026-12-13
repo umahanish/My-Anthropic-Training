@@ -17,25 +17,21 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LABS, CAPSTONE, MANAGED = HERE / "labs", HERE / "capstone", HERE / "managed_agents"
 
-# (folder, script, extra args, text the output must contain)
-CASES = [
-    (LABS, "lab1_agent_loop.py", [], "answer matches: yes"),
-    (LABS, "lab1_agent_loop.py", ["--max-steps", "1"], "STOPPED"),
-    (LABS, "lab1_agent_loop.py", ["--break-tool"], "couldn't read"),
-    (LABS, "lab2_prompt_chaining.py", [], "risk labels correct: 5/5"),
-    (LABS, "lab2_prompt_chaining.py", ["--bad-input"], "GATE FAILED"),
-    (LABS, "lab3_routing.py", [], "routes as expected: 6/6"),
-    (LABS, "lab3_routing.py", ["--threshold", "0.5"], "routes as expected: 5/6"),
-    (LABS, "lab4_parallelization.py", [], "voting majority YES at 100% agreement"),
-    (LABS, "lab4_parallelization.py", ["--tricky"], "LOW AGREEMENT"),
-    (LABS, "lab5_orchestrator_workers.py", [], "gate rejected 1 | workers correct 3/3"),
-    (LABS, "lab5_orchestrator_workers.py", ["--no-gate"], "UNVERIFIED"),
-    (LABS, "lab6_evaluator_optimizer.py", [], "passed: yes after 2 round(s)"),
-    (LABS, "lab6_evaluator_optimizer.py", ["--rounds", "1"], "STOPPED after 1 round"),
-    (LABS, "lab7_human_approval.py", ["--approve", "all"], "notices sent 2 | write calls 2 | every write passed"),
-    (LABS, "lab7_human_approval.py", ["--approve", "none"], "notices sent 0 | write calls 2 | every write passed"),
-    (CAPSTONE, "triage_solution.py", ["--approve", "all"], "classified 5/5 | P1 updates passing checks 2/2 | pages sent 2"),
-]
+# script -> list of (extra args, text the output must contain)
+LAB_CASES = {
+    "lab1_agent_loop.py": [([], "answer matches: yes"), (["--max-steps", "1"], "STOPPED"),
+                           (["--break-tool"], "couldn't read")],
+    "lab2_prompt_chaining.py": [([], "risk labels correct: 5/5"), (["--bad-input"], "GATE FAILED")],
+    "lab3_routing.py": [([], "routes as expected: 6/6"), (["--threshold", "0.5"], "routes as expected: 5/6")],
+    "lab4_parallelization.py": [([], "voting majority YES at 100% agreement"), (["--tricky"], "LOW AGREEMENT")],
+    "lab5_orchestrator_workers.py": [([], "gate rejected 1 | workers correct 3/3"), (["--no-gate"], "UNVERIFIED")],
+    "lab6_evaluator_optimizer.py": [([], "passed: yes after 2 round(s)"), (["--rounds", "1"], "STOPPED after 1 round")],
+    "lab7_human_approval.py": [(["--approve", "all"], "notices sent 2 | write calls 2 | every write passed"),
+                               (["--approve", "none"], "notices sent 0 | write calls 2 | every write passed")],
+}
+CASES = [(LABS, script, args, expect) for script, cases in LAB_CASES.items() for args, expect in cases]
+CASES.append((CAPSTONE, "triage_solution.py", ["--approve", "all"],
+              "classified 5/5 | P1 updates passing checks 2/2 | pages sent 2"))
 OTHER = [
     (MANAGED, "run_session.py", ["--dry-run"], "dry run printed 5 steps"),
     (CAPSTONE, "check_capstone.py", ["--solution"], "capstone 4/4 checks passed"),

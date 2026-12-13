@@ -18,25 +18,28 @@ TARGET = "triage_solution.py" if "--solution" in sys.argv else "triage_starter.p
 PATTERN = re.compile(r"CHECKPOINT classified (\d+)/5 \| P1 updates passing checks (\d+)/2 \| pages sent (\d+)")
 
 
-def run_once(approve: str) -> tuple[int, int, int] | str:
+def run_once(approve: str) -> tuple[tuple[int, int, int] | None, str]:
+    """Return (counts, problem): counts is None when the run printed no checkpoint line."""
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     done = subprocess.run([sys.executable, TARGET, "--mock", "--approve", approve], cwd=HERE, env=env,
                           capture_output=True, text=True, timeout=120)
     found = PATTERN.search(done.stdout)
     if not found:
         tail = (done.stdout + done.stderr).strip().splitlines()[-3:]
-        return "no checkpoint line. Last output: " + " | ".join(tail)
-    return tuple(int(x) for x in found.groups())
+        return None, "no checkpoint line. Last output: " + " | ".join(tail)
+    classified, updates, pages = (int(x) for x in found.groups())
+    return (classified, updates, pages), ""
 
 
 def main() -> int:
     print(f"Grading {TARGET} (mock mode)\n")
-    declined, approved = run_once("none"), run_once("all")
-    checks = []
-    if isinstance(declined, str) or isinstance(approved, str):
-        print(f"FAIL  the run did not finish: {declined if isinstance(declined, str) else approved}")
+    declined, problem_declined = run_once("none")
+    approved, problem_approved = run_once("all")
+    if declined is None or approved is None:
+        print(f"FAIL  the run did not finish: {problem_declined or problem_approved}")
         print("      Finish the TODOs, then run: python triage_starter.py --mock")
         return 1
+    checks = []
     checks.append(("Routing: all 5 tickets classified as expected", declined[0] == 5))
     checks.append(("Evaluator-optimizer: both P1 status updates pass the checks", declined[1] == 2))
     checks.append(("Human in the loop: nobody paged when approval is declined", declined[2] == 0))

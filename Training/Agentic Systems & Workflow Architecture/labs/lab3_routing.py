@@ -96,7 +96,7 @@ def main() -> None:
     print(f"Cost: ${actual:.4f} {mode}. Run with and without --no-router to compare.")
     if not flag("--no-router"):
         print(f"CHECKPOINT routes as expected: {matched}/{len(REQUESTS)}")
-        if threshold == 0.7 and matched != len(REQUESTS):
+        if abs(threshold - 0.7) < 1e-9 and matched != len(REQUESTS):
             raise LabError("Some requests took an unexpected route. Read each category's definition in CLASSIFY_PROMPT.")
 
 

@@ -81,7 +81,7 @@ def main() -> None:
     banner("Lab 6: evaluator-optimizer")
     client = make_client(mock_script, latency=0.3)
     rounds = int(option("--rounds", "3"))
-    draft, feedback, passed = "", [], False
+    draft, feedback, passed, round_no = "", [], False, 0
     for round_no in range(1, rounds + 1):
         draft = generate(client, round_no, draft, feedback)
         print(f"--- Round {round_no} draft ({len(draft.split())} words)\n{draft}\n")

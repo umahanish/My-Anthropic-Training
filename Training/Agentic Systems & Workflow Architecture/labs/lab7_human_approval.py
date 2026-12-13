@@ -173,8 +173,8 @@ def mock_script(kw: dict):
     sends = results[1:]
     done = sum(not r.get("is_error") for r in sends)
     if done == len(sends):
-        return (f"Done: I sent cancellation notices for both HIGH-risk contracts, Nimbus Cloud Services and "
-                f"BrightPath Security Solutions. Both had 25 days left before their 26 August deadline.")
+        return ("Done: I sent cancellation notices for both HIGH-risk contracts, Nimbus Cloud Services and "
+                "BrightPath Security Solutions. Both had 25 days left before their 26 August deadline.")
     if done == 0:
         return ("I did not send any notices: both were declined, so I did not retry them. Nimbus Cloud Services and "
                 "BrightPath Security Solutions will renew unless someone sends notice by 26 August.")
