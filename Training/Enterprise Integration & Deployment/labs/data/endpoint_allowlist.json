@@ -1,0 +1,4 @@
+{
+  "_note": "Domains a skill may call without a security review. Your security team owns this list.",
+  "allowed_domains": ["docs.claude.com", "platform.claude.com", "api.anthropic.com", "github.com"]
+}

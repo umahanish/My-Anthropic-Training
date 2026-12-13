@@ -1,0 +1,24 @@
+{
+  "_note": "What four connected sources hold, and who may read each item in the source itself. Names are made up.",
+  "users": {
+    "priya": {"groups": ["finance", "all-staff"]},
+    "dev": {"groups": ["engineering", "all-staff"]},
+    "sam": {"groups": ["all-staff"]}
+  },
+  "documents": [
+    {"id": "drive-01", "source": "google_drive", "title": "Nimbus contract renewal notes",
+     "text": "Nimbus Cloud Services renews on 1 March. Notice is due 60 days before renewal.", "readers": ["finance"]},
+    {"id": "drive-02", "source": "google_drive", "title": "Company holiday calendar",
+     "text": "Offices close on National Day and for two days at Eid.", "readers": ["all-staff"]},
+    {"id": "slack-01", "source": "slack", "title": "#finance: Nimbus renewal",
+     "text": "Should we renew Nimbus or move storage to the new vendor? Price goes up 8 percent.", "readers": ["finance"]},
+    {"id": "slack-02", "source": "slack", "title": "#general: PTO reminder",
+     "text": "Reminder: book PTO in the HR portal two weeks ahead. See the PTO policy on the HR wiki.", "readers": ["all-staff"]},
+    {"id": "github-01", "source": "github", "title": "billing-service/README.md",
+     "text": "The billing service calls the Nimbus storage API for invoice archives.", "readers": ["engineering"]},
+    {"id": "hrwiki-01", "source": "hr_wiki", "title": "PTO policy",
+     "text": "Full-time staff get 30 days of PTO a year. Unused PTO carries over up to 5 days.", "readers": ["all-staff"]},
+    {"id": "hrwiki-02", "source": "hr_wiki", "title": "Salary bands 2027",
+     "text": "Confidential: salary bands by grade for 2027, approved by the board.", "readers": ["hr"]}
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "_note": "Worked example for the capstone: Northwind Logistics' pilot, in the Lab 2 format. Each group has two or three sample members standing in for the real headcount.",
+  "org": {
+    "features": {
+      "chat": true,
+      "claude_code": true,
+      "web_search": true,
+      "enterprise_search": true,
+      "cowork": false
+    },
+    "connectors": {
+      "google_drive": "always_allow",
+      "slack": "always_allow",
+      "github": "always_allow",
+      "gmail": "always_ask"
+    },
+    "spend_limit_usd": 30000
+  },
+  "roles": {
+    "engineering": {
+      "capabilities": [
+        "chat",
+        "claude_code",
+        "web_search"
+      ],
+      "permissions": {},
+      "connectors": {
+        "github": "always_allow",
+        "slack": "always_allow"
+      }
+    },
+    "finance": {
+      "capabilities": [
+        "chat",
+        "enterprise_search"
+      ],
+      "permissions": {
+        "Analytics": "view"
+      },
+      "connectors": {
+        "google_drive": "always_allow",
+        "slack": "always_allow"
+      }
+    },
+    "claude_code_only": {
+      "capabilities": [
+        "claude_code"
+      ],
+      "permissions": {},
+      "connectors": {}
+    },
+    "it_admin": {
+      "capabilities": [
+        "chat"
+      ],
+      "permissions": {
+        "Billing": "manage",
+        "Libraries": "manage",
+        "Identity & Access": "view"
+      },
+      "connectors": {}
+    },
+    "everyone": {
+      "capabilities": [
+        "chat",
+        "web_search"
+      ],
+      "permissions": {},
+      "connectors": {
+        "google_drive": "always_ask"
+      }
+    }
+  },
+  "groups": {
+    "Engineering": {
+      "roles": [
+        "engineering"
+      ],
+      "spend_limit_usd": 400
+    },
+    "Finance": {
+      "roles": [
+        "finance"
+      ],
+      "spend_limit_usd": 150
+    },
+    "Finance Analysts": {
+      "roles": [
+        "claude_code_only"
+      ]
+    },
+    "IT Admins": {
+      "roles": [
+        "it_admin"
+      ],
+      "spend_limit_usd": 100
+    },
+    "Everyone else": {
+      "roles": [
+        "everyone"
+      ],
+      "spend_limit_usd": 50
+    }
+  },
+  "members": {
+    "eng-01": {
+      "role": "Custom",
+      "groups": [
+        "Engineering"
+      ],
+      "team": "Engineering"
+    },
+    "eng-02": {
+      "role": "Custom",
+      "groups": [
+        "Engineering"
+      ],
+      "team": "Engineering"
+    },
+    "fin-01": {
+      "role": "Custom",
+      "groups": [
+        "Finance"
+      ],
+      "team": "Finance"
+    },
+    "fin-02": {
+      "role": "Custom",
+      "groups": [
+        "Finance"
+      ],
+      "team": "Finance"
+    },
+    "fin-quant-01": {
+      "role": "Custom",
+      "groups": [
+        "Finance",
+        "Finance Analysts"
+      ],
+      "team": "Finance analysts"
+    },
+    "fin-quant-02": {
+      "role": "Custom",
+      "groups": [
+        "Finance",
+        "Finance Analysts"
+      ],
+      "team": "Finance analysts"
+    },
+    "it-01": {
+      "role": "Custom",
+      "groups": [
+        "IT Admins"
+      ],
+      "team": "IT Admins"
+    },
+    "staff-01": {
+      "role": "Custom",
+      "groups": [
+        "Everyone else"
+      ],
+      "team": "Everyone else"
+    },
+    "staff-02": {
+      "role": "Custom",
+      "groups": [
+        "Everyone else"
+      ],
+      "team": "Everyone else"
+    },
+    "staff-03": {
+      "role": "Custom",
+      "groups": [
+        "Everyone else"
+      ],
+      "team": "Everyone else"
+    },
+    "cio": {
+      "role": "Primary Owner",
+      "groups": [],
+      "team": "Owners"
+    }
+  }
+}

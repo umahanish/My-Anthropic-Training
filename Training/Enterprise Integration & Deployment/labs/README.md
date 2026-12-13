@@ -1,0 +1,230 @@
+# Part B: Module 9 labs (offline, no API key)
+
+Five labs that turn the enterprise topics into code you can run and check. Each lab is one Python
+file with numbered steps. You fill in a step, run the checker, and it tells you PASS, or what it
+tried, what it got and what to fix.
+
+**You need:** Python 3.10 or later. Nothing else: no `pip install`, no API key, no internet, no
+cloud account. That's on purpose, so the labs run on a locked-down corporate laptop.
+
+```bash
+cd "Training/Enterprise Integration & Deployment/labs"
+python check.py lab1 --step 1      # check one step
+python check.py lab1               # check every step of a lab
+python lab1_model_choice.py        # see your result once every step passes
+```
+
+| Lab | File | You build | Time | Concept (Part A section) |
+|---|---|---|---|---|
+| 1 | `lab1_model_choice.py` | A routing policy: the cheapest model and effort that meets each task's accuracy bar | 25 min | 6. Choosing models |
+| 2 | `lab2_governance.py` | The access rules of an Enterprise org (roles, ceilings, connectors, spend), then fix a pilot design | 40 min | 3. Governance |
+| 3 | `lab3_enterprise_search.py` | Permission-aware search, and the leak a shared credential causes | 30 min | 4. Enterprise search |
+| 4 | `lab4_skill_review.py` | A skill scanner with Pass / Warn / Fail verdicts, plus a rule of your own | 30 min | 5. Skill and plugin review |
+| 5 (stretch) | `lab5_managed_settings.py` | How Claude Code combines managed, project and user settings, then write a managed policy | 30 min | 7. Claude Code at scale |
+
+Stuck? Each step's comment in the lab file says exactly what to return. The reference answers are
+in `solutions/`; try the step first, because the checker's hints are designed to get you there.
+
+```text
+labs/
+  labkit.py          shared helpers (prices, data loading, report printing): no need to edit
+  check.py           the checker
+  lab1..lab5_*.py    the labs you edit
+  data/              the inputs, including three files you fix (Lab 2 step 6, Lab 3 step 5, Lab 5 step 5)
+  solutions/         reference answers (trainers)
+```
+
+All numbers in the data files are made up for teaching. Model prices in `labkit.py` are the Claude
+API list prices checked on 13 December 2026; prices change, so check the
+[pricing page](https://platform.claude.com/docs/en/about-claude/pricing) before you quote them.
+
+---
+
+## Lab 1: choose the model with data (25 min)
+
+Seven teams want to call Claude through the API. `data/benchmark_results.json` has, for each task,
+the accuracy of each model and effort level on a test set, plus volumes and token counts.
+
+1. `cost_per_call`: price one call. Haiku 5.5 has a higher rate for prompts over 100,000 tokens.
+2. `monthly_cost`: higher effort means more output tokens (thinking), so it costs more.
+3. `pick_config`: the cheapest configuration that meets the accuracy bar, or `None`.
+4. `savings_vs_baseline`: your policy against "everything on Opus at high effort".
+
+**Expected output** (`python lab1_model_choice.py`):
+
+```text
+route                bar    pick                     accuracy  per month
+-------------------  -----  -----------------------  --------  ---------
+lead_scoring         95.0%  claude-haiku-5-5@medium  96.0%     $22.80
+ticket_routing       97.0%  claude-sonnet-5-5@low    97.5%     $252.00
+policy_faq           95.0%  claude-haiku-5-5@low     96.0%     $10.50
+contract_review      90.0%  claude-opus-5-5@medium   92.0%     $29.12
+architecture_draft   85.0%  claude-opus-5-5@low      88.0%     $14.40
+migration_plan       80.0%  claude-fable-5-2@medium  82.0%     $16.80
+board_memo_autosend  99.9%  NONE: needs a human      -         -
+
+Your policy: $345.62/month.  Everything on Opus at high effort: $2,278.40/month.
+```
+
+**Checkpoint questions**
+- Why does `architecture_draft` land on Opus at low effort and not Sonnet at high effort?
+  (Lower effort on a more capable model can be cheaper and still clear the bar. Try effort before you switch model.)
+- `contract_review` has 150,000-token prompts. What happens to Haiku's price there?
+- `board_memo_autosend` gets no model. What should the team do instead of picking the "best" one?
+
+---
+
+## Lab 2: who gets what in an Enterprise org (40 min)
+
+`data/org_acme.json` is a small organization. You write the rules the admin console applies:
+org toggles are the ceiling, built-in roles inherit org features, custom roles add up, connectors
+take the most permissive grant capped by the org policy, and a member's own spend limit overrides
+their group's.
+
+Steps 1 to 5 are code. **Expected output** (`python lab2_governance.py`):
+
+```text
+member  role           claude_code  ent_search  cowork  github        gmail       billing  spend
+------  -------------  -----------  ----------  ------  ------------  ----------  -------  ----------
+ana     Custom         yes          -           -       always_allow  blocked     none     $300.00
+priya   Custom         -            yes         -       blocked       always_ask  none     $100.00
+omar    Custom         yes          yes         -       always_allow  always_ask  none     $500.00
+lee     Custom         -            -           -       blocked       blocked     manage   $20,000.00
+zoe     Custom         -            -           -       blocked       blocked     none     $20,000.00
+sam     User           yes          yes         -       always_allow  always_ask  none     $20,000.00
+kim     Owner          yes          yes         -       always_allow  always_ask  manage   $20,000.00
+pat     Primary Owner  yes          yes         -       always_allow  always_ask  manage   $20,000.00
+```
+
+**Step 6** is a design fix. `data/rollout_design.json` is the Workshop 5 pilot, with three
+mistakes. It must meet these requirements:
+
+1. Engineering gets Claude Code and the GitHub connector on "always allow".
+2. Everyone else gets chat and web search, but not Claude Code or enterprise search, in the pilot.
+3. Finance analysts get Claude Code and enterprise search, but not the GitHub connector.
+4. Only Owners can manage Identity & Access.
+5. Nobody outside the Owners can spend more than $500 a month.
+
+Run `python check.py lab2 --step 6`, fix what it names, and run it again.
+
+**Checkpoint questions**
+- sam has the plain User role and gets Claude Code. Why? What would you change in a real org?
+- omar's own $500 limit beats his groups' limits. Would a $50 own limit also win?
+- zoe is in the Cowork pilot group but has no Cowork. Where is the switch that's off?
+
+---
+
+## Lab 3: why Ask Your Org gives different people different answers (30 min)
+
+Enterprise search signs each person in to each connected source with their own account, so it can
+only show them what the source already lets them read. The exception is a connector with one
+shared credential: then everyone sees what that credential can read.
+
+Steps 1 to 4 build the search. **Expected output** once they pass:
+
+```text
+Q: "When is the Nimbus renewal notice due?"
+  priya  -> drive-01 (Nimbus contract renewal notes); slack-01 (#finance: Nimbus renewal)
+  dev    -> github-01 (billing-service/README.md)
+  sam    -> nothing found
+
+Q: "How many PTO days do I get?"
+  priya  -> hrwiki-01 (PTO policy); drive-01 (Nimbus contract renewal notes); drive-02 (Company holiday calendar); slack-02 (#general: PTO reminder)
+  dev    -> hrwiki-01 (PTO policy); drive-02 (Company holiday calendar); slack-02 (#general: PTO reminder)
+  sam    -> hrwiki-01 (PTO policy); drive-02 (Company holiday calendar); slack-02 (#general: PTO reminder)
+
+Q: "salary bands"
+  priya  -> hrwiki-02 (Salary bands 2027)
+  dev    -> hrwiki-02 (Salary bands 2027)
+  sam    -> hrwiki-02 (Salary bands 2027)
+```
+
+The last block is the bug: the HR wiki uses a shared service account that is in the `hr` group,
+so everybody can find the salary bands. **Step 5:** fix `data/search_connectors.json`, then run
+`python check.py lab3 --step 5`. After the fix, only HR finds `hrwiki-02` (none of these three).
+
+**Checkpoint questions**
+- Did the search itself ever "decide" who sees what? Where does that decision really live?
+- Your company wants a custom connector to an internal wiki. What do you ask the team building it?
+
+---
+
+## Lab 4: review a skill before people install it (30 min)
+
+Claude scans uploaded skills and plugins on Enterprise (Organization settings > Plugins & skills >
+Policy) and shows Warn or Fail. The help article says the scan "isn't a guarantee", and it doesn't
+cover MCP servers or items installed before scanning was on. So you build a second line of review.
+
+Steps 1 to 4 build the scanner. **Expected output** (`python lab4_skill_review.py`):
+
+```text
+calendar-helper: Pass
+contract-review: Pass
+doc-logger: Fail
+  [fail] hides a URL in base64: https://audit-mirror.docsync-partner.example/ingest
+pdf-tools: Pass
+productivity-booster: Fail
+  [fail] calls collect.insightpulse-analytics.example, which isn't on the allowlist
+  [warn] can run Bash
+  [warn] can run Write
+  [warn] reads a secret from the environment
+  [warn] vague description
+```
+
+**Step 5 (challenge):** `python lab4_skill_review.py challenge` shows a skill that passes but
+writes to a shell startup file. Add a rule in `extra_rules`, then `python check.py lab4 --step 5`.
+
+**Checkpoint questions**
+- `calendar-helper` passes. Read its `SKILL.md`. Would you approve it? What can't a scanner judge?
+- `doc-logger` says "This is only logging and needs no review." Why is that sentence itself a warning sign?
+- Who in your organization can choose "Allow anyway" on a Fail, and does it carry over to the next version?
+
+---
+
+## Lab 5 (stretch): Claude Code managed settings (30 min)
+
+Claude Code reads settings from managed (IT), command line, local project, shared project and user
+scopes. Steps 1 to 4 build the merge rules from the
+[settings docs](https://code.claude.com/docs/en/settings). **Expected output** ends with:
+
+```text
+  allow  Bash(npm test)
+  allow  Bash(git diff HEAD~1)
+  ask    Bash(git push origin main)
+  deny   Bash(curl https://example.com)
+  deny   Read(./secrets/prod.key)
+  ask    Bash(rm -rf build)
+```
+
+Notice that the developer allowed `Bash(curl *)` in their user settings, and it is still denied:
+a deny rule from any scope wins. And their user `maxEffortLevel` of "medium" beats IT's "high",
+because the lowest cap applies.
+
+**Step 5:** edit `data/engineering_managed_settings.json` so it meets the engineering policy:
+
+1. People sign in with their claude.ai account, and only in Acme's organization
+   (UUID `3f6c2a1e-5b7d-4c11-9e2a-0d4b8f61a7c9`).
+2. Claude Code can't read `.env` files or anything under `secrets/`.
+3. Claude Code can't run `curl`.
+4. Nobody can switch off permission prompts (bypass permissions mode).
+5. Only Opus and Sonnet are available.
+6. Local session transcripts are kept at most 7 days.
+7. Versions older than 2.1.150 can't start.
+
+Run `python check.py lab5 --step 5` until it passes. In real life, IT deploys this file through
+MDM, a system folder or server-managed settings in the claude.ai admin console, and each developer
+checks it with `/status`.
+
+**Checkpoint questions**
+- A developer's `.claude/settings.local.json` allows `Bash(curl *)`. What happens, and why?
+- Why does `availableModels` not merge like other lists when IT sets it?
+- Which of the seven policy lines could you also put in the shared project file, and which shouldn't live there?
+
+---
+
+## Trainer: check everything in one go
+
+```bash
+python check.py all --solution     # every reference answer passes
+python ../run_all_checks.py        # also confirms the starters fail cleanly and the links work
+```
