@@ -28,7 +28,13 @@ def load_rules():
 
 
 def main(argv: list[str]) -> int:
-    path = Path(argv[1]) if len(argv) > 1 else HERE / "example_design.json"
+    # Only design files saved in this capstone folder can be printed.
+    designs = {p.name: p for p in HERE.glob("*.json")}
+    name = Path(argv[1]).name if len(argv) > 1 else "example_design.json"
+    if name not in designs:
+        print(f"No design called {name} in {HERE.name}/. Save your design JSON in this folder first.")
+        return 1
+    path = designs[name]
     design = json.loads(path.read_text(encoding="utf-8"))
     print(f"Access matrix for {path.name}\n")
     labkit.report_lab2(load_rules(), design)

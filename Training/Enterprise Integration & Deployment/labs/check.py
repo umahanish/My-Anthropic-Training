@@ -23,6 +23,8 @@ LABS = Path(__file__).resolve().parent
 sys.path.insert(0, str(LABS))
 import labkit  # noqa: E402
 
+ORG_FILE = "org_acme.json"
+
 FILES = {
     "lab1": "lab1_model_choice",
     "lab2": "lab2_governance",
@@ -128,14 +130,14 @@ def _members(org):
 
 
 def lab2_step1(mod, ref, solution):
-    org = labkit.load_json("org_acme.json")
+    org = labkit.load_json(ORG_FILE)
     for name in _members(org):
         expect(f"roles_of(org, {name!r})", mod.roles_of(org, name), ref.roles_of(org, name),
                "Go through the member's groups, collect each group's roles, and return sorted(set(...)).")
 
 
 def lab2_step2(mod, ref, solution):
-    org = labkit.load_json("org_acme.json")
+    org = labkit.load_json(ORG_FILE)
     for name in _members(org):
         for feature in FEATURES:
             expected = ref.has_feature(org, name, feature)
@@ -148,7 +150,7 @@ def lab2_step2(mod, ref, solution):
 
 
 def lab2_step3(mod, ref, solution):
-    org = labkit.load_json("org_acme.json")
+    org = labkit.load_json(ORG_FILE)
     for name in _members(org):
         for connector in CONNECTORS:
             expect(f"connector_policy(org, {name!r}, {connector!r})", mod.connector_policy(org, name, connector),
@@ -159,7 +161,7 @@ def lab2_step3(mod, ref, solution):
 
 
 def lab2_step4(mod, ref, solution):
-    org = labkit.load_json("org_acme.json")
+    org = labkit.load_json(ORG_FILE)
     for name in _members(org):
         for area in AREAS:
             expect(f"admin_access(org, {name!r}, {area!r})", mod.admin_access(org, name, area),
@@ -169,7 +171,7 @@ def lab2_step4(mod, ref, solution):
 
 
 def lab2_step5(mod, ref, solution):
-    org = labkit.load_json("org_acme.json")
+    org = labkit.load_json(ORG_FILE)
     for name in _members(org):
         expect_close(f"spend_limit(org, {name!r})", mod.spend_limit(org, name), ref.spend_limit(org, name),
                      "Own limit first (higher or lower than the group's). Otherwise the lowest group limit. Otherwise "
@@ -217,11 +219,10 @@ def lab2_step6(mod, ref, solution):
 
 # ---------------------------------------------------------------- Lab 3: enterprise search
 
-SHARED = {
-    "google_drive": {"auth": "per_user"}, "slack": {"auth": "per_user"}, "github": {"auth": "per_user"},
-    "hr_wiki": {"auth": "shared_credential", "service_account": "svc-hr-wiki", "service_account_groups": ["hr", "all-staff"]},
-}
-PER_USER = {source: {"auth": "per_user"} for source in SHARED}
+# Lab 3's connector setups, read from the data files: the starter's (hr_wiki on a shared service
+# account) and the reference fix (every source per person).
+SHARED = {k: v for k, v in labkit.load_json("search_connectors.json").items() if not k.startswith("_")}
+PER_USER = {k: v for k, v in data_file("search_connectors.json", True).items() if not k.startswith("_")}
 QUERIES = labkit.LAB3_QUESTIONS + ["Nimbus renewal", "the and for", "PTO, policy!", "billing-service README"]
 
 

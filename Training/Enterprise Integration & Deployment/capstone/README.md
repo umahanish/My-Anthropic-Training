@@ -11,7 +11,8 @@ figures** in a training exercise.
 ## Steps
 1. **Map the people (10 min).** List 4 to 6 groups, their headcount and what each needs from Claude.
 2. **Design access (20 min).** Fill in the template below. Then write the design in the Lab 2 JSON
-   format, with two or three sample members per group, and run:
+   format, with two or three sample members per group, save it in this `capstone/` folder as
+   `my_design.json`, and run:
    ```bash
    python print_matrix.py my_design.json
    ```
