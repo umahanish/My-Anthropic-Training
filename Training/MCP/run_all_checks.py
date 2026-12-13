@@ -30,11 +30,12 @@ def version_tuple(v: str) -> tuple[int, ...]:
     return tuple(int(x) for x in v.split(".")[:3] if x.isdigit())
 
 
-def run(name: str, args: list[str], expect: str, timeout: int = 90) -> None:
+def run(name: str, args: list[str], expect: str, timeout: int = 90, expect_fail: bool = False,
+        cwd: Path = HERE) -> None:
     try:
-        p = subprocess.run(args, cwd=HERE, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout)
         out = p.stdout + p.stderr
-        ok = p.returncode == 0 and expect in out
+        ok = (p.returncode != 0 if expect_fail else p.returncode == 0) and expect in out
         last = out.strip().splitlines()[-1] if out.strip() else ""
         results.append((name, ok, "" if ok else last[:150]))
     except subprocess.TimeoutExpired:
@@ -134,6 +135,12 @@ def main() -> None:
     run("Lab 3.1 test_resource.py", [PY, "test_resource.py"], "Slug ")
     run("Lab 4.2 list_all.py", [PY, "list_all.py"], "renewal_review_prompt")
     run("Lab 7.2 sampling_client.py", [PY, "sampling_client.py"], "Final answer:")
+    run("Part B starter: checker runs and reports step 1", [PY, "build_your_own/check_step.py", "1"],
+        "No tool named 'list_vendors'", expect_fail=True)
+    run("Part B solution: steps 1-6 pass", [PY, "build_your_own/check_step.py", "all", "--file",
+                                           "build_your_own/solution/my_server.py"], "All checked steps pass", timeout=180)
+    run("Part D capstone example", [PY, "test_helpdesk.py"], "bad priority-> isError: True", cwd=HERE / "capstone")
+    run("Lab 6.5 URL drills", [PY, "url_drills.py", "--self-test"], "5/5 drills", timeout=240)
 
     check_http_labs()
 
