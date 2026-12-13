@@ -140,33 +140,46 @@ async def step4(client, module) -> str:
     return f"renewal_review_prompt -> {text}"
 
 
+def result_text(r):
+    """A tool's answer as plain data: structured data if there is any, else the first text block."""
+    if r.data is not None:
+        return r.data
+    return r.content[0].text if r.content else None
+
+
+async def deadline_for(client, vendor: str):
+    r = await client.call_tool("notice_deadline", {"vendor_name": vendor}, raise_on_error=False)
+    return r.is_error, str(result_text(r)).strip('"')
+
+
+async def check_hidden_contract(client, module) -> None:
+    """Add a contract the student has never seen, so a hard-coded answer doesn't pass."""
+    contracts = getattr(module, "CONTRACTS", None)
+    if not isinstance(contracts, dict):
+        return
+    contracts["checker test vendor"] = {"end_date": "2027-01-31", "auto_renews": False,
+                                        "notice_days": 10, "annual_value": 1}
+    try:
+        _, got = await deadline_for(client, "Checker Test Vendor")
+    finally:
+        contracts.pop("checker test vendor", None)
+    if got != "2027-01-21":
+        raise StepFailed(f"For a contract ending 2027-01-31 with 10 days' notice you returned {got!r}; "
+                         "expected '2027-01-21'.", "Compute the date from the contract; don't hard-code it.")
+
+
 async def step5(client, module) -> str:
     await need_tool(client, "notice_deadline", 5)
-    answers = {}
-    for vendor, want in ((NIMBUS, "2026-08-26"), ("Brightpath Security Solutions", "2026-08-26")):
-        r = await client.call_tool("notice_deadline", {"vendor_name": vendor}, raise_on_error=False)
-        got = (r.data if r.data is not None else r.content[0].text if r.content else None)
-        if r.is_error or str(got).strip('"') != want:
-            raise StepFailed(f"notice_deadline('{vendor}') returned {got!r}; expected '{want}'.",
+    for vendor in (NIMBUS, "Brightpath Security Solutions"):
+        is_error, got = await deadline_for(client, vendor)
+        if is_error or got != "2026-08-26":
+            raise StepFailed(f"notice_deadline('{vendor}') returned {got!r}; expected '2026-08-26'.",
                              "deadline = date.fromisoformat(c['end_date']) - timedelta(days=c['notice_days']); "
                              "return deadline.isoformat()")
-        answers[vendor] = got
-    # A hidden contract, so a hard-coded answer doesn't pass.
-    contracts = getattr(module, "CONTRACTS", None)
-    if isinstance(contracts, dict):
-        contracts["checker test vendor"] = {"end_date": "2027-01-31", "auto_renews": False,
-                                            "notice_days": 10, "annual_value": 1}
-        try:
-            r = await client.call_tool("notice_deadline", {"vendor_name": "Checker Test Vendor"}, raise_on_error=False)
-            got = r.data if r.data is not None else (r.content[0].text if r.content else None)
-            if str(got).strip('"') != "2027-01-21":
-                raise StepFailed(f"For a contract ending 2027-01-31 with 10 days' notice you returned {got!r}; "
-                                 "expected '2027-01-21'.", "Compute the date from the contract; don't hard-code it.")
-        finally:
-            contracts.pop("checker test vendor", None)
-    if not (await client.call_tool("notice_deadline", {"vendor_name": "Acme"}, raise_on_error=False)).is_error:
+    await check_hidden_contract(client, module)
+    if not (await deadline_for(client, "Acme"))[0]:
         raise StepFailed("notice_deadline('Acme') reported success.", "Use find_contract(), which raises ToolError.")
-    return f"notice_deadline -> {answers[NIMBUS]} (and it computes, not hard-codes)"
+    return "notice_deadline -> 2026-08-26 (and it computes, not hard-codes)"
 
 
 def free_port() -> int:
@@ -265,7 +278,8 @@ def main() -> None:
             report(6, False, str(e), e.fixes)
             failed = True
     if not failed:
-        print("\nAll checked steps pass." + ("" if a.step == "all" else f" On to step {steps[-1] + 1}!" if steps[-1] < 6 else ""))
+        next_step = "" if a.step == "all" or steps[-1] >= 6 else f" On to step {steps[-1] + 1}!"
+        print("\nAll checked steps pass." + next_step)
     sys.exit(1 if failed else 0)
 
 

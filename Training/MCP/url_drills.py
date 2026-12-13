@@ -41,30 +41,38 @@ def drills(port: int, dead_port: int) -> list[tuple[str, str, bool, str]]:
     ]
 
 
+def wait_for(port: int) -> bool:
+    for _ in range(60):
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=1).close()
+            return True
+        except OSError:
+            time.sleep(0.3)
+    return False
+
+
+def self_test(items: list[tuple[str, str, bool, str]]) -> None:
+    bad = 0
+    for label, url, should_pass, _ in items:
+        r = subprocess.run([PY, str(HERE / "check_mcp_url.py"), url], capture_output=True, text=True, timeout=90)
+        ok = (r.returncode == 0) == should_pass
+        bad += not ok
+        print(f"[{'PASS' if ok else 'FAIL'}] drill {label}: {url} -> exit {r.returncode}")
+    print(f"\n{len(items) - bad}/{len(items)} drills behave as the answers say")
+    sys.exit(1 if bad else 0)
+
+
 def main() -> None:
     port, dead_port = free_port(), free_port()
     server = subprocess.Popen([PY, str(HERE / "contract_server.py"), "--http", "--port", str(port)],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(60):
-            try:
-                socket.create_connection(("127.0.0.1", port), timeout=1).close()
-                break
-            except OSError:
-                time.sleep(0.3)
-        else:
+        if not wait_for(port):
             sys.exit("The drill server did not start. Run: python contract_server.py --http, and read its error.")
 
         items = drills(port, dead_port)
         if "--self-test" in sys.argv:
-            bad = 0
-            for label, url, should_pass, _ in items:
-                r = subprocess.run([PY, str(HERE / "check_mcp_url.py"), url], capture_output=True, text=True, timeout=90)
-                ok = (r.returncode == 0) == should_pass
-                bad += not ok
-                print(f"[{'PASS' if ok else 'FAIL'}] drill {label}: {url} -> exit {r.returncode}")
-            print(f"\n{len(items) - bad}/{len(items)} drills behave as the answers say")
-            sys.exit(1 if bad else 0)
+            self_test(items)
 
         print("The drill server is running. Test each URL in a second terminal with:")
         print("    python check_mcp_url.py <URL>\n")
