@@ -7,6 +7,17 @@
 
 **Legend:** 🟢 Core (Inspector or one command) · 🔵 Stretch (Python scripts) · 📓 also in the notebook `MCP_Labs_Notebook.ipynb`
 
+**Your learning path** (new to MCP? follow it in order):
+
+| Part | What | Time |
+|---|---|---|
+| **A. Concepts** | [`00_Start_Here_MCP_Concepts.md`](00_Start_Here_MCP_Concepts.md): MCP in plain language, with diagrams and a quiz | 30 min |
+| **B. Build** | [`build_your_own/`](build_your_own/README.md): write your own server in 6 steps, with a checker that tells you what to fix | 75 min |
+| **C. Test and connect** | **This guide**: the Inspector, resources and prompts, HTTP, testing by URL, Claude Code and connectors | 2.5 h |
+| **D. Apply** | [`capstone/`](capstone/README.md): an MCP server for your own IT work | 60-90 min |
+
+Keep [`MCP_Cheat_Sheet.md`](MCP_Cheat_Sheet.md) open while you work. Trainers: see [`TRAINER_GUIDE.md`](TRAINER_GUIDE.md).
+
 **Running scenario:** Module 5 built a system that *finds* the right contract. This module wraps the same contract data as an MCP **server**: one standard interface that Claude Code, Claude Desktop, Claude.ai or any MCP client can plug into, instead of custom-wiring the lookup into every app.
 
 ---
@@ -42,7 +53,7 @@ Expected (the last line matters):
 Python 3.13.x  fastmcp 4.2.9  mcp 2.3.0
 [PASS] Lab 2.2 test_tool.py
 ...
-9/9 passed
+13/13 passed
 ```
 
 **Two things that changed in 2026 and break older MCP tutorials:**
@@ -59,12 +70,15 @@ Python 3.13.x  fastmcp 4.2.9  mcp 2.3.0
 | `check_mcp_url.py` | Lab 6.1 | **Tests any MCP URL and explains failures** |
 | `sampling_client.py` | Lab 7.2 | The MRTR guard pattern (replacement for sampling) |
 | `MCP_Labs_Notebook.ipynb` | 📓 | The same labs, written to work inside Jupyter |
+| `url_drills.py` | Lab 6.5 | Five mystery URLs to diagnose |
 | `run_all_checks.py` | trainer | Pre-flight: runs every lab and reports PASS/FAIL |
+| `build_your_own/` | Part B | Starter server, step checker and solution |
+| `capstone/` | Part D | Capstone brief, rubric and an IT helpdesk example server |
 
 ---
 
 ## 1. MCP Architecture: Servers, Clients and Transports
-**Format: reading, no lab, ~10 min**
+**Format: reading, no lab, ~10 min.** New to MCP? Read [Part A](00_Start_Here_MCP_Concepts.md) first; this section is the short recap.
 
 ![MCP architecture: a host runs one client per connected server in a strict 1:1 relationship, and each server exposes tools, resources, and prompts over the same JSON-RPC protocol](images/mcp_architecture.png)
 
@@ -85,7 +99,10 @@ Python 3.13.x  fastmcp 4.2.9  mcp 2.3.0
 | **Streamable HTTP** | Remote or shared server, reached by **URL** (`http://127.0.0.1:8000/mcp`) | One endpoint, POST requests, responses as JSON or an SSE stream |
 | HTTP+SSE | Old remote servers only | **Deprecated.** Use Streamable HTTP for anything new |
 
-**What the 2026-07-28 spec changed (this explains most "it worked last month" problems):**
+<details>
+<summary><b>Already used MCP before 2026? What the 2026-07-28 spec changed</b> (skip on a first read)</summary>
+
+This explains most "it worked last month" problems:
 1. **Stateless.** No more `initialize` handshake or `Mcp-Session-Id`. Every request carries its protocol version and client capabilities in `_meta`. A new `server/discover` call lets a client ask what a server supports.
 2. **Multi Round-Trip Requests (MRTR)** replace server-initiated requests. A server that needs input (an LLM completion, a user answer) returns `InputRequiredResult`; the client gets the input and **calls again**.
 3. **Deprecated but still working during a 12-month window:** Sampling, Logging and Roots (SEP-2577), and the HTTP+SSE transport.
@@ -94,6 +111,8 @@ Python 3.13.x  fastmcp 4.2.9  mcp 2.3.0
 **Protocol eras:** clients and servers now agree on an *era*. **Legacy** is the 2025-11-25 handshake with sessions; **modern** is 2026-07-28, sessionless. FastMCP 4 serves both, and the FastMCP client picks modern automatically. The Inspector defaults to legacy. You will see both in this module.
 
 Source: [MCP 2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog.md), [FastMCP 3 → 4 upgrade guide](https://gofastmcp.com/docs/getting-started/upgrading/from-fastmcp-3).
+
+</details>
 
 ---
 
@@ -160,6 +179,18 @@ Slug         -> {"end_date": "2026-09-25", "auto_renews": true, "notice_days": 3
 In the Inspector, open **Resources**, find the `contract://{vendor_name}` template and read `contract://nimbus-cloud-services`. Then try `contract://Nimbus Cloud Services`: the Inspector is lenient and returns the data anyway.
 
 **Discuss:** which client behaviour should your server depend on? (Neither. Use slugs.)
+
+**✅ Checkpoint (Sections 2-3)**
+1. The Inspector shows your tool but its description is empty. Why does that matter?
+2. You need to expose a read-only list of service owners. Tool or resource?
+3. Why does `contract://Nimbus Cloud Services` work in the Inspector but fail in the Python client?
+
+<details><summary>Answers</summary>
+
+1. The description is what the model reads to decide when to call the tool. Empty description, poor tool choice.
+2. A resource, if the app attaches it as context; a tool, if the model should decide when to fetch it. Both are valid: say which and why.
+3. Raw spaces are not valid in a URI. The Inspector is lenient, the Python client is strict. Design for strict clients: use slugs.
+</details>
 
 ---
 
@@ -245,6 +276,18 @@ The only change from Lab 2.2 is `Client("http://127.0.0.1:8000/mcp")` instead of
 
 The `[server log]` lines arrive **while the tool is still running**: that is MCP logging (`ctx.info()`), covered in Section 7.
 
+**✅ Checkpoint (Sections 4-5)**
+1. What is the only line that changes between an in-memory client and an HTTP client?
+2. You open `http://127.0.0.1:8000/mcp` in a browser and get `Missing session ID`. Is the server broken?
+3. Why should you not start the server inside a Jupyter cell?
+
+<details><summary>Answers</summary>
+
+1. `Client(mcp)` becomes `Client("http://127.0.0.1:8000/mcp")`. Same calls, same results.
+2. No. A browser sends a GET; MCP clients POST JSON-RPC. The server is enforcing the protocol.
+3. `mcp.run()` blocks and needs its own event loop; Jupyter already runs one (`Already running asyncio in this thread`).
+</details>
+
 ---
 
 ## 6. Testing an MCP Server by URL
@@ -328,6 +371,36 @@ The stdio version needs no server terminal: `claude mcp add --transport stdio co
 4. In Claude: **Customize → Connectors → add a custom connector** with URL `https://abc123.trycloudflare.com/mcp`. Check that it shows **Connected** and lists the 4 tools under Tool permissions, then turn it on in a chat and ask the Nimbus question. On Team and Enterprise plans an owner may have to allow custom connectors first.
 5. **Shut the tunnel down when you finish.** This demo server has no authentication: anyone with the URL can call it. That is fine for demo data and never for real data (see Lab 8.1).
 
+### 🟢 Lab 6.5: URL drills (team race) *(15 min)*
+Five URLs, one server. Some work, some don't. Find out which, and the fix for each, using only the checker.
+```bash
+python url_drills.py
+```
+It starts a server and prints URLs **A** to **E**. In a second terminal, run `python check_mcp_url.py <URL>` on each one and write down: works / doesn't work, and the fix. Press Enter in the first terminal when you're done.
+
+<details><summary>Answers</summary>
+
+- **A** `.../` : 404, no path. FastMCP serves MCP at `/mcp`.
+- **B** `.../sse` : 404, `/sse` is the old, deprecated HTTP+SSE endpoint. Use `/mcp`.
+- **C** another port: nothing is listening there. Copy the port from the server's startup line.
+- **D** `.../mcp/` : works with a WARN. The trailing slash gets a 307 redirect that some clients won't follow. Drop the slash.
+- **E** `.../mcp` : works. This is the real URL.
+</details>
+
+**✅ Checkpoint (Section 6)**
+1. Claude Code connects to `http://127.0.0.1:8000/mcp` but a Claude.ai custom connector can't. Why?
+2. Through a tunnel, the checker reports `HTTP 421`. What do you change?
+3. In what order do you test a new server URL, and why that order?
+
+<details><summary>Answers</summary>
+
+1. Claude Code runs on your machine; Claude.ai connectors call from Anthropic's cloud, which can't reach your `127.0.0.1`. Use a public HTTPS tunnel.
+2. Restart the server with `--allow-host <tunnel hostname>`. FastMCP refuses unknown Host headers on a loopback bind.
+3. Checker → Inspector → Claude Code → Claude.ai. Each step adds one more thing that can fail, so the first failure tells you where the problem is.
+</details>
+
+**Next:** apply it to your own work in the [capstone](capstone/README.md). Sections 7 and 8 are advanced material for fast finishers or a second day.
+
 ### Troubleshooting: "my MCP URL doesn't work"
 
 | Symptom | Cause | Fix |
@@ -398,6 +471,7 @@ Production MCP servers need security controls the earlier labs skipped. Use [`la
 ---
 
 ## Trainer notes
+- Full timings, a live demo script, common sticking points and the assessment rubric are in [`TRAINER_GUIDE.md`](TRAINER_GUIDE.md).
 - Run `python run_all_checks.py --inspector` on the classroom image the day before. It runs every lab, starts the HTTP server on a free port, tests it by URL, checks the Host guard, and runs the Inspector CLI over stdio and HTTP.
 - `summarize_contract_risk` output depends on today's date. In December 2026 both demo contracts are past their notice deadlines, so students see "has passed".
 - Older versions of this guide (`Claude_Course_Session6_Student_Lab_Guide.md`, `..._v1.md`) target FastMCP 3 and the 2025 spec. Use this one.
