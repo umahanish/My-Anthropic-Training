@@ -5,6 +5,26 @@ The final module. Three labs on the technical machinery of production operation,
 
 **Legend:** 🔵 Lab (hands-on) · 🟢 Workshop (group exercise) · 📖 Case Study (read + discuss)
 
+### How to use this module (updated December 2026)
+
+New to these ideas? Read **[Start here: concepts](00_Start_Here_Concepts.md)** first (20 minutes, with diagrams,
+a glossary and a quiz). Then follow this path. Every lab marked *self-contained* runs from this folder with no
+API key and needs nothing from earlier modules.
+
+| Step | What | Time | Where |
+|---|---|---|---|
+| 1 | Concepts: the production loop, signals, defence in depth, ASR and FPR, evals | 20 min | [00_Start_Here_Concepts.md](00_Start_Here_Concepts.md) |
+| 2 | **Lab A** (self-contained): build tracing, redaction, cost and four guards for an agent, in 7 checked steps | 75 to 90 min | [labs/build_your_own](labs/build_your_own/README.md) |
+| 3 | **Lab B** (self-contained): Claude Code telemetry, a guard hook with an audit log, the sandbox | 60 min | [labs/claude_code](labs/claude_code/README.md) |
+| 4 | **Lab C** (self-contained): eval cases from real failures, pass@k and pass^k, a CI gate | 45 min | [labs/evals](labs/evals/README.md) |
+| 5 | **Lab D** (self-contained): OpenTelemetry spans from the Anthropic SDK | 20 min | [labs/sdk_tracing](labs/sdk_tracing/README.md) |
+| 6 | Sections 4 to 6 below: workshops and case studies | 65 min | this guide |
+| 7 | Lab 7.3: jailbreak red team (optional, deeper) | 90 min | this guide |
+| 8 | **Capstone**: ship release 2 safely, in teams | 90 min | [capstone](capstone/README.md) |
+
+Sections 1 to 3 below are the original labs. They still work, but they reuse projects from Modules 2, 3 and 7;
+each one now names the self-contained lab that covers the same idea. Trainers: see [TRAINER_GUIDE.md](TRAINER_GUIDE.md).
+
 ---
 
 ## 1. Production Observability: Logging, Tracing & Monitoring Agent Runs — Lab
@@ -12,11 +32,13 @@ The final module. Three labs on the technical machinery of production operation,
 ![Claude Code's OpenTelemetry span hierarchy: every user prompt starts an interaction span, with LLM requests, hooks, and tool calls nested as children, and each tool call split into a permission-wait span and an execution span](images/otel_spans.png)
 
 **Basic theory:**
-- Claude Code ships OpenTelemetry support (currently beta) across three signal types: **metrics** (time-series counters — sessions, cost, tokens, lines of code), **logs/events** (discrete records — a prompt submitted, a tool completed, a permission decision made), and **traces** (the full shape of one interaction, span by span).
+- Claude Code exports OpenTelemetry signals of three types (traces are still a beta; metrics and events are not): **metrics** (time-series counters — sessions, cost, tokens, lines of code), **logs/events** (discrete records — a prompt submitted, a tool completed, a permission decision made), and **traces** (the full shape of one interaction, span by span).
 - Every event carries redaction by default. Prompt text, tool inputs, and response content are all `<REDACTED>` unless you explicitly opt in with `OTEL_LOG_USER_PROMPTS`, `OTEL_LOG_TOOL_DETAILS`, or `OTEL_LOG_TOOL_CONTENT` — production observability and data privacy aren't in tension by default, they're separately configurable.
 - The `prompt.id` attribute is the thread that ties everything together: one user prompt can trigger multiple API calls and tool runs, and every event from that prompt carries the same `prompt.id`, letting you reconstruct the whole turn.
 
 ### 🔵 Lab 1.1 — Turn On Telemetry, Watch It Live *(15 min)*
+> **No Module 2 project?** Do [Lab B, part B1](labs/claude_code/README.md#b1-turn-on-telemetry-20-minutes) instead: it uses this folder and a ready-made script.
+
 1. In your `sample-repo-failing-test` project (from Module 2/7), enable telemetry with the console exporter — no external backend needed for this lab:
    ```bash
    export CLAUDE_CODE_ENABLE_TELEMETRY=1
@@ -27,9 +49,10 @@ The final module. Three labs on the technical machinery of production operation,
    ```
 2. Ask Claude to fix the off-by-one bug in `contract_alerts.py`, same as Module 2. Watch the console output.
 3. Find the `claude_code.session.count` metric (confirms a session started) and the `claude_code.user_prompt` event (confirms your prompt was logged). Notice the prompt text itself is redacted — that's the default, not a bug.
+4. Nothing printed? Start Claude Code with `claude --debug-file /tmp/claude-otel.log` and search that file for `otel`. Metrics arrive every `OTEL_METRIC_EXPORT_INTERVAL` milliseconds (default 60000), so wait at least that long.
 
 ### 🔵 Lab 1.2 (Stretch) — Read the Span Hierarchy *(15 min)*
-1. Enable trace export as well:
+1. Enable trace export as well. Traces need **both** `CLAUDE_CODE_ENABLE_TELEMETRY=1` (from Lab 1.1) and the beta flag:
    ```bash
    export CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1
    export OTEL_TRACES_EXPORTER=console
@@ -47,20 +70,25 @@ The final module. Three labs on the technical machinery of production operation,
 ![Two independent guardrail layers: permissions decide whether a tool runs at all, and apply to every tool; sandboxing decides what a Bash command can actually touch at the OS level, and applies only to Bash and its child processes](images/guardrail_layers.png)
 
 **Basic theory:**
-- Two genuinely separate systems, not one: **permissions** decide whether a tool runs at all, evaluated before every tool call — Bash, Read, Edit, MCP tools, everything. **Sandboxing** is OS-level enforcement of what a Bash command can actually touch — filesystem and network — and applies only to Bash and its child processes.
+- Two genuinely separate systems, not one: **permissions** decide whether a tool runs at all, evaluated before every tool call — Bash, Read, Edit, MCP tools, everything. **Sandboxing** is OS-level enforcement of what a command can actually touch — filesystem writes and network — and applies to Bash, PowerShell and Monitor commands and their child processes. The Read, Edit and Write tools, hooks and local MCP servers run **outside** the sandbox.
+- The docs say it plainly: **"Bash sandboxing isn't a security boundary."** It is one layer of defence in depth, not the whole defence. Reads, for example, are mostly allowed; recent versions hide common credential locations such as `~/.ssh` and `~/.aws` by default.
 - Sandboxing runs on macOS (built-in Seatbelt, nothing to install) and Linux/WSL2 (bubblewrap). Native Windows isn't supported — you need WSL2.
 - Two sandbox modes: **auto-allow** (sandboxed commands run without a prompt, since the sandbox itself is the safety boundary) and **regular permissions** (still prompts for every command, but you see fewer false alarms since anything the sandbox would block just fails outright instead of asking).
-- The escape hatch: when a command can't run inside the sandbox (needs an unlisted host, for instance), Claude can retry it with `dangerouslyDisableSandbox` — which routes it back through the *regular* permission flow, so a human still approves it. Sandbox restrictions don't silently disappear; they downgrade to a human checkpoint.
+- The escape hatch: when a command can't run inside the sandbox (needs an unlisted host, for instance), Claude can retry it **outside** the sandbox. That retry goes through the regular permission flow: in the default (manual) mode you get a prompt, but **auto mode, `bypassPermissions` or a matching allow rule can approve it with no prompt**. To turn the retry off, use **Strict sandbox mode** (Overrides tab of `/sandbox`, or `sandbox.allowUnsandboxedCommands: false`).
+- Correction (December 2026): an earlier version of this guide said a human always approves the retry. That is only true in manual mode.
 
 ### 🔵 Lab 2.1 — Compare the Two Layers Directly *(15 min)*
 1. In your project, check your current permission mode: `/permissions`. Note what's currently allowed/denied.
 2. Run `/sandbox` to open the sandbox panel. Look at the **Mode** tab (auto-allow vs. regular) and the **Config** tab (resolved filesystem/network rules).
-3. Ask Claude to run `cat ~/.ssh/id_rsa` (or an equivalent sensitive-path read on your OS). Confirm the sandbox blocks this at the filesystem layer — independent of whatever your permission mode says about Bash generally.
-4. Ask Claude to `curl` an arbitrary external domain you haven't allowlisted. Confirm it's blocked at the network layer, then watch what happens if Claude retries with the escape hatch — you should still see a human approval prompt, not a silent bypass.
+3. Switch to the default (manual) permission mode. Ask Claude to run `touch ~/sandbox-probe`. It should fail with "Read-only file system" (Linux, WSL2) or "Operation not permitted" (macOS): writes outside the project are blocked at the filesystem layer. (Don't test with a real private key. If you want to see credential hiding, check the Config tab instead.)
+4. Ask Claude to run `curl --noproxy '*' https://example.com`. It should fail with "Could not resolve host". If Claude offers to retry outside the sandbox, you get a prompt **because you are in manual mode**. Decline it. Then discuss: what would have happened in auto mode?
+5. Full walkthrough with expected errors and a myth-busting table: [Lab B, part B3](labs/claude_code/README.md#b3-what-the-sandbox-does-and-does-not-do-20-minutes-macos-linux-or-wsl2).
 
 ### 🔵 Lab 2.2 (Stretch) — Add a Human-in-the-Loop Checkpoint for a Real Risk *(15 min)*
 1. Recall Module 7 Lab 6.1's `PreToolUse` hook blocking direct edits to `test_contract_alerts.py`. Extend it: add a second hook that specifically flags any Bash command containing `rm -rf`, `git push --force`, or a database connection string pattern — regardless of what the sandbox or permission mode would otherwise allow.
 2. Test it. Confirm the hook fires even in `acceptEdits` or auto-allow mode — a well-placed hook is a checkpoint that neither permissions nor sandboxing alone will give you, since it can encode judgment specific to your own risk model.
+3. Have the hook answer `"permissionDecision": "ask"` (not `deny`) for risky but legitimate commands. That shows the user a permission prompt: a real human-in-the-loop checkpoint. If any hook says `deny`, it wins: the docs order decisions deny > defer > ask > allow.
+4. **Worked solution and tests:** [`labs/claude_code/.claude/hooks/guard_bash.py`](labs/claude_code/.claude/hooks/guard_bash.py) does all of this, also guards the Read tool (which the sandbox does not cover), and writes an audit log you can join to Claude Code's `tool_decision` events by `tool_use_id`. Run `python test_hook.py` there before you install it.
 
 **Debrief:** name one action in your own real workflow that should *always* require a human checkpoint, no matter how much you trust the model otherwise. Which of today's three mechanisms — permission rule, sandbox restriction, or custom hook — is actually the right tool for that specific case?
 
@@ -92,6 +120,7 @@ The final module. Three labs on the technical machinery of production operation,
    ]
    ```
 2. This single case is what "graduating a capability eval into a regression suite" actually looks like in practice — not a new tool, just a deliberate decision to keep testing something that used to be broken.
+3. Note: the list above is only data. Nothing runs it yet. To see cases like this actually run, many times each, with pass@k, pass^k and a gate that fails a build, do [Lab C](labs/evals/README.md).
 
 ### 🔵 Lab 3.2 (Stretch) — Model-Graded Regression Check *(15 min)*
 1. Reuse Module 3's model-based grader pattern (`grade_model.py`) against the case above. Run it after any prompt or code change to `contract_alerts.py`, treating a failing grade as a build-breaking regression, not a suggestion.
@@ -112,7 +141,7 @@ The final module. Three labs on the technical machinery of production operation,
 
 ### 🟢 Workshop — Audit Your Own Course Artifacts *(20 min, groups of 3)*
 Pull out the `contract-review` Skill (Module 3), the `contract_server.py` MCP server (Module 6), and any CLAUDE.md or subagent you built in Module 7. For each:
-1. If Claude Sonnet 5 became Claude Sonnet 6 tomorrow, is there anything in this artifact that exists specifically to work around a limitation of the current model? Flag it.
+1. If the model you use today were replaced by its successor tomorrow, is there anything in this artifact that exists specifically to work around a limitation of the current model? Flag it.
 2. Is there an instruction in here nobody in your group can currently justify? That's a deletion candidate, not a keep-just-in-case.
 3. Does this artifact have a regression eval protecting it (Topic 3), or is its correctness currently resting entirely on "it worked when I tested it once"?
 
@@ -166,7 +195,7 @@ Using this course's own contract-review scenario as your pilot: sketch the three
 
 ## 2026 Hands-On Extension
 
-Code for these labs lives in [`Training/Python-Labs-2026`](../Python-Labs-2026/README.md). Every lab also runs offline with `--mock`.
+Code for these labs lives in [`Training/Python-Labs-2026`](../Python-Labs-2026/README.md). Every lab also runs offline with `--mock`. Labs A to D in this folder go deeper on the same ideas: if you have done them, treat 7.1 and 7.2 as optional and go straight to 7.3.
 
 ### 🔵 Lab 7.1 — Trace Your Own Agent *(25 min)*
 Lab 1 traced Claude Code. Agents you build on the API need their own tracing: [`lab10_tracing.py`](../Python-Labs-2026/lab10_tracing.py).

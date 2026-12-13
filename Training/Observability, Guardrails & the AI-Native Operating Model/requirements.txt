@@ -1,0 +1,4 @@
+# Only Lab D (SDK tracing) and the optional --live modes need these.
+# Labs A, B and C and the capstone use the Python standard library only.
+anthropic>=2.20
+opentelemetry-sdk>=1.30
