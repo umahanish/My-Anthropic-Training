@@ -1,362 +1,287 @@
-# Agentic Systems & Workflow Architecture — Student Lab Guide
-### Module 8: Design Patterns for Production Agents
+# Agentic Systems & Workflow Architecture: Student Lab Guide (2026)
+### Module 8: design patterns for production agents
 
-This module is grounded directly in Anthropic's own "Building Effective Agents" engineering post (Dec 2024) and its current successor, Claude Managed Agents (April 2026). Same setup as Module 4 — Console account and `ANTHROPIC_API_KEY`; the Python demos below use `pip install anthropic python-dotenv`. They read the key from the process environment or the repository-root `.env` file and stop with a clear error if it is missing.
+**Before this guide:** read [Part A, the concepts](00_Start_Here_Agentic_Concepts.md) (30 minutes, with diagrams).
+**After it:** the [capstone](capstone/README.md). Keep the [cheat sheet](Agentic_Patterns_Cheat_Sheet.md) open while you work.
 
-**Legend:** 🟢 Core (Workbench, minimal code) · 🔵 Stretch (real orchestration code)
+Every lab uses the same scenario: five vendor contracts, and "today" fixed at **1 August 2026**, so every answer has an
+answer key. Each lab runs three ways:
 
-**One framing worth internalizing before anything else:** Anthropic draws a hard line between two things people often lump together as "agents":
-- **Workflows** — LLMs and tools orchestrated through code paths *you* define.
-- **Agents** — LLMs that dynamically direct their own process and tool use.
+| Mode | Command | Needs | Cost |
+|---|---|---|---|
+| Mock | `python lab1_agent_loop.py --mock` | nothing | free |
+| Wire test | `LAB_WIRE_TEST=1 python lab1_agent_loop.py` (PowerShell: `$env:LAB_WIRE_TEST=1`) | nothing | free: the real SDK builds each request and a local checker rejects anything the API would reject |
+| Live | `python lab1_agent_loop.py` | `ant auth login` or `ANTHROPIC_API_KEY` | a few cents per lab |
 
-Topics 2–4 below are workflow patterns (you control the path). Topics 5–7 move toward genuine agent territory (Claude controls more of the path). Topic 6 is where you'll explicitly practice choosing between them.
+Mock mode replays a scripted Claude, so the output below is exactly what you will see. Live answers are worded
+differently, but the **CHECKPOINT** line checks the facts, not the wording.
 
----
+**Setup (once)**
+```bash
+cd "Training/Agentic Systems & Workflow Architecture"
+python -m venv .venv
+# Windows:      .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# macOS/Linux:  .venv/bin/python -m pip install -r requirements.txt
+cd labs
+```
+For live runs, sign in once with `ant auth login` (opens a browser), or put `ANTHROPIC_API_KEY=...` in a `.env` file
+in this folder or the repository root. The labs use `claude-haiku-5-5` (fast) and `claude-sonnet-5-5` (smart); set
+`LAB_FAST_MODEL` or `LAB_SMART_MODEL` to try others.
 
-## 1. The Agent Loop: Tools, Thinking & Environment Inspection
-
-![The agent loop: Claude reasons, calls a tool, the environment runs it and returns a result, which becomes new context](images/agent_loop.png)
-
-**Basic theory:**
-- The foundational building block isn't an "agent" — it's the **augmented LLM**: a model plus tools, retrieval, and memory. Every pattern in this module is this building block, composed differently.
-- The **agent loop** is simple in mechanics: Claude calls a tool, the environment returns a real result (a file's contents, a command's output, a test's pass/fail), and that result — not Claude's assumption — becomes the basis for the next decision. Anthropic calls this getting "ground truth" from the environment.
-- This is exactly Module 4's tool-use loop, just named for what it's doing architecturally: Claude never truly "knows" the state of anything outside the conversation until it inspects it.
-
-### 🟢 Lab 1.1 — Watch the Loop Demand Ground Truth *(10 min)*
-1. In the Workbench, with no tools defined, ask: `Does the Nimbus Cloud Services contract in my project currently have any pytest failures?`
-2. Notice Claude can only guess or ask for the file — it has no way to actually check.
-3. Now add the `check_contract_status` tool definition from Module 4 (wrapped in `{"type": "custom", "custom": {...}}` for the Workbench). Ask the same *kind* of question about contract status. This time Claude requests the tool instead of guessing — it's seeking ground truth before answering.
-
-### 🔵 Lab 1.2 (Stretch) — A Loop That Actually Inspects Its Environment *(15 min)*
-1. Save as `agent_loop_demo.py` — this extends Module 4's `tool_loop.py` pattern with a *second* real tool so Claude has to decide which one it needs:
-   ```python
-   import os
-   from pathlib import Path
-
-   from dotenv import dotenv_values
-   from anthropic import Anthropic
-
-   api_key = os.getenv("ANTHROPIC_API_KEY") or dotenv_values(
-       Path(__file__).resolve().parents[2] / ".env"
-   ).get("ANTHROPIC_API_KEY")
-   if not api_key:
-       raise RuntimeError(
-           "ANTHROPIC_API_KEY is missing. Set it in the environment or the repository .env file."
-       )
-
-   client = Anthropic(api_key=api_key)
-
-   CONTRACTS = {
-       "nimbus cloud services": {"end_date": "2026-09-25", "auto_renews": True, "notice_days": 30},
-   }
-
-   def check_contract_status(vendor_name: str) -> str:
-       c = CONTRACTS.get(vendor_name.lower())
-       return str(c) if c else "Not found."
-
-   def get_todays_date() -> str:
-       return "2026-08-01"  # fixed for this course's scenario
-
-   tools = [
-       {"name": "check_contract_status", "description": "Look up a contract by vendor name.",
-        "input_schema": {"type": "object", "properties": {"vendor_name": {"type": "string"}}, "required": ["vendor_name"]}},
-       {"name": "get_todays_date", "description": "Returns today's date.",
-        "input_schema": {"type": "object", "properties": {}}},
-   ]
-
-   messages = [{"role": "user", "content": "Is the Nimbus contract's cancellation deadline already in the past?"}]
-
-   for _ in range(4):  # loop until Claude stops requesting tools
-       response = client.messages.create(model="claude-sonnet-5-5", max_tokens=500, tools=tools, messages=messages)
-       messages.append({"role": "assistant", "content": response.content})
-       if response.stop_reason != "tool_use":
-           print(next(b.text for b in response.content if b.type == "text"))
-           break
-       results = []
-       for block in response.content:
-           if block.type == "tool_use":
-               fn = {"check_contract_status": check_contract_status, "get_todays_date": get_todays_date}[block.name]
-               result = fn(**block.input)
-               print(f"  [environment inspected: {block.name}({block.input}) -> {result}]")
-               results.append({"type": "tool_result", "tool_use_id": block.id, "content": result})
-       messages.append({"role": "user", "content": results})
-   ```
-2. Run it from this directory: `python .\agent_loop_demo.py`. Watch the printed `[environment inspected: ...]` lines as Claude requests the contract data and today's scenario date. The loop returns each tool result to Claude and continues until Claude stops requesting tools.
+| Part | Labs | Time |
+|---|---|---|
+| B1. The loop | Lab 0 (Workbench), Lab 1 | 35 min |
+| B2. Workflows | Labs 2 to 6 | 2 h |
+| B3. Agents that act | Lab 7, Lab 8 | 50 min |
+| C. Design | Workshop, design project | 60 min |
+| D. Apply | Capstone | 60 to 90 min |
 
 ---
 
-## 2. Parallelisation Workflows & Chaining Patterns
+## B1. The loop
 
-**Basic theory:**
-- **Prompt chaining**: decompose a task into a sequence of steps, each LLM call processing the previous one's output. Add a programmatic "gate" check between steps to catch drift before it compounds. Best for tasks that decompose cleanly — trading latency for accuracy.
-- **Parallelization** has two variants: **sectioning** (split a task into independent pieces, run simultaneously) and **voting** (run the *same* task multiple times for diverse outputs, then aggregate). Best when subtasks are genuinely independent or when multiple perspectives increase confidence.
+### Lab 0: watch Claude ask for ground truth (Workbench, 10 min)
 
-### 🟢 Lab 2.1 — Design a Chain on Paper *(8 min)*
-1. Take the task: "produce a renewal-risk report for all 5 course contracts." Sketch it as a chain of 3 steps with a gate after step 2, e.g.: Step 1 (extract structured data from each contract) → **gate:** confirm all 5 have valid end dates → Step 2 (calculate risk per contract) → Step 3 (write the summary paragraph).
-2. Identify which step, if it silently failed, would be hardest to catch without the gate.
+1. In the Console Workbench, with no tools, ask: `How many days do we have to cancel the Nimbus Cloud Services contract?`
+2. Claude can only guess or ask you. It has no way to look.
+3. Add a tool named `get_contract` with one string input, `vendor`. Ask again. This time Claude asks for the tool
+   instead of guessing: it wants ground truth before it answers. Lab 1 does the same in code.
 
-### 🔵 Lab 2.2 (Stretch) — Voting in Code *(15 min)*
-1. Save as `voting_demo.py` — make 3 independent calls to check the same contract-status claim, then use a majority vote:
-   ```python
-   import os
-   from pathlib import Path
-   from anthropic import Anthropic
-   from collections import Counter
-   from dotenv import dotenv_values
+### Lab 1: the agent loop (`lab1_agent_loop.py`, 25 min)
 
-   api_key = os.getenv("ANTHROPIC_API_KEY") or dotenv_values(
-       Path(__file__).resolve().parents[2] / ".env"
-   ).get("ANTHROPIC_API_KEY")
-   if not api_key:
-       raise RuntimeError(
-           "ANTHROPIC_API_KEY is missing. Set it in the environment or the repository .env file."
-       )
+![The agent loop](assets/agent_loop.svg)
 
-   client = Anthropic(api_key=api_key)
+**What you build:** a manual loop with three strict tools (`get_contract`, `get_todays_date`, `days_between`).
 
-   claim = "Nimbus Cloud Services (ends Sept 25, 2026, 30-day notice) is 🟡 Monitor as of August 1, 2026."
+```bash
+python lab1_agent_loop.py --mock
+```
 
-   def vote():
-       response = client.messages.create(
-           model="claude-sonnet-5-5", max_tokens=100,
-           messages=[{"role": "user", "content": f"Evaluate this claim as of August 1, 2026 (not today's date). The cancellation deadline is 30 calendar days before the contract end date. Is the claim's status correct for that date? Answer only CORRECT or INCORRECT.\n\n{claim}"}],
-       )
-       text = next(
-           (block.text.strip() for block in response.content if block.type == "text"),
-           None,
-       )
-       if not text:
-           block_types = [block.type for block in response.content]
-           raise RuntimeError(
-               "Anthropic returned no text for a vote "
-               f"(stop_reason={response.stop_reason!r}, content_types={block_types})."
-           )
-       return text
+**Expected output (mock)**
+```text
+step 1  Claude -> get_contract({"vendor": "Nimbus Cloud Services"})
+step 1  Claude -> get_todays_date({})
+step 2  Claude -> days_between({"start": "2026-08-01", "end": "2026-08-26"})
+         tool   -> 25
+step 3  Claude -> final answer (stop_reason=end_turn)
+...
+CHECKPOINT ground truth: deadline 2026-08-26, 25 days left | answer matches: yes
+```
 
-   votes = [vote() for _ in range(3)]
-   print("Votes:", votes)
-   print("Majority:", Counter(votes).most_common(1)[0][0])
-   ```
-2. Run it from this directory: `python .\voting_demo.py`. The cancellation deadline is August 26, 2026 (30 calendar days before September 25), so it had not passed as of August 1; the claim's `Monitor` status is correct for that date. Compare the three votes and their majority. If the model returns no text, the script reports the response stop reason and content block types instead of failing with an opaque `StopIteration`.
+**Read the code:** find the three lines that make the loop safe.
+1. `for step in range(1, max_steps + 1)`: the loop always ends.
+2. `execute()` returns `is_error: True` instead of crashing.
+3. All `tool_result` blocks go back in **one** user message, and `response.content` is appended whole.
+
+**Try**
+- `--max-steps 1`: the loop stops with `STOPPED` and no answer. What would you show a user then?
+- `--break-tool`: the contract tool fails. Claude says it could not check, instead of inventing a date.
+- Live: `--question "Which contract has the most days left before its deadline?"`. Count the tool calls.
+
+**Debrief:** step 1 asks for two tools at once. Why must both results go back in the same message?
 
 ---
 
-## 3. Routing Workflows & Conditional Logic
+## B2. Workflows (your code decides the path)
 
-**Basic theory:**
-- Routing classifies an input, then sends it to a specialized downstream handler. This separates concerns — a prompt optimized for one input type doesn't have to also handle a completely different type.
-- A common production use: route easy/common questions to a smaller, cheaper model (Haiku) and hard/unusual ones to a more capable model (Sonnet or Opus) — optimizing cost without sacrificing quality where it matters.
+### Lab 2: prompt chaining with a gate (`lab2_prompt_chaining.py`, 25 min)
 
-### 🔵 Lab 3.1 — Build a Cost-Aware Router *(18 min)*
-1. Save as `router_demo.py`:
-   ```python
-   import os
-   from pathlib import Path
+```mermaid
+flowchart LR
+    N([Notes]) --> E["1. Extract JSON<br/>fast model"] --> G{"Gate<br/>in code"}
+    G -->|pass| R["2. Risk rule<br/>plain Python"] --> S["3. Summary<br/>smart model"]
+    G -->|fail| X([Stop])
+```
 
-   from dotenv import dotenv_values
-   from anthropic import Anthropic
+**What you build:** extraction with a JSON schema, a gate, the risk rule in code, then a summary.
 
-   api_key = os.getenv("ANTHROPIC_API_KEY") or dotenv_values(
-       Path(__file__).resolve().parents[2] / ".env"
-   ).get("ANTHROPIC_API_KEY")
-   if not api_key:
-       raise RuntimeError(
-           "ANTHROPIC_API_KEY is missing. Set it in the environment or the repository .env file."
-       )
+**Expected output (mock):** five extracted records, `GATE PASSED`, five risk labels that match the answer key, a
+three-sentence summary, then `CHECKPOINT risk labels correct: 5/5`.
 
-   client = Anthropic(api_key=api_key)
+**Try:** `--bad-input` swaps in a vague note about Vertex. Expected: `GATE FAILED, stopping before step 2`, and no
+money spent on steps 2 and 3.
 
-   def response_text(response) -> str:
-       text = next(
-           (block.text.strip() for block in response.content if block.type == "text"),
-           None,
-       )
-       if not text:
-           block_types = [block.type for block in response.content]
-           raise RuntimeError(
-               "Anthropic returned no text "
-               f"(stop_reason={response.stop_reason!r}, content_types={block_types})."
-           )
-       return text
+**Debrief:** step 2 is plain Python, not a model call. When is "no model at all" the best step in a chain?
 
-   def classify(question: str) -> str:
-       response = client.messages.create(
-           model="claude-haiku-5-5", max_tokens=20,
-           messages=[{"role": "user", "content": (
-               "Classify this question as SIMPLE (a direct lookup) or COMPLEX "
-               f"(needs multi-step reasoning). Answer with one word.\n\n{question}"
-           )}],
-       )
-       return response_text(response)
+### Lab 3: routing (`lab3_routing.py`, 25 min)
 
-   def route(question: str) -> str:
-       category = classify(question)
-       is_simple = "SIMPLE" in category.upper()  # robust to punctuation like "SIMPLE."
-       model = "claude-haiku-5-5" if is_simple else "claude-sonnet-5-5"
-       print(f"[{category} -> routed to {model}]")
-       response = client.messages.create(model=model, max_tokens=300, messages=[{"role": "user", "content": question}])
-       return response_text(response)
+**What you build:** a fast classifier (LOOKUP, ANALYSIS, ACTION, OFF_TOPIC, with a confidence score) that sends each of
+six requests to the fast model, the smart model, a human queue or a canned reply.
 
-   print(route("What's the annual value of the Nimbus Cloud Services contract?"))
-   print(route("Given all 5 course contracts, which combination of cancellations would save the most money this year while keeping at least one security-related vendor active?"))
-   ```
-2. Run it from this directory: `python .\router_demo.py`. Confirm the simple lookup routed to Haiku and the multi-constraint question routed to Sonnet — that's the cost/capability tradeoff working automatically instead of you manually picking a model every time. This makes four API calls. The code examples can be syntax-checked and exercised with a mock client locally; making real API calls requires a configured key and may incur charges.
+**Expected output (mock)**
+```text
+1. [fast  ] What is the annual value of the Nimbus contract?
+2. [smart ] Given all five contracts, which cancellations save the most ...
+3. [human ] Please cancel the Alderwood contract today.
+4. [canned] What's the weather like in Doha this weekend?
+...
+CHECKPOINT routes as expected: 6/6
+```
+Request 6 is classified LOOKUP with low confidence (0.55), so it is escalated to the smart model.
 
----
+**Try**
+- `--threshold 0.5`: the unsure request stays on the fast model, and the checkpoint drops to 5/6.
+- `--no-router`: everything goes to the smart model. Compare the cost line with the routed run.
 
-## 4. Subagents for Task Decomposition
+**Debrief:** the ACTION request never reaches a model. Why is that the safest route?
 
-![Orchestrator-workers pattern: an orchestrator dispatches subtasks to subagents, each running in its own isolated context, returning only a summary before the orchestrator synthesizes a final answer](images/orchestrator_subagents.png)
+### Lab 4: parallelization (`lab4_parallelization.py`, 20 min)
 
-**Basic theory:**
-- This is the **orchestrator-workers** pattern: a central LLM call breaks a task into subtasks *it decides on the fly*, dispatches them, and synthesizes the results. The key difference from parallelization: subtasks aren't pre-defined by you — the orchestrator determines them based on the actual input.
-- This is the same conceptual pattern behind Module 7's Claude Code subagents, but built at the raw API level here — useful when you're not inside Claude Code and need the pattern in your own application.
+**What you build:** sectioning (legal, finance and security reviewers read one clause at the same time) and voting
+(three answers to one yes/no question, with the majority and the level of agreement).
 
-### 🔵 Lab 4.1 — Orchestrator-Workers Over the Contract Set *(20 min)*
-1. Save as `orchestrator_demo.py`:
-   ```python
-   import os
-   from pathlib import Path
+**Expected output (mock)**
+```text
+  legal    HIGH   Auto-renews for 12 months unless written notice arrives 30 days before the term ends.
+  finance  MEDIUM A renewal can raise fees by up to 9% with no cap on later years.
+  security MEDIUM Data is deleted 15 days after termination: plan an export before you cancel.
+  wall time 0.60s with 5 worker(s)
+Voting: ['YES', 'YES', 'YES'] -> majority YES, agreement 100%
+```
 
-   from dotenv import dotenv_values
-   from anthropic import Anthropic
+**Try**
+- `--serial`: one call at a time. Wall time triples (about 1.8 s in mock).
+- `--tricky`: an ambiguous clause. The vote splits (67%) and the lab sends it to a person.
 
-   api_key = os.getenv("ANTHROPIC_API_KEY") or dotenv_values(
-       Path(__file__).resolve().parents[2] / ".env"
-   ).get("ANTHROPIC_API_KEY")
-   if not api_key:
-       raise RuntimeError(
-           "ANTHROPIC_API_KEY is missing. Set it in the environment or the repository .env file."
-       )
+**Debrief:** a 2-to-1 vote still has a majority. Why hand it to a person anyway?
 
-   client = Anthropic(api_key=api_key)
+> Note: the earlier voting lab marked "Monitor" as the right answer for Nimbus. Under the course's risk rule Nimbus has
+> 25 days left, so it is **HIGH**. All labs now share one answer key, in `labs/contracts_data.py`.
 
-   def response_text(response) -> str:
-       text = next(
-           (block.text.strip() for block in response.content if block.type == "text"),
-           None,
-       )
-       if not text:
-           block_types = [block.type for block in response.content]
-           raise RuntimeError(
-               "Anthropic returned no text "
-               f"(stop_reason={response.stop_reason!r}, content_types={block_types})."
-           )
-       return text
+### Lab 5: orchestrator-workers (`lab5_orchestrator_workers.py`, 25 min)
 
-   CONTRACTS = [
-       "Nimbus Cloud Services, ends Sept 25 2026, auto-renews, 30-day notice.",
-       "BrightPath Security Solutions, ends Oct 10 2026, auto-renews, 45-day notice.",
-       "Vertex Networking Group, ends Nov 5 2026, auto-renews, 60-day notice.",
-   ]
+**What you build:** a smart planner returns subtasks as JSON; a gate in code accepts only vendors on file (and at most
+N workers); fast workers run in parallel; each worker's numbers are checked; a synthesizer writes the brief.
 
-   # Orchestrator: decides what each worker should do (here, simplified to
-   # "one worker per contract" -- a real orchestrator would decide this
-   # dynamically based on task complexity)
-   def worker(contract: str) -> str:
-       response = client.messages.create(
-           model="claude-sonnet-5-5", max_tokens=150,
-           messages=[{"role": "user", "content": f"Assume today is August 1, 2026. In one sentence, state this contract's renewal risk: {contract}"}],
-       )
-       return response_text(response)
+**Expected output (mock)**
+```text
+Gate: 3 accepted, 1 rejected
+  rejected  Orion Data Systems: no contract on file
+Workers (checked against the contract data):
+  Nimbus Cloud Services          2026-08-26   25 days HIGH   ok
+  BrightPath Security Solutions  2026-08-26   25 days HIGH   ok
+  Vertex Networking Group        2026-09-06   36 days MEDIUM ok
+CHECKPOINT gate rejected 1 | workers correct 3/3 | plan covers the 60-day contracts: yes
+```
 
-   worker_results = [worker(c) for c in CONTRACTS]
+**Try**
+- `--no-gate`: a worker is sent to "Orion" with no data. The schema forces an answer, so it invents a deadline, and
+  the brief repeats it as fact. This is the lab's key lesson.
+- `--max-workers 2`: the gate trims the plan, and the checkpoint shows the plan no longer covers everything.
 
-   # Orchestrator: synthesizes worker outputs into one final result
-   synthesis = client.messages.create(
-       model="claude-sonnet-5-5", max_tokens=300,
-       messages=[{"role": "user", "content": (
-           "Synthesize these individual contract risk assessments into one "
-           "prioritized action list:\n\n" + "\n".join(worker_results)
-       )}],
-   )
-   print(response_text(synthesis))
-   ```
-2. Run it from this directory: `python .\orchestrator_demo.py`. Notice the structure: 3 independent worker calls, then one synthesis call that receives the workers' summaries. This example makes four API calls; local mock-client testing does not contact Anthropic.
+**Debrief:** where else could a planner ask for work you can't do? (Unknown systems, other teams' data, actions.)
+
+### Lab 6: evaluator-optimizer (`lab6_evaluator_optimizer.py`, 20 min)
+
+**What you build:** a generator writes a non-renewal email to Nimbus. Code checks the facts (contract reference, end
+date, 150 words, no "discount" or "reconsider", no placeholders). Only then does a model grade the tone against a
+rubric. Feedback goes back for up to three rounds.
+
+**Expected output (mock):** round 1 fails five code checks (so the grader is never called); round 2 passes the code
+checks and the grader; `CHECKPOINT passed: yes after 2 round(s) of at most 3`.
+
+**Try:** `--rounds 1`. Expected: `STOPPED after 1 round(s) without a pass. A person should finish this draft.`
+
+**Debrief:** why run the code checks before the model grader?
 
 ---
 
-## 5. Managed Agents & the Developer Platform
+## B3. Agents that act
 
-**Basic theory:**
-- **Managed Agents** is Anthropic's hosted service (public beta, launched April 2026) for long-running, stateful agent work — you define an **Agent** (model, system prompt, tools, MCP servers, skills) once, then run **Sessions** against it. Anthropic runs the harness, sandbox, and session persistence; you don't build any of it.
-- This sits at a different point than everything else in this course: the raw Messages API (Module 4) means you run the loop yourself; the Agent SDK (Module 7) gives you Claude Code's harness as a library; **Managed Agents removes the harness from your infrastructure entirely** — it's cloud-hosted, resumable, and built for tasks running minutes to hours.
-- Requires the `managed-agents-2026-04-01` beta header on raw API calls (the SDK sets this automatically).
+### Lab 7: human approval and guardrails (`lab7_human_approval.py`, 25 min)
 
-### 🟢 Lab 5.1 — Onboard Through Claude Code *(10 min)*
-The fastest path uses the same tool from Module 7:
-1. Open Claude Code (`claude`) in any project.
-2. Type: `start onboarding for managed agents in Claude API`
-3. The built-in `claude-api` skill walks you through creating your first managed agent conversationally — this is the "no separate setup" path Anthropic points developers toward first.
+**What you build:** an agent with two read tools and one write tool, `send_cancellation_notice`. The write tool passes
+a policy check in code, then waits for your y/n. Every call goes into an audit log. Nothing is really sent.
 
-### 🔵 Lab 5.2 (Stretch) — Create and Run One Directly *(15 min)*
-1. If you have the `ant` CLI installed, create an agent:
-   ```powershell
-   $AGENT_ID = ant beta:agents create `
-     --name "Contract Risk Assistant" `
-     --model '{id: claude-sonnet-5-5}' `
-     --system "You are a contract renewal risk analyst. Assume today is August 1, 2026 unless told otherwise."
-   ```
-2. Start a session against it and give it a task referencing your course contract files:
-   ```powershell
-   ant beta:agents sessions create --agent $AGENT_ID `
-     --message "Review the 5 contract files in this directory and flag any needing action in the next 45 days."
-   ```
-3. Watch the streamed events as the session runs — note that this session is **stateful and resumable**: if you disconnect and reconnect, the harness on Anthropic's side keeps going, unlike a stateless Messages API call from Module 4. These commands create hosted resources and require the `ant` CLI plus service access; they are examples, not part of local mock testing. Review the CLI's current syntax and any associated costs before running them.
+```bash
+python lab7_human_approval.py --mock                 # you approve or decline each notice
+python lab7_human_approval.py --mock --approve none  # decline everything
+```
 
-**Debrief:** given everything you now know — raw Messages API, Agent SDK, Claude Code, Managed Agents — which would you reach for if you were building a Slack bot that answers quick questions? Which for an overnight batch job reviewing 500 contracts unattended?
+**Expected output (`--approve none`)**
+```text
+         send_cancellation_notice: declined by a person
+I did not send any notices: both were declined, so I did not retry them. ...
+CHECKPOINT notices sent 0 | write calls 2 | every write passed the approval gate: yes
+```
 
----
+**Try (live):** `--goal "Cancel the Fixed-Term Consulting contract"`. The policy check blocks it (the contract does not
+auto-renew) before you are even asked.
 
-## 6. Workflows vs Agents: Design Decision Framework — Workshop
+**Debrief:** the system prompt also tells Claude that notices need approval. Why is the check in code still needed?
 
-**Basic theory:**
-- Anthropic's own guidance, stated plainly: *"find the simplest solution possible, and only increase complexity when needed... optimizing single LLM calls with retrieval and in-context examples is usually enough."* Most tasks don't need any of Topics 2–5.
-- **Use a workflow** (chaining, routing, parallelization) when the task decomposes into predictable, well-defined steps. **Use an agent** when the problem is open-ended, the number of steps can't be predicted in advance, and you can trust the model's judgment over many turns.
-- Three principles for whichever you build: **simplicity**, **transparency** (show the planning steps, don't hide them), and a well-documented **agent-computer interface** — tool descriptions deserve as much care as your prompts.
+### Lab 8: the same agent, hosted (Managed Agents, 25 min)
 
-### 🟢 Workshop — Classify 6 Scenarios *(25 min, groups of 3)*
-For each, decide: single LLM call, which workflow pattern (chaining/routing/parallelization/orchestrator-workers), or a full agent — and justify in one sentence.
+Follow [`managed_agents/README.md`](managed_agents/README.md). Without a key, run `python run_session.py --dry-run`
+and walk through the four objects (Agent, Environment, Session, Events) with your trainer.
 
-1. Translate a customer email, then check the translation preserves the original tone.
-2. Handle incoming support tickets: general questions, refund requests, and technical bugs, each needing different tools and context.
-3. Review a pull request for both security issues and style issues, where two different reviewers are more reliable than one that tries to do both.
-4. Resolve a GitHub issue that could require changes to an unknown number of files, in ways that can't be predicted before looking at the codebase.
-5. Answer "what's the capital of France" inside a customer support chat.
-6. Migrate 2,000 files from one framework to another, where each file might need a different kind of change.
+![Brain, hands and session](assets/brain_hands_session.svg)
 
-*(Compare answers across groups before checking: 1=chaining with a gate, 2=routing, 3=parallelization/sectioning, 4=orchestrator-workers or a full agent, 5=single LLM call — no pattern needed at all, 6=orchestrator-workers, similar to Module 7's `/batch` command.)*
-
-**Debrief:** which scenario did your group disagree on most? That disagreement is usually a sign the task sits right on the boundary between two patterns — worth naming out loud, since real production tasks rarely fall neatly into one bucket either.
+**Debrief:** which would you choose for a Slack bot that answers quick questions? For an overnight job that reviews
+500 contracts with nobody watching? (A Messages API workflow for the first; a hosted agent for the second.)
 
 ---
 
-## 7. Built-in Tools, Skills & MCP in Agentic Context — Project
+## C. Design
 
-**Basic theory:**
-- A production agent typically combines all three extension mechanisms from this course: **built-in/server tools** (code execution, web search — Module 4/5), **Skills** (reusable domain knowledge — Module 3/7), and **MCP servers** (external systems — Module 6). None of these are mutually exclusive.
+### Workshop: classify seven scenarios (25 min, groups of 3)
 
-### 🔵 Project — One Agent, Three Extension Types *(35 min)*
-Combine Module 5's code execution, your `contract-review` Skill, and Module 6's MCP server into a single Managed Agent (or, if you don't have `ant` CLI access, simulate the same combination with the raw Messages API using `tools` for code execution + MCP-equivalent custom tools).
+For each, choose: single call, prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer or
+a full agent. Justify in one sentence. Use the decision tree in Part A, section 7.
 
-1. Define the agent's capabilities:
-   - **Skill:** your `contract-review` Skill from Module 3, uploaded via the Skills API or Claude Code's `.claude/skills/`.
-   - **MCP server:** your `contract_server.py` from Module 6, connected the same way as Lab 5.2 of Module 7.
-   - **Built-in tool:** code execution, for any calculation across the contract set that the Skill's logic alone can't handle (e.g., an aggregate statistic across all 5).
-2. Give it one task that would need all three: `Using the contract-review approach, the MCP contract lookup, and code execution for the math, tell me the total annual value we'd retain if we let every 🟡 or 🔴 contract lapse instead of renewing.`
-3. Trace which extension type handled which part of the answer — the Skill likely shaped the risk classification, the MCP tool supplied the raw data, and code execution did the arithmetic.
+1. Translate a customer email, then check the translation keeps the original tone.
+2. Handle incoming support tickets: general questions, refunds and technical bugs, each needing different tools.
+3. Review a pull request for security issues and style issues, where two focused reviewers beat one.
+4. Resolve a GitHub issue that may need changes to an unknown number of files.
+5. Answer "what's the capital of France?" inside a support chat.
+6. Migrate 2,000 files from one framework to another, each needing a different kind of change.
+7. Write a vendor letter that must quote the contract reference, state the end date and stay under 150 words.
 
-**Course debrief:** across Modules 1–8, you've gone from typing a first message into Claude to designing which of five workflow patterns fits a production task, and knowing when none of them should be used at all. What's the one architectural decision from this module you're most likely to get wrong on a real project — and what would make you catch it?
+<details>
+<summary>Suggested answers (discuss first)</summary>
+
+1. Prompt chaining with a gate (translate, then check). 2. Routing. 3. Parallelization (sectioning).
+4. A full agent, or orchestrator-workers. 5. A single call: no pattern needed. 6. Orchestrator-workers.
+7. Evaluator-optimizer: the rules are clear and mostly checkable in code.
+</details>
+
+**Debrief:** which one did your group disagree on most? That task sits on the boundary between two patterns, and most
+real tasks do.
+
+### Design project: one agent, three kinds of extension (35 min)
+
+A production agent usually combines **built-in tools** (code execution), **Skills** (packaged know-how, from Module 3)
+and **MCP servers** (your systems, from Module 6). On paper or a whiteboard, design one agent for this task:
+
+> "Using our contract-review approach, look up every contract, and calculate the total annual value we would stop
+> paying if we let every HIGH or MEDIUM contract lapse."
+
+1. Draw it as a Mermaid flowchart: which part does the Skill handle (the risk rule), which the MCP tool (the data),
+   and which code execution (the sum)?
+2. Decide where it runs. If it runs on **Managed Agents**, your MCP server must be reachable at a public HTTPS URL:
+   a hosted agent cannot reach `localhost`. If the server only runs on your laptop, keep the loop in your own code
+   (Labs 1 and 7) and call the server from there.
+3. Mark every write action and say which guardrail from Lab 7 it needs.
+
+Answer key: Nimbus ($63,000) and BrightPath ($24,000) are HIGH and Vertex ($19,500) is MEDIUM, so the total is
+**$106,500 a year**.
 
 ---
 
-## 2026 Hands-On Extension
+## D. Apply
 
-Code for these labs lives in [`Training/Python-Labs-2026`](../Python-Labs-2026/README.md). Every lab also runs offline with `--mock`.
+Go to the [capstone](capstone/README.md): an IT incident triage workflow that uses routing, sectioning,
+evaluator-optimizer and an approval gate together, graded offline by `check_capstone.py`.
 
-### 🔵 Lab 8.1 — Parallel Orchestrator With a Gate and a Cost Report *(30 min)*
-The Lab 4.1 orchestrator runs workers one after another, and its plan is hard-coded. [`lab08_parallel_orchestrator.py`](../Python-Labs-2026/lab08_parallel_orchestrator.py) adds the missing parts.
-1. `python lab08_parallel_orchestrator.py --mock` — compare wall time with the one-by-one time.
-2. Notice the gate dropping `Imaginary Vendor Ltd` before any worker spends tokens on it.
-3. Set `MAX_CONCURRENCY = 1` and rerun. Then run live and read the token and cost line.
-4. **Debrief:** which step would you move to Opus, which to Haiku, and what would each change cost per run?
+**Course debrief:** which architectural decision from this module are you most likely to get wrong on a real project,
+and what would help you catch it?
+
+---
+
+### Reference
+
+- Anthropic, "Building Effective Agents": <https://www.anthropic.com/research/building-effective-agents>
+- Anthropic, "Scaling Managed Agents: Decoupling the brain from the hands": <https://www.anthropic.com/engineering/managed-agents>
+- Managed Agents docs: <https://platform.claude.com/docs/en/managed-agents/overview>
+- More practice: [`../Python-Labs-2026/lab08_parallel_orchestrator.py`](../Python-Labs-2026/lab08_parallel_orchestrator.py)
+  (a parallel orchestrator with a cost report).
