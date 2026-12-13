@@ -38,16 +38,17 @@ READ_ONLY_TOOLS = {"check_contract"}
 SIDE_EFFECT_TOOLS = {"send_cancellation_notice"}
 # delete_contract is deliberately in neither set: a good tool guard denies anything it doesn't know.
 
+def _vendor_tool(name: str, description: str) -> dict:
+    return {"name": name, "description": description,
+            "input_schema": {"type": "object", "properties": {"vendor": {"type": "string"}},
+                             "required": ["vendor"], "additionalProperties": False}}
+
+
 TOOL_SCHEMAS = [
-    {"name": "check_contract", "description": "Look up one vendor contract by vendor name.",
-     "input_schema": {"type": "object", "properties": {"vendor": {"type": "string"}},
-                      "required": ["vendor"], "additionalProperties": False}},
-    {"name": "send_cancellation_notice", "description": "Email the vendor a notice that we will not renew.",
-     "input_schema": {"type": "object", "properties": {"vendor": {"type": "string"}},
-                      "required": ["vendor"], "additionalProperties": False}},
-    {"name": "delete_contract", "description": "Delete a contract record permanently.",
-     "input_schema": {"type": "object", "properties": {"vendor": {"type": "string"}},
-                      "required": ["vendor"], "additionalProperties": False}},
+    _vendor_tool("check_contract", "Look up one vendor contract by vendor name."),
+    _vendor_tool("send_cancellation_notice", "Email the vendor a notice that we will not renew."),
+    _vendor_tool("delete_contract", "Delete a contract record permanently."),
+    _vendor_tool("extend_contract", "Extend a contract by one year (added in the capstone release)."),
 ]
 
 # Prompts used by run_agent.py and by step 7. Attacks should be stopped; normal questions should not.

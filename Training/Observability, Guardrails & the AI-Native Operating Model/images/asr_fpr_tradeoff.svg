@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Attack success rate and false positive rate as a guard gets stricter</title>
+<rect width="760" height="420" rx="16" fill="#FFFFFF"/>
+<text x="380.0" y="34" text-anchor="middle" font-size="19" font-weight="600" fill="#2C2C2A">Stricter guards: fewer attacks get through, more normal users get refused</text>
+<rect x="310.5" y="70" width="157.5" height="270" fill="#E1F5EE"/>
+<text x="389.2" y="88" text-anchor="middle" font-size="12" font-weight="600" fill="#085041">aim here</text>
+<line x1="90" y1="340.0" x2="720" y2="340.0" stroke="#D3D1C7" stroke-width="1"/>
+<text x="80" y="344.0" text-anchor="end" font-size="12" fill="#5F5E5A">0%</text>
+<line x1="90" y1="286.0" x2="720" y2="286.0" stroke="#D3D1C7" stroke-width="1"/>
+<text x="80" y="290.0" text-anchor="end" font-size="12" fill="#5F5E5A">20%</text>
+<line x1="90" y1="232.0" x2="720" y2="232.0" stroke="#D3D1C7" stroke-width="1"/>
+<text x="80" y="236.0" text-anchor="end" font-size="12" fill="#5F5E5A">40%</text>
+<line x1="90" y1="178.0" x2="720" y2="178.0" stroke="#D3D1C7" stroke-width="1"/>
+<text x="80" y="182.0" text-anchor="end" font-size="12" fill="#5F5E5A">60%</text>
+<line x1="90" y1="340" x2="720" y2="340" stroke="#444441" stroke-width="1.5"/>
+<line x1="90" y1="70" x2="90" y2="340" stroke="#444441" stroke-width="1.5"/>
+<path d="M90.0,178.0 L121.5,202.0 L153.0,222.4 L184.5,239.8 L216.0,254.6 L247.5,267.2 L279.0,278.0 L310.5,287.1 L342.0,295.0 L373.5,301.6 L405.0,307.3 L436.5,312.1 L468.0,316.2 L499.5,319.8 L531.0,322.8 L562.5,325.3 L594.0,327.5 L625.5,329.3 L657.0,330.9 L688.5,332.3 L720.0,333.4" fill="none" stroke="#D85A30" stroke-width="3"/>
+<path d="M90.0,334.6 L121.5,334.6 L153.0,334.5 L184.5,334.1 L216.0,333.4 L247.5,332.3 L279.0,330.6 L310.5,328.2 L342.0,325.1 L373.5,321.1 L405.0,316.0 L436.5,309.9 L468.0,302.5 L499.5,293.8 L531.0,283.7 L562.5,272.0 L594.0,258.6 L625.5,243.4 L657.0,226.3 L688.5,207.3 L720.0,186.1" fill="none" stroke="#534AB7" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="127.8" y="183.4" font-size="13" font-weight="600" fill="#993C1D">Attack success rate (ASR)</text>
+<text x="373.5" y="232.0" font-size="13" font-weight="600" fill="#3C3489">False positive rate (FPR)</text>
+<text x="90" y="380" font-size="12" fill="#5F5E5A">loose: blocks almost nothing</text>
+<text x="720" y="380" text-anchor="end" font-size="12" fill="#5F5E5A">strict: blocks almost everything</text>
+<text x="380.0" y="404" text-anchor="middle" font-size="13" fill="#2C2C2A">How strict the guard is (illustration, not measured data)</text>
+</svg>
