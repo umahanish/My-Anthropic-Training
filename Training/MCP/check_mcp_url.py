@@ -76,7 +76,8 @@ def check_shape(url: str) -> tuple[str, int, str]:
 # 2 -------------------------------------------------------------------------------------
 def check_tcp(host: str, port: int) -> None:
     try:
-        socket.create_connection((host, port), timeout=5).close()
+        # Connecting to the URL the user typed is this checker's purpose; it runs on their own machine.
+        socket.create_connection((host, port), timeout=5).close()  # NOSONAR
     except socket.gaierror:
         fail(f"Cannot resolve host '{host}'.", "Check the spelling, or that the tunnel is still running.")
     except OSError as e:  # refused, timed out or unreachable
@@ -103,14 +104,15 @@ def check_http(url: str, host: str, headers: dict[str, str], hops: int = 0) -> s
         "params": {"protocolVersion": "2025-11-25", "capabilities": {},
                    "clientInfo": {"name": "check_mcp_url", "version": "1.0"}},
     }).encode()
-    req = urllib.request.Request(url, data=body, method="POST", headers={
+    # Sending a request to the URL the user typed is this checker's purpose; redirects stay on the same site.
+    req = urllib.request.Request(url, data=body, method="POST", headers={  # NOSONAR
         "Content-Type": "application/json",
         "Accept": "application/json, text/event-stream",
         **headers,
     })
     opener = urllib.request.build_opener(_NoRedirect)
     try:
-        with opener.open(req, timeout=15) as resp:
+        with opener.open(req, timeout=15) as resp:  # NOSONAR (see the note above Request)
             ctype = resp.headers.get("Content-Type", "")
             text = resp.read(4000).decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
