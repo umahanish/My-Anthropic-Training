@@ -138,7 +138,7 @@ def main() -> None:
     run("Part B starter: checker runs and reports step 1", [PY, "build_your_own/check_step.py", "1"],
         "No tool named 'list_vendors'", expect_fail=True)
     run("Part B solution: steps 1-6 pass", [PY, "build_your_own/check_step.py", "all", "--file",
-                                           "build_your_own/solution/my_server.py"], "All checked steps pass", timeout=180)
+                                           "build_your_own/my_server_solution.py"], "All checked steps pass", timeout=180)
     run("Part D capstone example", [PY, "test_helpdesk.py"], "bad priority-> isError: True", cwd=HERE / "capstone")
     run("Lab 6.5 URL drills", [PY, "url_drills.py", "--self-test"], "5/5 drills", timeout=240)
 

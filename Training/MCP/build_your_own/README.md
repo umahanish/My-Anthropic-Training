@@ -1,7 +1,7 @@
 # Build Your Own MCP Server
 ### Module 6, Part B: write a server yourself, one checked step at a time (about 75 minutes)
 
-You start from `my_server.py`, a file with the data already in it and six empty steps. After each step you run **one command** that tests your server the way a real MCP client does and tells you exactly what to fix. At the end, Claude uses the server you wrote.
+You start from `my_server.py`, a file with six empty steps (the demo data and a lookup helper are in `contract_data.py`; you don't edit that file). After each step you run **one command** that tests your server the way a real MCP client does and tells you exactly what to fix. At the end, Claude uses the server you wrote.
 
 **Before you start:** do the Setup in the [lab guide](../Claude_Course_Session6_Student_Lab_Guide_2026_Claude.md#0-setup-10-min) (a virtual environment with `pip install -r requirements.txt`), then:
 
@@ -18,6 +18,8 @@ Expected, since you haven't written anything yet:
 A FAIL with a clear fix is the checker working. Every step goes **FAIL → edit → PASS**.
 
 **Jupyter users:** edit `my_server.py` in the Jupyter editor and run the checker from a cell: `!python check_step.py 1`.
+
+**Stuck for more than 5 minutes?** Compare with `my_server_solution.py`.
 
 **How to fill in a step:** in `my_server.py`, under the step's heading, delete the `# ` at the start of each code line and replace every `____` with real code. Keep the indentation (4 spaces inside a function).
 

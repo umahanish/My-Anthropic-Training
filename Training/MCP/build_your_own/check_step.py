@@ -2,7 +2,7 @@
 
     python check_step.py 1            # check step 1 of my_server.py
     python check_step.py all          # check steps 1 to 6
-    python check_step.py 3 --file solution/my_server.py
+    python check_step.py 3 --file my_server_solution.py
 
 Each check talks to your server the way a real MCP client does (in memory for steps 1-5,
 over HTTP for step 6) and tells you what is missing and how to fix it.
@@ -32,6 +32,8 @@ class StepFailed(Exception):
 def load_server(path: Path):
     if not path.exists():
         raise StepFailed(f"File not found: {path}")
+    if str(path.parent) not in sys.path:
+        sys.path.insert(0, str(path.parent))  # so 'from contract_data import ...' works
     spec = importlib.util.spec_from_file_location("student_server", path)
     module = importlib.util.module_from_spec(spec)
     try:

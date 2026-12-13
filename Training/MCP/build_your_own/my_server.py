@@ -5,7 +5,7 @@ You build this server one step at a time. After each step, run the checker:
     python check_step.py 1        # then 2, 3, ... 6
     python check_step.py all      # every step
 
-The checker tells you exactly what is missing. Stuck? Compare with solution/my_server.py,
+The checker tells you exactly what is missing. Stuck? Compare with my_server_solution.py,
 but try for 5 minutes first: typing it yourself is how it sticks.
 
 How to use this file: under each STEP, remove the "# " in front of the code lines and
@@ -15,37 +15,13 @@ fill in every ____ blank. Keep the indentation exactly as shown.
 from datetime import date, timedelta
 
 from fastmcp import FastMCP
-from fastmcp.exceptions import ToolError
+
+# CONTRACTS (the demo data) and find_contract() (a lookup that raises ToolError for an
+# unknown vendor) live in contract_data.py, so this file holds only your MCP code.
+from contract_data import CONTRACTS, find_contract
 
 # The server object. Its name is what clients show in their server list.
 mcp = FastMCP("My Contract Server")
-
-# Demo data: two vendor contracts. Keys are lower-case vendor names.
-CONTRACTS = {
-    "nimbus cloud services": {
-        "end_date": "2026-09-25",
-        "auto_renews": True,
-        "notice_days": 30,
-        "annual_value": 63000,
-    },
-    "brightpath security solutions": {
-        "end_date": "2026-10-10",
-        "auto_renews": True,
-        "notice_days": 45,
-        "annual_value": 24000,
-    },
-}
-
-
-def find_contract(vendor_name: str) -> dict:
-    """Find a contract by name or slug ('Nimbus Cloud Services' or 'nimbus-cloud-services')."""
-    key = vendor_name.replace("-", " ").strip().lower()
-    if key not in CONTRACTS:
-        known = ", ".join(name.title() for name in CONTRACTS)
-        # ToolError reaches the client as isError: true. The model reads this message.
-        raise ToolError(f"No contract found for {vendor_name!r}. Known vendors: {known}.")
-    return CONTRACTS[key]
-
 
 # ---------------------------------------------------------------------------------------
 # STEP 1: your first tool

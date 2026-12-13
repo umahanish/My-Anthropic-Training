@@ -36,7 +36,7 @@ python check_mcp_url.py http://127.0.0.1:8000/mcp # terminal 2: PASS/FAIL with t
 | `sampling_client.py` | MRTR guard pattern, the replacement for `ctx.sample()` (Lab 7.2) |
 | `MCP_Labs_Notebook.ipynb` | Notebook version: starts the server as a separate process, uses `await` |
 | `url_drills.py` | Lab 6.5: five mystery URLs to diagnose (`--answers` for trainers) |
-| `build_your_own/` | Part B: `my_server.py` starter, `check_step.py` checker, `solution/` |
+| `build_your_own/` | Part B: `my_server.py` starter, `check_step.py` checker, `my_server_solution.py`, `contract_data.py` |
 | `capstone/` | Part D: brief, rubric, `it_helpdesk_server.py` example and its test |
 | `run_all_checks.py` | Trainer pre-flight (`--inspector` adds the MCP Inspector CLI checks) |
 | `mcp-vs-code-mode/` | Separate demo: classic MCP vs Code Mode (needs an API key) |
