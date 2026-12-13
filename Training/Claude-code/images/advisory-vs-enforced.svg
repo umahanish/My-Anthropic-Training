@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Advisory versus enforced controls in Claude Code</title>
+  <rect width="960" height="400" fill="#faf7f2"/>
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#1f1e1d">Advisory or enforced? Pick the right control</text>
+  <rect x="230" y="60" width="350" height="64" rx="12" fill="#4a6fa5"/>
+  <text x="405" y="88" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Claude decides (advisory)</text>
+  <text x="405" y="111" text-anchor="middle" font-size="13" fill="#ffffff">the model reads it and usually follows it</text>
+  <rect x="590" y="60" width="350" height="64" rx="12" fill="#d97757"/>
+  <text x="765" y="88" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Claude Code enforces</text>
+  <text x="765" y="111" text-anchor="middle" font-size="13" fill="#ffffff">the harness runs it every time, no exceptions</text>
+  <rect x="20" y="136" width="200" height="44" rx="8" fill="#e8ded1"/>
+  <text x="120" y="163" text-anchor="middle" font-size="14" font-weight="700" fill="#1f1e1d">What to do</text>
+  <rect x="230" y="136" width="350" height="44" rx="8" fill="#ffffff" stroke="#4a6fa5"/>
+  <text x="405" y="163" text-anchor="middle" font-size="13.5" fill="#1f1e1d">Your prompt, CLAUDE.md, rules, skills</text>
+  <rect x="590" y="136" width="350" height="44" rx="8" fill="#ffffff" stroke="#d97757"/>
+  <text x="765" y="163" text-anchor="middle" font-size="13.5" fill="#1f1e1d">Hooks (PreToolUse, Stop...)</text>
+  <rect x="20" y="188" width="200" height="44" rx="8" fill="#e8ded1"/>
+  <text x="120" y="215" text-anchor="middle" font-size="14" font-weight="700" fill="#1f1e1d">What it can touch</text>
+  <rect x="230" y="188" width="350" height="44" rx="8" fill="#ffffff" stroke="#4a6fa5"/>
+  <text x="405" y="215" text-anchor="middle" font-size="13.5" fill="#1f1e1d">Auto mode's safety check</text>
+  <rect x="590" y="188" width="350" height="44" rx="8" fill="#ffffff" stroke="#d97757"/>
+  <text x="765" y="215" text-anchor="middle" font-size="13.5" fill="#1f1e1d">permissions.deny, sandbox, managed settings</text>
+  <rect x="20" y="240" width="200" height="44" rx="8" fill="#e8ded1"/>
+  <text x="120" y="267" text-anchor="middle" font-size="14" font-weight="700" fill="#1f1e1d">When it's done</text>
+  <rect x="230" y="240" width="350" height="44" rx="8" fill="#ffffff" stroke="#4a6fa5"/>
+  <text x="405" y="267" text-anchor="middle" font-size="13.5" fill="#1f1e1d">"show me the test output", /code-review</text>
+  <rect x="590" y="240" width="350" height="44" rx="8" fill="#ffffff" stroke="#d97757"/>
+  <text x="765" y="267" text-anchor="middle" font-size="13.5" fill="#1f1e1d">Tests, a Stop hook, CI</text>
+  <rect x="20" y="292" width="200" height="44" rx="8" fill="#e8ded1"/>
+  <text x="120" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#1f1e1d">Who has the last word</text>
+  <rect x="230" y="292" width="350" height="44" rx="8" fill="#ffffff" stroke="#4a6fa5"/>
+  <text x="405" y="319" text-anchor="middle" font-size="13.5" fill="#1f1e1d">Claude's summary of what it did</text>
+  <rect x="590" y="292" width="350" height="44" rx="8" fill="#ffffff" stroke="#d97757"/>
+  <text x="765" y="319" text-anchor="middle" font-size="13.5" fill="#1f1e1d">Branch protection, a human reviewer</text>
+  <rect x="20" y="352" width="920" height="36" rx="8" fill="#fff4e8" stroke="#d97757"/>
+  <text x="480" y="375" text-anchor="middle" font-size="14.5" fill="#1f1e1d">Rule of thumb: if you keep adding "ALWAYS" or "NEVER" to a CLAUDE.md line and it still gets missed, make it a hook.</text>
+</svg>

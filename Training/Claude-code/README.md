@@ -1,0 +1,62 @@
+# Module 7: Claude Code & Developer Toolchains
+
+Claude Code is an AI coding agent that works in your terminal: it reads your project, runs commands, edits files and checks its own work, while you decide what it may do. Follow the four parts in order:
+
+| Part | Start with | Time |
+|---|---|---|
+| **A. Concepts** | [`00_Start_Here_Claude_Code_Concepts.md`](00_Start_Here_Claude_Code_Concepts.md): the agent loop, permission modes, context, the `.claude/` toolkit, advisory versus enforced, with diagrams and a quiz | 30 min |
+| **B. Labs** | [`Claude_Course_Session7_Student_Lab_Guide_2026_Claude.md`](Claude_Course_Session7_Student_Lab_Guide_2026_Claude.md) Labs 0 to 6: install, plan mode, CLAUDE.md, subagents, skills, MCP, hooks | 3 h |
+| **C. Projects** | Same guide, Labs 7 to 9: your own `/fix-bug` command, rules and deny rules, spec to TDD to review | 1.5 h |
+| **D. Capstone** | [`capstone/README.md`](capstone/README.md): set up Claude Code for your own team's repository, with a rubric | 60-90 min |
+
+Also: [`Claude_Code_Cheat_Sheet.md`](Claude_Code_Cheat_Sheet.md) (one page) and, for trainers, [`TRAINER_GUIDE.md`](TRAINER_GUIDE.md) (timings, demo script, sticking points, assessment).
+
+```mermaid
+flowchart LR
+    A["A. Concepts<br/>how the agent works"] --> B["B. Labs 0-6<br/>one tool at a time"]
+    B --> C["C. Labs 7-9<br/>combine them"]
+    C --> D["D. Capstone<br/>your own repo"]
+```
+
+## Quick start
+
+```bash
+python setup_lab.py                    # makes your own lab project in ~/claude-code-lab
+cd ~/claude-code-lab
+python -m pip install -r requirements.txt
+python -m pytest -q                    # expect: 1 failed, 4 passed (the bug you'll fix)
+claude --permission-mode manual        # start Claude Code; see every approval
+```
+
+After each lab, from this folder:
+
+```bash
+python check_lab.py 1                  # PASS, or FAIL with what to do next
+python check_lab.py all                # the whole module
+```
+
+## What you need
+
+| Item | Notes |
+|---|---|
+| Python 3.10+ and Git | Git for Windows on Windows |
+| Claude Code | Install steps in Lab 1.1 |
+| A Claude account | Pro, Max, Team, Enterprise or a Console account |
+| Module 6 venv with FastMCP | Lab 5.2 only (connects `Training/MCP/contract_server.py`) |
+| `ANTHROPIC_API_KEY` | Lab 6.2 (Agent SDK) only |
+
+## Files
+
+| File | What it is |
+|---|---|
+| `00_Start_Here_Claude_Code_Concepts.md` | Part A: concepts, diagrams, glossary, quiz |
+| `Claude_Course_Session7_Student_Lab_Guide_2026_Claude.md` | Parts B and C: the labs, with expected output and a checkpoint per lab |
+| `lab-repo/` | The starter project students copy: a contract register with one deliberate bug |
+| `setup_lab.py` | Copies `lab-repo/` to `~/claude-code-lab` and makes the first Git commit (`--dest`, `--force`) |
+| `check_lab.py` | Lab checker: `python check_lab.py N` (1 to 9, or `all`; `--path` for another folder) |
+| `solution/` | Worked example of the files students create in Labs 3 to 9 |
+| `sdk_demo.py` | Lab 6.2: the same agent loop from Python with the Agent SDK (`--dry-run` needs no key) |
+| `images/` | SVG diagrams used in Part A and the guide |
+| `capstone/` | Part D: brief, rubric and `check_capstone.py` (checks any repo's setup) |
+| `run_all_checks.py` | Trainer pre-flight: runs every lab end to end with the solution, no API key needed |
+| `Claude_Course_Session7_Student_Lab_Guide.md` | Older guide, kept for reference |

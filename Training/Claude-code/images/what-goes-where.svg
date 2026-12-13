@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="940" height="520" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>What goes where in a Claude Code project</title>
+  <rect width="940" height="520" fill="#faf7f2"/>
+  <text x="470" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#1f1e1d">What goes where: the Claude Code toolkit</text>
+  <g>
+    <rect x="25" y="62" width="210" height="170" rx="12" fill="#ffffff" stroke="#4a6fa5" stroke-width="2"/>
+    <rect x="25" y="62" width="210" height="40" rx="12" fill="#4a6fa5"/>
+    <rect x="25" y="90" width="210" height="12" fill="#4a6fa5"/>
+    <text x="130" y="89" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">CLAUDE.md</text>
+    <text x="130" y="130" text-anchor="middle" font-size="14" fill="#1f1e1d">Project facts and commands</text>
+    <text x="130" y="156" text-anchor="middle" font-size="14" font-style="italic" fill="#5f5a54">Loads every session</text>
+    <rect x="82" y="170" width="96" height="22" rx="11" fill="#4a6fa5" fill-opacity="0.15"/>
+    <text x="130" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#4a6fa5">Advisory</text>
+    <text x="130" y="216" text-anchor="middle" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#1f1e1d">./CLAUDE.md</text>
+  </g>
+  <g>
+    <rect x="253" y="62" width="210" height="170" rx="12" fill="#ffffff" stroke="#4a6fa5" stroke-width="2"/>
+    <rect x="253" y="62" width="210" height="40" rx="12" fill="#4a6fa5"/>
+    <rect x="253" y="90" width="210" height="12" fill="#4a6fa5"/>
+    <text x="358" y="89" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Rules</text>
+    <text x="358" y="130" text-anchor="middle" font-size="14" fill="#1f1e1d">Topic rules, path-scoped</text>
+    <text x="358" y="156" text-anchor="middle" font-size="14" font-style="italic" fill="#5f5a54">Loads at start or on match</text>
+    <rect x="310" y="170" width="96" height="22" rx="11" fill="#4a6fa5" fill-opacity="0.15"/>
+    <text x="358" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#4a6fa5">Advisory</text>
+    <text x="358" y="216" text-anchor="middle" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#1f1e1d">.claude/rules/*.md</text>
+  </g>
+  <g>
+    <rect x="481" y="62" width="210" height="170" rx="12" fill="#ffffff" stroke="#4a6fa5" stroke-width="2"/>
+    <rect x="481" y="62" width="210" height="40" rx="12" fill="#4a6fa5"/>
+    <rect x="481" y="90" width="210" height="12" fill="#4a6fa5"/>
+    <text x="586" y="89" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Skills</text>
+    <text x="586" y="130" text-anchor="middle" font-size="14" fill="#1f1e1d">Know-how and /commands</text>
+    <text x="586" y="156" text-anchor="middle" font-size="14" font-style="italic" fill="#5f5a54">Loads when needed</text>
+    <rect x="538" y="170" width="96" height="22" rx="11" fill="#4a6fa5" fill-opacity="0.15"/>
+    <text x="586" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#4a6fa5">Advisory</text>
+    <text x="586" y="216" text-anchor="middle" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#1f1e1d">.claude/skills/X/SKILL.md</text>
+  </g>
+  <g>
+    <rect x="709" y="62" width="210" height="170" rx="12" fill="#ffffff" stroke="#4c8c6a" stroke-width="2"/>
+    <rect x="709" y="62" width="210" height="40" rx="12" fill="#4c8c6a"/>
+    <rect x="709" y="90" width="210" height="12" fill="#4c8c6a"/>
+    <text x="814" y="89" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Subagents</text>
+    <text x="814" y="130" text-anchor="middle" font-size="14" fill="#1f1e1d">Specialists with own context</text>
+    <text x="814" y="156" text-anchor="middle" font-size="14" font-style="italic" fill="#5f5a54">Run when delegated</text>
+    <rect x="766" y="170" width="96" height="22" rx="11" fill="#4c8c6a" fill-opacity="0.15"/>
+    <text x="814" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#4c8c6a">Capability</text>
+    <text x="814" y="216" text-anchor="middle" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#1f1e1d">.claude/agents/X.md</text>
+  </g>
+  <g>
+    <rect x="25" y="254" width="210" height="170" rx="12" fill="#ffffff" stroke="#4c8c6a" stroke-width="2"/>
+    <rect x="25" y="254" width="210" height="40" rx="12" fill="#4c8c6a"/>
+    <rect x="25" y="282" width="210" height="12" fill="#4c8c6a"/>
+    <text x="130" y="281" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">MCP servers</text>
+    <text x="130" y="322" text-anchor="middle" font-size="14" fill="#1f1e1d">Tools from other systems</text>
+    <text x="130" y="348" text-anchor="middle" font-size="14" font-style="italic" fill="#5f5a54">Tools listed at start</text>
+    <rect x="82" y="362" width="96" height="22" rx="11" fill="#4c8c6a" fill-opacity="0.15"/>
+    <text x="130" y="378" text-anchor="middle" font-size="13" font-weight="700" fill="#4c8c6a">Capability</text>
+    <text x="130" y="408" text-anchor="middle" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#1f1e1d">.mcp.json</text>
+  </g>
+  <g>
+    <rect x="253" y="254" width="210" height="170" rx="12" fill="#ffffff" stroke="#d97757" stroke-width="2"/>
+    <rect x="253" y="254" width="210" height="40" rx="12" fill="#d97757"/>
+    <rect x="253" y="282" width="210" height="12" fill="#d97757"/>
+    <text x="358" y="281" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Hooks</text>
+    <text x="358" y="322" text-anchor="middle" font-size="14" fill="#1f1e1d">Scripts at lifecycle events</text>
+    <text x="358" y="348" text-anchor="middle" font-size="14" font-style="italic" fill="#5f5a54">Run every time</text>
+    <rect x="310" y="362" width="96" height="22" rx="11" fill="#d97757" fill-opacity="0.15"/>
+    <text x="358" y="378" text-anchor="middle" font-size="13" font-weight="700" fill="#d97757">Enforced</text>
+    <text x="358" y="408" text-anchor="middle" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#1f1e1d">.claude/settings.json</text>
+  </g>
+  <g>
+    <rect x="481" y="254" width="210" height="170" rx="12" fill="#ffffff" stroke="#d97757" stroke-width="2"/>
+    <rect x="481" y="254" width="210" height="40" rx="12" fill="#d97757"/>
+    <rect x="481" y="282" width="210" height="12" fill="#d97757"/>
+    <text x="586" y="281" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Permissions</text>
+    <text x="586" y="322" text-anchor="middle" font-size="14" fill="#1f1e1d">allow / ask / deny rules</text>
+    <text x="586" y="348" text-anchor="middle" font-size="14" font-style="italic" fill="#5f5a54">Checked every call</text>
+    <rect x="538" y="362" width="96" height="22" rx="11" fill="#d97757" fill-opacity="0.15"/>
+    <text x="586" y="378" text-anchor="middle" font-size="13" font-weight="700" fill="#d97757">Enforced</text>
+    <text x="586" y="408" text-anchor="middle" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#1f1e1d">.claude/settings.json</text>
+  </g>
+  <g>
+    <rect x="709" y="254" width="210" height="170" rx="12" fill="#ffffff" stroke="#4c8c6a" stroke-width="2"/>
+    <rect x="709" y="254" width="210" height="40" rx="12" fill="#4c8c6a"/>
+    <rect x="709" y="282" width="210" height="12" fill="#4c8c6a"/>
+    <text x="814" y="281" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Plugins</text>
+    <text x="814" y="322" text-anchor="middle" font-size="14" fill="#1f1e1d">Bundle all of the above</text>
+    <text x="814" y="348" text-anchor="middle" font-size="14" font-style="italic" fill="#5f5a54">Install and share</text>
+    <rect x="766" y="362" width="96" height="22" rx="11" fill="#4c8c6a" fill-opacity="0.15"/>
+    <text x="814" y="378" text-anchor="middle" font-size="13" font-weight="700" fill="#4c8c6a">Capability</text>
+    <text x="814" y="408" text-anchor="middle" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#1f1e1d">/plugin</text>
+  </g>
+  <circle cx="40" cy="452" r="7" fill="#4a6fa5"/>
+  <text x="54" y="457" font-size="14" fill="#1f1e1d"><tspan font-weight="700" fill="#4a6fa5">Advisory</tspan>: Claude reads it and usually follows it</text>
+  <circle cx="40" cy="476" r="7" fill="#d97757"/>
+  <text x="54" y="481" font-size="14" fill="#1f1e1d"><tspan font-weight="700" fill="#d97757">Enforced</tspan>: Claude Code applies it every time, whatever the model decides</text>
+  <circle cx="40" cy="500" r="7" fill="#4c8c6a"/>
+  <text x="54" y="505" font-size="14" fill="#1f1e1d"><tspan font-weight="700" fill="#4c8c6a">Capability</tspan>: adds tools, helpers or packaging</text>
+</svg>
