@@ -254,6 +254,19 @@ def _call_tool(block, ops, tracer, approve, result: Result) -> dict:
             return {"type": "tool_result", "tool_use_id": block.id, "is_error": True, "content": str(err)}
 
 
+COURSE_DIR = os.path.realpath(Path(__file__).resolve().parents[2])
+
+
+def inside_course(user_path: str | Path) -> Path:
+    """Resolve a file path given on the command line and refuse anything outside the course folder.
+
+    The labs only read and write their own files, so a path that points elsewhere is a mistake (or worse)."""
+    path = os.path.realpath(os.path.join(COURSE_DIR, user_path))
+    if os.path.commonpath([COURSE_DIR, path]) != COURSE_DIR:
+        raise SystemExit(f"Keep lab files inside the course folder ({COURSE_DIR}). Got: {user_path}")
+    return Path(path)
+
+
 def load_ops(path: str | Path) -> ModuleType:
     path = Path(path).resolve()
     if str(path.parent) not in sys.path:

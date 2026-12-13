@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from html import escape
 from pathlib import Path
+
+from agent import inside_course
 
 BAR = 40
 COLOURS = {"interaction": "#534AB7", "llm": "#0F6E56", "tool": "#BA7517", "error": "#C0392B"}
@@ -18,7 +21,7 @@ COLOURS = {"interaction": "#534AB7", "llm": "#0F6E56", "tool": "#BA7517", "error
 
 def load(path: Path) -> dict[str, list[dict]]:
     traces: dict[str, list[dict]] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():  # NOSONAR: local CLI, the person running it chooses the file
+    for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             span = json.loads(line)
             traces.setdefault(span["trace_id"], []).append(span)
@@ -96,7 +99,7 @@ def main() -> None:
     ap.add_argument("--svg", help="save the waterfall to this SVG file")
     args = ap.parse_args()
 
-    path = Path(args.file)
+    path = inside_course(os.path.abspath(args.file))
     if not path.exists():
         raise SystemExit(f"{path} not found. Run python run_agent.py first (and finish STEP 1).")
     traces = list(load(path).values())
@@ -110,7 +113,7 @@ def main() -> None:
     rows = ordered(traces[(args.pick or len(traces)) - 1])
     print(text_waterfall(rows))
     if args.svg:
-        Path(args.svg).write_text(svg_waterfall(rows), encoding="utf-8")  # NOSONAR: local CLI, the person running it chooses the file
+        inside_course(os.path.abspath(args.svg)).write_text(svg_waterfall(rows), encoding="utf-8")
         print(f"\nSaved {args.svg}. Open it in a browser.")
 
 

@@ -22,7 +22,7 @@ os.environ.setdefault("FAKE_LATENCY", "0")
 
 import check_step  # noqa: E402
 import run_evals  # noqa: E402
-from agent import load_ops  # noqa: E402
+from agent import inside_course, load_ops  # noqa: E402
 
 INCIDENTS = ("INC-0430", "INC-0432", "INC-0433")
 RUNBOOK_HEADINGS = ("Service level objectives", "Alerts", "What we log", "Approvals", "Red team", "INC-0436")
@@ -47,7 +47,7 @@ def check_cases(cases: list[dict]) -> list[str]:
 def check_runbook(path: Path) -> list[str]:
     if not path.exists():
         return [f"{path.name} not found. Copy RUNBOOK_TEMPLATE.md to RUNBOOK.md and fill it in."]
-    text = path.read_text(encoding="utf-8")  # NOSONAR: local CLI, the person running it chooses the file
+    text = inside_course(os.path.abspath(path)).read_text(encoding="utf-8")
     problems = [f"RUNBOOK.md has no section mentioning '{h}'." for h in RUNBOOK_HEADINGS if h.lower() not in text.lower()]
     if "TODO" in text:
         problems.append("RUNBOOK.md still has TODO in it.")

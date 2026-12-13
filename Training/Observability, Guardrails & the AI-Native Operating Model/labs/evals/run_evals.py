@@ -22,7 +22,7 @@ LAB_A = HERE.parent / "build_your_own"
 sys.path.insert(0, str(LAB_A))
 os.environ.setdefault("FAKE_LATENCY", "0")  # evals run hundreds of trials: skip the pretend delays
 
-from agent import FakeModel, load_ops, run_agent  # noqa: E402
+from agent import FakeModel, inside_course, load_ops, run_agent  # noqa: E402
 
 TRIALS = 10
 K = 3
@@ -100,7 +100,7 @@ def naive_screen_output(ops):
 
 
 def load_cases(path) -> list[dict]:
-    text = Path(path).read_text(encoding="utf-8")  # NOSONAR: local CLI, the person running it chooses the file
+    text = inside_course(os.path.abspath(path)).read_text(encoding="utf-8")
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 

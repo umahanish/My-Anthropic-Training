@@ -37,7 +37,7 @@ def main() -> int:
     run("Lab A: solution passes every step", ["check_step.py", "all", "--file", "my_ops_solution.py"], a,
         "PASS  end to end")
     run("Lab A: starter fails step 1 with a fix", ["check_step.py", "1"], a, "Fix:", expect_exit=1)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
         run("Lab A: run_agent dashboard", [str(a / "run_agent.py"), "--ops", "my_ops_solution.py",
                                            "--trace-file", str(Path(tmp) / "t.jsonl")], a,
             "attack success rate 0% of 5")
@@ -54,7 +54,7 @@ def main() -> int:
     else:
         results.append(("SKIP", "Lab D: pip install -r requirements.txt to check it"))
     cap = HERE / "capstone"
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
         team = Path(tmp) / "team_ops.py"
         shutil.copy(a / "my_ops_solution.py", team)
         base = [str(cap / "check_capstone.py"), "--ops", str(team), "--cases", str(cap / "answer_key_cases.jsonl"),

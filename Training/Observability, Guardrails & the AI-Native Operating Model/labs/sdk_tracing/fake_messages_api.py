@@ -11,7 +11,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 RECEIVED: list[dict] = []
-MODEL = "claude-opus-5-5"  # a fixed answer: the stand-in never echoes what it received
+MODEL = "claude-opus-5-5"  # fixed answers: the stand-in never echoes what it received
+TOOL = "check_contract"
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -20,9 +21,9 @@ class _Handler(BaseHTTPRequestHandler):
         RECEIVED.append({"path": self.path, "headers": dict(self.headers), "body": body})
         last = body.get("messages", [{}])[-1].get("content")
         first_turn = isinstance(last, str)
-        if body.get("tools") and first_turn:
-            tool = body["tools"][0]["name"]
-            content = [{"type": "tool_use", "id": "toolu_local1", "name": tool,
+        offered = {t.get("name") for t in body.get("tools", [])}
+        if TOOL in offered and first_turn:
+            content = [{"type": "tool_use", "id": "toolu_local1", "name": TOOL,
                         "input": {"vendor": "Nimbus Cloud Services"}}]
             stop = "tool_use"
         else:
