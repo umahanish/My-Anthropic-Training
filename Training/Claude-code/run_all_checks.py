@@ -105,9 +105,11 @@ def check_settings_with_doctor(lab: Path) -> None:
     exe = shutil.which("claude")
     if not exe:
         return
+    marker = "Invalid settings"
     out = run(exe, "doctor", cwd=lab).stdout
-    record("claude doctor accepts the reference settings.json", "Invalid settings" not in out,
-           "no settings errors" if "Invalid settings" not in out else out.split("Invalid settings", 1)[1][:300])
+    ok = marker not in out
+    record("claude doctor accepts the reference settings.json", ok,
+           "no settings errors" if ok else out.split(marker, 1)[1][:300])
 
 
 def check_claude_cli() -> None:

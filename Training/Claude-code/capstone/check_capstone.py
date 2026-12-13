@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from check_lab import frontmatter, read  # noqa: E402  (shared helpers)
 
 MAX_CLAUDE_MD_LINES = 200
+DOT_CLAUDE = ".claude"
 
 
 def check_claude_md(repo: Path) -> str:
@@ -30,7 +31,7 @@ def check_claude_md(repo: Path) -> str:
 
 
 def check_skills(repo: Path) -> str:
-    skills = sorted((repo / ".claude" / "skills").glob("*/SKILL.md"))
+    skills = sorted((repo / DOT_CLAUDE / "skills").glob("*/SKILL.md"))
     described = [s.parent.name for s in skills if frontmatter(s).get("description")]
     if not described:
         return "FAIL: no skill with a description in .claude/skills/<name>/SKILL.md"
@@ -38,7 +39,7 @@ def check_skills(repo: Path) -> str:
 
 
 def check_agents(repo: Path) -> str:
-    agents = sorted((repo / ".claude" / "agents").glob("*.md"))
+    agents = sorted((repo / DOT_CLAUDE / "agents").glob("*.md"))
     valid = [a.stem for a in agents if frontmatter(a).get("name") and frontmatter(a).get("description")]
     if not valid:
         return "FAIL: no subagent with name and description in .claude/agents/"
@@ -46,7 +47,7 @@ def check_agents(repo: Path) -> str:
 
 
 def load_settings(repo: Path) -> dict:
-    text = read(repo / ".claude" / "settings.json")
+    text = read(repo / DOT_CLAUDE / "settings.json")
     try:
         return json.loads(text) if text else {}
     except json.JSONDecodeError as error:

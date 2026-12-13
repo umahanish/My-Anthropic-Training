@@ -20,6 +20,8 @@ from pathlib import Path
 
 DEFAULT_PATH = Path.home() / "claude-code-lab"
 BASELINE_TESTS = 5  # tests in the starting project
+DOT_CLAUDE = ".claude"
+BUGGY_MODULE = "contract_alerts.py"
 
 
 class LabFailed(Exception):
@@ -55,8 +57,9 @@ def run_pytest(lab: Path) -> tuple[int, int, str]:
     result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
                             cwd=lab, capture_output=True, text=True, timeout=120, check=False)
     summary = (result.stdout.strip().splitlines() or ["no output"])[-1]
-    passed = sum(int(n) for n in re.findall(r"(\d+) passed", summary))
-    failed = sum(int(n) for n in re.findall(r"(\d+) (?:failed|error)", summary))
+    counts = {word: int(number) for number, word in re.findall(r"(\d+) (passed|failed|errors?)", summary)}
+    passed = counts.get("passed", 0)
+    failed = counts.get("failed", 0) + counts.get("error", 0) + counts.get("errors", 0)
     return passed, failed, summary
 
 
@@ -68,7 +71,7 @@ def git_lines(lab: Path, *args: str) -> list[str]:
 
 
 def load_settings(lab: Path) -> dict:
-    path = lab / ".claude" / "settings.json"
+    path = lab / DOT_CLAUDE / "settings.json"
     if not path.exists():
         raise LabFailed("No .claude/settings.json yet.", "Create it as shown in the lab (or ask Claude to create it).")
     try:
@@ -97,7 +100,7 @@ def lab2(lab: Path) -> str:
     commits = git_lines(lab, "log", "--oneline")
     if len(commits) < 2:
         raise LabFailed("Only the starting commit exists.", "Finish Lab 2.1 step 4: ask Claude to commit with a descriptive message.")
-    if "contract_alerts.py" in " ".join(git_lines(lab, "status", "--porcelain")):
+    if BUGGY_MODULE in " ".join(git_lines(lab, "status", "--porcelain")):
         raise LabFailed("contract_alerts.py has changes that are not committed.", "Ask Claude: commit with a descriptive message.")
     return f"{len(commits)} commits, latest: {commits[0]}"
 
@@ -115,7 +118,7 @@ def lab3(lab: Path) -> str:
 
 
 def lab4(lab: Path) -> str:
-    agents = find_md(lab / ".claude" / "agents")
+    agents = find_md(lab / DOT_CLAUDE / "agents")
     if not agents:
         raise LabFailed("No subagent in .claude/agents/.", "Lab 4.1: ask Claude to create a project-level code-reviewer subagent.")
     for agent in agents:
@@ -131,7 +134,7 @@ def lab4(lab: Path) -> str:
 
 
 def lab5(lab: Path) -> str:
-    skill = lab / ".claude" / "skills" / "contract-review" / "SKILL.md"
+    skill = lab / DOT_CLAUDE / "skills" / "contract-review" / "SKILL.md"
     if not frontmatter(skill).get("description"):
         raise LabFailed("No .claude/skills/contract-review/SKILL.md with a description.",
                         "Lab 5.1: create the folder and SKILL.md; the description says when to use it.")
@@ -146,7 +149,7 @@ def lab5(lab: Path) -> str:
 
 
 def hook_script(lab: Path) -> Path:
-    scripts = [p for p in find_md(lab / ".claude" / "hooks", "*") if p.suffix in (".py", ".sh")]
+    scripts = [p for p in find_md(lab / DOT_CLAUDE / "hooks", "*") if p.suffix in (".py", ".sh")]
     if not scripts:
         raise LabFailed("No hook script (.py or .sh) in .claude/hooks/.", "Lab 6.1 step 1: save protect_tests.py there.")
     return scripts[0]
@@ -169,7 +172,7 @@ def lab6(lab: Path) -> str:
     cases = {
         str(lab / "tests" / "test_contract_alerts.py"): 2,
         "C:\\labs\\cc\\tests\\test_contract_alerts.py": 2,
-        str(lab / "contract_alerts.py"): 0,
+        str(lab / BUGGY_MODULE): 0,
     }
     for path, expected in cases.items():
         code = run_hook(script, path)
@@ -181,7 +184,7 @@ def lab6(lab: Path) -> str:
 
 
 def lab7(lab: Path) -> str:
-    skill = lab / ".claude" / "skills" / "fix-bug" / "SKILL.md"
+    skill = lab / DOT_CLAUDE / "skills" / "fix-bug" / "SKILL.md"
     meta = frontmatter(skill)
     if not meta:
         raise LabFailed("No .claude/skills/fix-bug/SKILL.md with frontmatter.", "Lab 7: create it exactly as shown.")
@@ -193,7 +196,7 @@ def lab7(lab: Path) -> str:
 
 
 def lab8(lab: Path) -> str:
-    rules = [r for r in find_md(lab / ".claude" / "rules") if frontmatter(r).get("paths")]
+    rules = [r for r in find_md(lab / DOT_CLAUDE / "rules") if frontmatter(r).get("paths")]
     if not rules:
         raise LabFailed("No rule with paths: frontmatter in .claude/rules/.", "Lab 8.1: create .claude/rules/testing.md as shown.")
     deny = load_settings(lab).get("permissions", {}).get("deny", [])
@@ -236,7 +239,7 @@ def main() -> None:
     parser.add_argument("--path", type=Path, default=DEFAULT_PATH, help=f"your lab project (default {DEFAULT_PATH})")
     args = parser.parse_args()
     lab = args.path.expanduser().resolve()
-    if not (lab / "contract_alerts.py").exists():
+    if not (lab / BUGGY_MODULE).exists():
         sys.exit(f"No lab project at {lab}. Run: python setup_lab.py   (or pass --path)")
     numbers = list(LABS) if args.lab == "all" else [args.lab]
     results = [check(n, lab) for n in numbers]
