@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>The Claude Code agent loop</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f5a54"/>
+    </marker>
+  </defs>
+  <rect width="900" height="460" fill="#faf7f2"/>
+  <text x="450" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#1f1e1d">How Claude Code works: one loop, repeated until the job is done</text>
+
+  <!-- You -->
+  <rect x="24" y="150" width="170" height="170" rx="14" fill="#ffffff" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="109" y="182" text-anchor="middle" font-size="18" font-weight="700" fill="#4a6fa5">You</text>
+  <text x="109" y="212" text-anchor="middle" font-size="14" fill="#1f1e1d">give the goal</text>
+  <text x="109" y="236" text-anchor="middle" font-size="14" fill="#1f1e1d">approve or deny</text>
+  <text x="109" y="260" text-anchor="middle" font-size="14" fill="#1f1e1d">redirect any time</text>
+  <text x="109" y="284" text-anchor="middle" font-size="14" fill="#1f1e1d">(Esc stops it)</text>
+
+  <!-- Project -->
+  <rect x="706" y="150" width="170" height="170" rx="14" fill="#ffffff" stroke="#4c8c6a" stroke-width="2"/>
+  <text x="791" y="182" text-anchor="middle" font-size="18" font-weight="700" fill="#4c8c6a">Your project</text>
+  <text x="791" y="212" text-anchor="middle" font-size="14" fill="#1f1e1d">files</text>
+  <text x="791" y="236" text-anchor="middle" font-size="14" fill="#1f1e1d">terminal and tests</text>
+  <text x="791" y="260" text-anchor="middle" font-size="14" fill="#1f1e1d">git history</text>
+  <text x="791" y="284" text-anchor="middle" font-size="14" fill="#1f1e1d">MCP tools</text>
+
+  <!-- Loop circle -->
+  <circle cx="450" cy="255" r="150" fill="none" stroke="#e8ded1" stroke-width="26"/>
+  <path d="M 336 160 A 150 150 0 0 1 564 160" fill="none" stroke="#5f5a54" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 594 300 A 150 150 0 0 1 470 404" fill="none" stroke="#5f5a54" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 420 404 A 150 150 0 0 1 306 300" fill="none" stroke="#5f5a54" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- center -->
+  <circle cx="450" cy="255" r="62" fill="#d97757"/>
+  <text x="450" y="250" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Claude</text>
+  <text x="450" y="272" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Code</text>
+
+  <!-- stage 1 -->
+  <rect x="262" y="78" width="150" height="58" rx="10" fill="#4a6fa5"/>
+  <text x="337" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">1. Gather context</text>
+  <text x="337" y="124" text-anchor="middle" font-size="13" fill="#ffffff">Read, Grep, Glob</text>
+  <!-- stage 2 -->
+  <rect x="488" y="78" width="150" height="58" rx="10" fill="#d97757"/>
+  <text x="563" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">2. Take action</text>
+  <text x="563" y="124" text-anchor="middle" font-size="13" fill="#ffffff">Edit, Write, Bash</text>
+  <!-- stage 3 -->
+  <rect x="375" y="392" width="150" height="58" rx="10" fill="#4c8c6a"/>
+  <text x="450" y="416" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">3. Verify</text>
+  <text x="450" y="438" text-anchor="middle" font-size="13" fill="#ffffff">run tests, read output</text>
+
+  <!-- connectors to side boxes -->
+  <line x1="196" y1="235" x2="290" y2="235" stroke="#4a6fa5" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <line x1="610" y1="235" x2="704" y2="235" stroke="#4c8c6a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <line x1="704" y1="265" x2="610" y2="265" stroke="#4c8c6a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+</svg>
