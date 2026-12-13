@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://platform.claude.com/schemas/ant/beta/environment.json
+# The "hands": a cloud container the agent's bash and file tools run in.
+# The task needs no internet, so networking is limited and package managers are off.
+name: contract-sandbox
+config:
+  type: cloud
+  networking:
+    type: limited
+    allow_package_managers: false

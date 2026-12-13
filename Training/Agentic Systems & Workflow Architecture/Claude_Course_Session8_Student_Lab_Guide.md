@@ -1,4 +1,6 @@
 # Agentic Systems & Workflow Architecture — Student Lab Guide
+
+> **Kept for reference.** The current version is [`Claude_Course_Session8_Student_Lab_Guide_2026_Claude.md`](Claude_Course_Session8_Student_Lab_Guide_2026_Claude.md); start from [`README.md`](README.md). Some model settings below (for example `thinking: disabled` and the voting answer key) are out of date.
 ### Module 8: Design Patterns for Production Agents
 
 This module is grounded directly in Anthropic's own "Building Effective Agents" engineering post (Dec 2024) and its current successor, Claude Managed Agents (April 2026). Same setup as Module 4 — Console account and `ANTHROPIC_API_KEY`; the Python demos below use `pip install anthropic python-dotenv`. They read the key from the process environment or the repository-root `.env` file and stop with a clear error if it is missing.
