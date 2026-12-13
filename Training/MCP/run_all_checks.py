@@ -20,7 +20,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PY = sys.executable
+SERVER = "contract_server.py"
+INSPECTOR = "@modelcontextprotocol/inspector"
 results: list[tuple[str, bool, str]] = []
+
+
+def version_tuple(v: str) -> tuple[int, ...]:
+    """'4.10.1' -> (4, 10, 1), so versions compare as numbers, not as text."""
+    return tuple(int(x) for x in v.split(".")[:3] if x.isdigit())
 
 
 def run(name: str, args: list[str], expect: str, timeout: int = 90) -> None:
@@ -74,11 +81,11 @@ def check_host_guard() -> None:
     for extra, want, label in (([], 421, "refuses unknown Host (421)"),
                                (["--allow-host", name], 200, "--allow-host lets the tunnel in")):
         port = free_port()
-        srv = subprocess.Popen([PY, "contract_server.py", "--http", "--port", str(port), *extra], cwd=HERE,
+        srv = subprocess.Popen([PY, SERVER, "--http", "--port", str(port), *extra], cwd=HERE,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             got = host_status(port, f"{name}:{port}") if wait_for(port) else None
-            if want == 421 and got == 200 and version("fastmcp") < "4.2.2":
+            if want == 421 and got == 200 and version_tuple(version("fastmcp")) < (4, 2, 2):
                 # Older FastMCP 4 releases accept any Host header; the guard came in the 4.2 series.
                 results.append((f"Lab 6.4 host guard: not enforced by fastmcp {version('fastmcp')}", True, ""))
                 continue
@@ -86,6 +93,32 @@ def check_host_guard() -> None:
         finally:
             srv.terminate()
             srv.wait(timeout=10)
+
+
+def check_http_labs() -> None:
+    """Labs 5.1 to 6.2: start the server over HTTP and test it by URL."""
+    port = free_port()
+    url = f"http://127.0.0.1:{port}/mcp"
+    server = subprocess.Popen([PY, SERVER, "--http", "--port", str(port)], cwd=HERE,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        if not wait_for(port):
+            results.append(("Lab 5.1 HTTP server starts", False, "port never opened"))
+            return
+        results.append(("Lab 5.1 HTTP server starts", True, ""))
+        run("Lab 5.2 http_client.py", [PY, "http_client.py", url], "Risk:")
+        run("Lab 6.1 check_mcp_url.py", [PY, "check_mcp_url.py", url, "--tool", "check_contract_status",
+                                          "--arg", "vendor_name=Nimbus Cloud Services"], "All checks passed")
+        if "--inspector" in sys.argv:
+            npx = shutil.which("npx")
+            if not npx:
+                results.append(("Lab 6.2 Inspector CLI", False, "npx not found: install Node.js 22+"))
+            else:
+                run("Lab 6.2 Inspector CLI (HTTP)", [npx, "-y", INSPECTOR, "--cli", url, "--method", "tools/list"],
+                    "check_contract_status", timeout=240)
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
 
 
 def main() -> None:
@@ -102,35 +135,13 @@ def main() -> None:
     run("Lab 4.2 list_all.py", [PY, "list_all.py"], "renewal_review_prompt")
     run("Lab 7.2 sampling_client.py", [PY, "sampling_client.py"], "Final answer:")
 
-    port = free_port()
-    url = f"http://127.0.0.1:{port}/mcp"
-    server = subprocess.Popen([PY, "contract_server.py", "--http", "--port", str(port)], cwd=HERE,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        if not wait_for(port):
-            results.append(("Lab 5.1 HTTP server starts", False, "port never opened"))
-        else:
-            results.append(("Lab 5.1 HTTP server starts", True, ""))
-            run("Lab 5.2 http_client.py", [PY, "http_client.py", url], "Risk:")
-            run("Lab 6.1 check_mcp_url.py", [PY, "check_mcp_url.py", url, "--tool", "check_contract_status",
-                                              "--arg", "vendor_name=Nimbus Cloud Services"], "All checks passed")
-            if "--inspector" in sys.argv:
-                npx = shutil.which("npx")
-                if not npx:
-                    results.append(("Lab 6.2 Inspector CLI", False, "npx not found: install Node.js 22+"))
-                else:
-                    run("Lab 6.2 Inspector CLI (HTTP)",
-                        [npx, "-y", "@modelcontextprotocol/inspector", "--cli", url, "--method", "tools/list"],
-                        "check_contract_status", timeout=240)
-    finally:
-        server.terminate()
-        server.wait(timeout=10)
+    check_http_labs()
 
     check_host_guard()
 
     if "--inspector" in sys.argv and shutil.which("npx"):
         run("Lab 2.1 Inspector CLI (stdio)",
-            [shutil.which("npx"), "-y", "@modelcontextprotocol/inspector", "--cli", PY, "contract_server.py",
+            [shutil.which("npx"), "-y", INSPECTOR, "--cli", PY, SERVER,
              "--method", "tools/list"], "check_contract_status", timeout=240)
 
     print()

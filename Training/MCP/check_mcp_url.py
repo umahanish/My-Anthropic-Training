@@ -24,7 +24,7 @@ import ssl
 import sys
 import urllib.error
 import urllib.request
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 OK, FAIL, WARN, INFO = "PASS", "FAIL", "WARN", "    "
 
@@ -76,11 +76,10 @@ def check_shape(url: str) -> tuple[str, int, str]:
 # 2 -------------------------------------------------------------------------------------
 def check_tcp(host: str, port: int) -> None:
     try:
-        with socket.create_connection((host, port), timeout=5):
-            pass
+        socket.create_connection((host, port), timeout=5).close()
     except socket.gaierror:
         fail(f"Cannot resolve host '{host}'.", "Check the spelling, or that the tunnel is still running.")
-    except (ConnectionRefusedError, TimeoutError, OSError) as e:
+    except OSError as e:  # refused, timed out or unreachable
         fixes = [
             "Start the server in another terminal: python contract_server.py --http",
             "Check the port matches the 'Uvicorn running on ...' line of the server.",
@@ -118,8 +117,13 @@ def check_http(url: str, host: str, headers: dict[str, str], hops: int = 0) -> s
         code = e.code
         location = e.headers.get("Location")
         if code in (307, 308) and location and hops == 0:
-            say(WARN, f"HTTP {code}: the server redirects to {location}. Use that exact URL in your client.")
-            return check_http(location, host, headers, hops + 1)
+            target = urljoin(url, location)
+            if urlsplit(target)[:2] != urlsplit(url)[:2]:
+                fail(f"HTTP {code}: the server redirects to another site ({target}).",
+                     "Use the server's own final URL in your client; this checker only follows "
+                     "redirects on the same scheme, host and port.")
+            say(WARN, f"HTTP {code}: the server redirects to {target}. Use that exact URL in your client.")
+            return check_http(target, host, headers, hops + 1)
         detail = e.read(300).decode("utf-8", "replace").strip()
         hints = {
             307: [f"The server redirects again, to {location}. Use the server's exact URL."],
@@ -141,7 +145,7 @@ def check_http(url: str, host: str, headers: dict[str, str], hops: int = 0) -> s
              *hints.get(code, ["Look at the server's terminal for the error behind this status."]))
     except ssl.SSLError as e:
         fail(f"TLS error: {e}", "Check the certificate, or that the URL should be https.")
-    except (urllib.error.URLError, OSError) as e:
+    except OSError as e:  # includes urllib.error.URLError
         fail(f"HTTP request failed: {e}", "Check the server terminal; it may have crashed.")
 
     if "event-stream" not in ctype and "json" not in ctype:
@@ -192,9 +196,8 @@ def main() -> None:
     p.add_argument("--arg", action="append", default=[], help="tool argument key=value (repeatable)")
     a = p.parse_args()
 
-    headers = dict(h.split(":", 1) for h in a.header)
-    headers = {k.strip(): v.strip() for k, v in headers.items()}
-    tool_args = dict(kv.split("=", 1) for kv in a.arg)
+    headers = {k.strip(): v.strip() for k, v in (h.split(":", 1) for h in a.header)}
+    tool_args = {k: v for k, v in (kv.split("=", 1) for kv in a.arg)}
 
     print(f"Checking {a.url}\n")
     host, port, _ = check_shape(a.url)
