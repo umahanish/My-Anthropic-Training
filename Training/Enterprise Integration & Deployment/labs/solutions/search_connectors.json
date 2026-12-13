@@ -1,0 +1,15 @@
+{
+  "_note": "Reference fix for Lab 3 step 5 (trainers): hr_wiki now uses each person's own sign-in, so the wiki's own permissions decide what they find. The shared service account was in the 'hr' group, so everyone searched as HR.",
+  "google_drive": {
+    "auth": "per_user"
+  },
+  "slack": {
+    "auth": "per_user"
+  },
+  "github": {
+    "auth": "per_user"
+  },
+  "hr_wiki": {
+    "auth": "per_user"
+  }
+}

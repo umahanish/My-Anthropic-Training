@@ -1,0 +1,12 @@
+{
+  "forceLoginMethod": "claudeai",
+  "forceLoginOrgUUID": ["3f6c2a1e-5b7d-4c11-9e2a-0d4b8f61a7c9"],
+  "availableModels": ["opus", "sonnet"],
+  "cleanupPeriodDays": 7,
+  "requiredMinimumVersion": "2.1.150",
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)", "Bash(curl *)"],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "companyAnnouncements": ["Claude Code is managed by IT. Questions: the #claude-help channel."]
+}

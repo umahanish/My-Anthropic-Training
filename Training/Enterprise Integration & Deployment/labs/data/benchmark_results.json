@@ -1,0 +1,111 @@
+{
+  "_note": "Illustrative numbers for teaching. Accuracy is the share of a 200-item labelled test set each configuration got right. Measure your own tasks before you set a policy.",
+  "effort_output_multiplier": {
+    "_note": "Higher effort means more thinking, and thinking is billed as output tokens.",
+    "low": 1.0,
+    "medium": 1.6,
+    "high": 2.5
+  },
+  "routes": {
+    "lead_scoring": {
+      "task": "Classify inbound leads as hot, warm or cold from a web form",
+      "calls_per_month": 300000,
+      "input_tokens": 600,
+      "output_tokens": 20,
+      "accuracy_bar": 0.95,
+      "accuracy": {
+        "claude-haiku-5-5@low": 0.93,
+        "claude-haiku-5-5@medium": 0.96,
+        "claude-sonnet-5-5@low": 0.97,
+        "claude-sonnet-5-5@medium": 0.98,
+        "claude-opus-5-5@low": 0.98,
+        "claude-opus-5-5@medium": 0.99,
+        "claude-opus-5-5@high": 0.99
+      }
+    },
+    "ticket_routing": {
+      "task": "Send each IT support ticket to the right queue",
+      "calls_per_month": 120000,
+      "input_tokens": 900,
+      "output_tokens": 30,
+      "accuracy_bar": 0.97,
+      "accuracy": {
+        "claude-haiku-5-5@low": 0.94,
+        "claude-haiku-5-5@medium": 0.955,
+        "claude-sonnet-5-5@low": 0.975,
+        "claude-sonnet-5-5@medium": 0.98,
+        "claude-opus-5-5@low": 0.985,
+        "claude-opus-5-5@medium": 0.99,
+        "claude-opus-5-5@high": 0.99
+      }
+    },
+    "policy_faq": {
+      "task": "Answer staff questions from the HR policy FAQ (FAQ sent with each question)",
+      "calls_per_month": 20000,
+      "input_tokens": 4000,
+      "output_tokens": 250,
+      "accuracy_bar": 0.95,
+      "accuracy": {
+        "claude-haiku-5-5@low": 0.96,
+        "claude-haiku-5-5@medium": 0.97,
+        "claude-sonnet-5-5@low": 0.98,
+        "claude-opus-5-5@low": 0.98,
+        "claude-opus-5-5@medium": 0.99
+      }
+    },
+    "contract_review": {
+      "task": "Check a 200-page vendor contract against company policy and draft redlines",
+      "calls_per_month": 40,
+      "input_tokens": 150000,
+      "output_tokens": 4000,
+      "accuracy_bar": 0.90,
+      "accuracy": {
+        "claude-haiku-5-5@medium": 0.78,
+        "claude-sonnet-5-5@medium": 0.86,
+        "claude-sonnet-5-5@high": 0.89,
+        "claude-opus-5-5@medium": 0.92,
+        "claude-opus-5-5@high": 0.95,
+        "claude-fable-5-2@high": 0.96
+      }
+    },
+    "architecture_draft": {
+      "task": "Draft a first-pass architecture doc for a new microservice from an outline",
+      "calls_per_month": 200,
+      "input_tokens": 3000,
+      "output_tokens": 3000,
+      "accuracy_bar": 0.85,
+      "accuracy": {
+        "claude-haiku-5-5@medium": 0.60,
+        "claude-sonnet-5-5@medium": 0.82,
+        "claude-sonnet-5-5@high": 0.87,
+        "claude-opus-5-5@low": 0.88,
+        "claude-opus-5-5@medium": 0.91
+      }
+    },
+    "migration_plan": {
+      "task": "Plan, execute and self-check a multi-week billing-system migration from a one-paragraph goal",
+      "calls_per_month": 10,
+      "input_tokens": 50000,
+      "output_tokens": 20000,
+      "accuracy_bar": 0.80,
+      "accuracy": {
+        "claude-sonnet-5-5@high": 0.62,
+        "claude-opus-5-5@medium": 0.71,
+        "claude-opus-5-5@high": 0.78,
+        "claude-fable-5-2@medium": 0.82,
+        "claude-fable-5-2@high": 0.86
+      }
+    },
+    "board_memo_autosend": {
+      "task": "Write and send the quarterly board memo with no human review",
+      "calls_per_month": 1,
+      "input_tokens": 30000,
+      "output_tokens": 3000,
+      "accuracy_bar": 0.999,
+      "accuracy": {
+        "claude-opus-5-5@high": 0.95,
+        "claude-fable-5-2@high": 0.97
+      }
+    }
+  }
+}

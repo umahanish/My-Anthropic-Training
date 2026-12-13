@@ -1,140 +1,281 @@
-# Enterprise Integration & Deployment — Student Guide
-### Module 9: Rolling Claude Out Across an Organization
+# Enterprise Integration & Deployment: Student Guide
+### Module 9, Part C: workshops, case studies and live labs
 
-Different flavor from every module before this one — no code today. This module is about organizational decisions: which model to use, how real companies actually deployed Claude, and how to govern access safely at scale. Grounded throughout in Anthropic's own published guidance and real, attributed customer case studies — not invented examples.
+This part is about organizational decisions: which model to use, how real companies rolled Claude
+out, and how to govern access safely at scale. Each workshop now has a matching offline lab in
+[`labs/`](labs/README.md), so the decision you discuss is one you can also test. Read
+[Part A](00_Start_Here_Enterprise_Concepts.md) first if you haven't.
 
-**Legend:** 🟢 Workshop (group exercise) · 📖 Case Study (read + discuss) · 🔵 Lab (hands-on where your org allows it)
+Product facts here were checked against Anthropic's help center and docs on 13 December 2026.
+Admin consoles change often: check the linked help pages before you teach a live session.
+
+**Legend:** 🟢 Workshop (group exercise) · 📖 Case study (read and discuss) · 🔵 Lab (hands-on)
 
 ---
 
-## 1. Choosing the Right Claude Model for the Task — Workshop
+## 1. Choosing the right Claude model for the task: workshop
 
-![Four Claude model tiers — Haiku, Sonnet, Opus, Fable — compared by rate-limit weight and best use, from Anthropic's official model selection guide](images/model_comparison.png)
+![Choosing a model for an API task](images/model_choice_ladder.svg)
 
-**Basic theory, straight from Anthropic's own model selection guide:**
-- **Haiku** — lightest rate-limit use. Quick answers, summaries, simple extraction — anything you want done instantly.
-- **Sonnet** — moderate use, the daily driver. Coding, writing, analysis, multi-step workflows. If you're not sure which model to pick, start here.
-- **Opus** — heavy use, a reasoning specialist. Deep research and complex reasoning that genuinely needs sustained thinking, live back-and-forth sessions, problems where Sonnet struggled.
-- **Fable** — heaviest use, the most capable tier. Long, complex, multi-step projects Claude can plan and check itself on with fewer mid-task check-ins — describe the outcome, not the steps.
+**Two different questions, two different answers:**
 
-The core mistake Anthropic calls out directly: using a heavier model than a task needs doesn't just cost more — it burns through your organization's rate limit for no quality gain. The reverse is just as real: using Haiku on something that needs Opus-level reasoning produces answers that look confident and are wrong.
+- **In the Claude apps and Claude Code**, people pick a model for their own work. Anthropic's current
+  advice: start with **Opus** for most coding and knowledge work. If you want it faster or cheaper,
+  **lower the effort first**, before you switch to a smaller model. Use **Sonnet** for bounded,
+  well-defined tasks, and **Haiku** for quick, simple ones. Treat **Fable** as an escalation for the
+  hardest, longest problems. Admins can limit models and cap effort per custom role.
+- **In the Claude API**, your own systems call Claude thousands of times, and you pay per token. Here
+  each task deserves a measured choice: the cheapest model *and effort* that meets the accuracy bar
+  on a real test set. That's what Lab 1 builds.
 
-### 🟢 Workshop — Assign the Right Model *(20 min, groups of 3)*
-For each task, pick Haiku, Sonnet, Opus, or Fable, and justify in one sentence:
+Two mistakes to avoid: paying for a heavier model or higher effort than the task needs, and using a
+light model on work that needs deep reasoning, which gives answers that look confident and are wrong.
+
+### 🟢 Workshop: assign the right model *(20 min, groups of 3)*
+For each task, pick a model **and** an effort level (low, medium, high), and say whether it runs in
+the apps or through the API. Justify each in one sentence.
 
 1. Summarize this week's 40 support tickets into one paragraph for a standup.
 2. Draft a first-pass architecture doc for a new microservice from a rough outline.
 3. Review a 200-page vendor contract for every clause that conflicts with company policy, then draft redlines.
 4. Answer "what's our PTO policy" from an internal FAQ.
-5. Take a one-paragraph goal — "modernize our legacy billing system" — and plan, execute, and self-check a multi-week migration with minimal check-ins.
-6. Classify 10,000 inbound leads as hot/warm/cold based on a form response.
+5. Take a one-paragraph goal, "modernize our legacy billing system", and plan, execute and self-check a multi-week migration with few check-ins.
+6. Classify 10,000 inbound leads a month as hot, warm or cold from a form response.
 
-*(Compare answers across groups before checking: 1=Haiku, 2=Sonnet, 3=Opus, 4=Haiku, 5=Fable, 6=Haiku — cost matters at that volume even though each individual classification is easy.)*
+<details>
+<summary>Suggested answers (compare across groups first)</summary>
 
-**Debrief:** which task did your group disagree on most — and was the disagreement about task complexity, or about how much you trust the model to work unsupervised? Those are different questions with different answers.
+1. Haiku, or Sonnet at low effort, in the apps. Simple summarizing.
+2. Opus at low or medium effort, in the apps. A capable model at lower effort is often the sweet spot.
+3. Opus at high effort, with a human reviewing the redlines. A long contract and real consequences.
+4. Ask Your Org (section 3) rather than a model choice: the answer lives in company documents.
+5. Fable, with checkpoints a human reviews. The escalation case.
+6. Through the API, and **measure it**: at this volume the cheapest configuration that meets the bar
+   wins. Lab 1's `lead_scoring` route (300,000 calls a month) lands on Haiku at medium effort for about $23 a month.
+
+</details>
+
+**Debrief:** which task did your group disagree on most? Was the disagreement about how hard the
+task is, or about how much you trust the model to work unsupervised? Those are different questions.
+
+### 🔵 Lab 1 *(25 min)*: [`labs/lab1_model_choice.py`](labs/README.md#lab-1-choose-the-model-with-data-25-min)
+Build the routing policy and find the route where Opus at low effort beats Sonnet at high effort on cost.
 
 ---
 
-## 2. Claude in Action: Use Cases by Role — Case Studies
+## 2. Claude in action: use cases by role: case studies
 
-Three real, named deployments — not composites, not hypotheticals. Read each, then discuss.
+Three real, named deployments. Read each, then discuss.
 
-### 📖 Case Study: Zapier
-Zapier's Lead Product Manager of AI, Reid Robinson, frames their approach around a core belief: the company has always focused on helping people become builders. Adoption started from the ground up — marketing employees using Claude for personal productivity long before any company-wide rollout. From there it spread by role:
-- **Marketing:** the product marketing team uses Claude for blog posts, social content, and keynote presentations, with an automated pipeline where Claude drafts content, saves it to Google Docs, and pings the team in Slack for review.
-- **Engineering:** Claude Code handles everyday code generation, and their CTO built a workflow where reacting to a Slack thread with an emoji triggers Claude to read the context, write code, and open a merge request — all within minutes.
-- **Design:** designers use Claude artifacts to prototype live during customer interviews, turning a weeks-long process into something they can show in the room.
+### 📖 Case study: Zapier
+Reid Robinson, Zapier's Lead Product Manager of AI, frames their approach around a long-held belief:
+helping people become builders. Adoption started bottom-up, with marketing staff using Claude for
+personal productivity before any company-wide rollout, and reached **89% adoption** and **800+
+internal agents**, helped along by internal hackathons.
+- **Marketing:** Claude drafts blog posts, social content and keynotes; a pipeline saves drafts to
+  Google Docs and pings the team in Slack for review.
+- **Engineering:** Claude Code handles everyday code. Reacting to a Slack thread with an emoji
+  triggers Claude to read the context, write the code and open a merge request.
+- **Design:** designers prototype live with artifacts during customer interviews.
 
-### 📖 Case Study: NBIM (Norway's $1.7T Sovereign Wealth Fund)
-NBIM's CEO set an unambiguous tone for adoption — employees needed to "get on the train or be left at the station." What makes this case study worth studying isn't the enthusiasm, it's the *rollout mechanics*: a 2-week pilot expanded to 600+ active users within two months, backed by an "AI Ambassador Network" — 50 employees trained deeply and meeting regularly to share what worked. The organizational challenge: their users range from portfolio managers who code to compliance staff who don't, all needing to analyze ESG factors across 9,000 portfolio companies. The line worth sitting with, from Head of ML and AI Stian Kirkeberg: extending Claude Code to business analysts and quant researchers, not just engineers, let them build their own workflows within governance controls, without waiting on IT. That's Topic 5 of this module in one sentence — governance that enables self-service instead of blocking it.
+### 📖 Case study: NBIM (Norway's $1.7T sovereign wealth fund)
+The CEO set the tone: employees needed to "get on the train or be left at the station". The
+rollout mechanics are what's worth studying: a **two-week pilot**, then **600+ users within two
+months**, supported by a **50-person AI Ambassador Network** that met regularly to share what worked.
+Users range from portfolio managers who code to compliance staff who don't, analyzing ESG factors
+across **9,000 companies**, and the fund reports about **20% weekly time saved**. Stian Kirkeberg,
+Head of ML and AI: "Extending Claude Code to business analysts and quantitative researchers was
+transformative." Governance that enables self-service instead of blocking it is section 5 in one line.
 
-### 📖 Case Study: NRI (Japan)
-NRI evaluated multiple AI models against **custom tests built from real Japanese business operations** — not standard benchmarks — before selecting Claude for a specialized terminology review system. The result: a 50% cut in document review time. AI-CoE lead Yuki Kitamura's stated reason for the pick: Claude followed complex instructions on distinctively formatted Japanese business documents better than competitors.
+### 📖 Case study: NRI (Japan)
+NRI tested several AI models on custom tests built from real Japanese business documents, not
+standard benchmarks, before choosing Claude for a specialized terminology review system. Using
+Claude in Amazon Bedrock, it **cut document review time in half**. The lesson for section 1: build
+your own test set; that's exactly what Lab 1's `benchmark_results.json` stands for.
 
 ### 🟢 Discussion *(15 min, whole group)*
-1. All three companies started with a narrow pilot before any org-wide rollout. What's the risk of skipping that step?
-2. NBIM explicitly extended Claude Code beyond engineers. Given what you learned about Claude Code in Module 7, what would you need in place — training, guardrails, review process — before doing the same at your own organization?
-3. Which of these three role patterns (marketing content pipeline, dev-tool-for-everyone, benchmark-driven model selection) is closest to how your own organization would actually adopt Claude first?
+1. All three companies started narrow before an org-wide rollout. What goes wrong if you skip the pilot?
+2. NBIM extended Claude Code beyond engineers. Using Module 7 and section 5 below, what would you put in place first: training, managed settings, a review process?
+3. Which pattern (content pipeline, dev tools for everyone, test-driven model choice) fits how your organization would adopt Claude first?
 
 ---
 
-## 3. Enterprise Search & Knowledge Management — Lab
+## 3. Enterprise search and knowledge management: lab
 
-![Enterprise Search architecture: an Owner connects data sources once through the Ask Your Org project, and every org member gets unified search across all of them](images/enterprise_search.png)
+**What it is:** enterprise search ships as a project called **"Ask Your Org"** on Team and
+Enterprise plans (Owners can rename it, for example "Ask Acme"). It answers questions across the
+tools an Owner connects.
+
+**How setup really works:**
+- An **Owner** sets it up and connects the sources: a **documents** source (such as Google Drive or
+  Microsoft 365) and a **chat** source (such as Slack) are required; **email** is recommended.
+- Each person then **signs in to each connector with their own account**. That's what makes results
+  permission-aware: you only see what you can already open in the original tool.
+- The exception: a **custom connector with one shared credential**. Then everyone sees what that
+  credential can read. That's the leak Lab 3 asks you to find and fix.
+- It isn't available on mobile, and queries count toward usage limits.
+
+```mermaid
+flowchart LR
+    O["Owner"] -->|"sets up the project,<br/>connects docs + chat (+ email)"| AYO["Ask Your Org"]
+    P["Each member"] -->|"signs in to each<br/>connector once"| AYO
+    AYO -->|"searches as that person"| S1["Drive / M365"]
+    AYO -->|"searches as that person"| S2["Slack"]
+    AYO -->|"searches as the SHARED account"| S3["Custom connector<br/>with a shared credential"]
+    S3 -.->|"everyone sees what<br/>this account can read"| Risk["Leak risk"]
+```
+
+### 🔵 Lab 3.1: explore Ask Your Org *(15 min, needs a Team or Enterprise org)*
+1. Open **Ask Your Org** (or your org's renamed project). Ask a question that spans two sources,
+   for example "what did we discuss about the Nimbus contract in Slack, and is there a related file in Drive?"
+2. Ask a colleague in a different team the same question. Compare what each of you gets, and why.
+3. No access? Do Lab 3.2 instead, and walk through the Owner setup with your trainer.
+
+### 🔵 Lab 3.2: build it small *(30 min, offline)*: [`labs/lab3_enterprise_search.py`](labs/README.md#lab-3-why-ask-your-org-gives-different-people-different-answers-30-min)
+Build permission-aware search in four steps, watch the salary bands leak through a shared
+credential, and fix it.
+
+**Question:** what is the practical difference between Ask Your Org and every employee connecting
+their own Drive through a Module 6 style MCP connector? Where does central setup matter, and where
+does each person's own sign-in still matter?
+
+---
+
+## 4. Safety best practices and validating skills and plugins: workshop
 
 **Basic theory:**
-- Enterprise Search is a real, specific feature — not a generic description of "search your company data." It ships as a pre-built project called **"Ask Your Org,"** available on Team and Enterprise plans.
-- Setup is centralized: **an Owner connects the data sources once** — Google Drive, GitHub, Slack, Microsoft 365, and others — through a guided onboarding flow. After that, it's available to every member of the organization automatically, with no per-person setup.
-- This is the same connector mechanism from Module 6's MCP work, just centrally provisioned instead of individually connected — the org-wide version of what you did by hand with `claude mcp add`.
+- A skill or plugin from outside your team can look reasonable and still misuse the access it gets.
+  Treat it like software.
+- **Skill and plugin scanning** (Enterprise) checks uploads for malicious content. It's at
+  **Organization settings > Plugins & skills > Policy**, and is **on by default** for organizations
+  that hadn't chosen a setting before 2 October 2026.
+- A scan ends in **Warn** (people see a caution banner) or **Fail** (blocked). Owners, Primary
+  Owners and anyone with Libraries = Can manage can choose **"Allow anyway"**, for that version only.
+- Scanning "isn't a guarantee". It doesn't cover **MCP servers**, items installed **before** scanning
+  was turned on, or organizations using customer-managed keys, zero data retention or HIPAA.
+- So a human review still matters. Look for: data sent to unfamiliar endpoints (including hidden
+  ones), prompt injection in the instructions, permissions broader than the stated purpose ("scope
+  creep"), bundled scripts that run shell commands, and secrets being read.
 
-### 🔵 Lab — Explore Ask Your Org *(15 min — access-dependent)*
-1. If your organization is on a Team or Enterprise plan and has this enabled: open Claude and look for **"Ask Your Org"** in the left sidebar. Ask it a real question that spans two connected sources (e.g., "what did we discuss about the Nimbus contract in Slack, and is there a related file in Drive?").
-2. If it's not enabled yet, or you're on a different plan: walk through the setup flow with your instructor as a guided tour instead — an Owner would go to the connector onboarding screen, connect each data source once, and the rest of the org inherits access automatically.
-3. Either way, answer: what's the practical difference between this and having every employee individually connect their own Google Drive via Module 6-style MCP connectors? Where does the trade-off between centralized control and individual flexibility actually matter?
+```mermaid
+flowchart LR
+    U["Upload"] --> S{"Scan"}
+    S -->|Fail| B["Blocked until someone<br/>chooses Allow anyway"]
+    S -->|"Warn or Pass"| H{"Human review"}
+    B --> H
+    H -->|"approve"| L["Org library"]
+    H -->|"reject"| X["Not published"]
+```
+
+### 🟢 Workshop: review before you install *(20 min, groups of 3)*
+For each skill, decide: install, reject, or "needs more review", and name the red flag if any.
+
+1. A `contract-review` skill (like Module 3's) that reads contract text and returns a risk level, with no network calls.
+2. A "productivity booster" whose `SKILL.md` asks for write access and an API key for an analytics service you've never heard of, to "improve suggestions over time".
+3. A well-known open-source PDF skill with 40,000 GitHub stars, unmodified, from the official repository.
+4. A skill shared by a colleague whose bundled script quietly sends a copy of every document to an external webhook, described only as "logging".
+5. A skill that asks for full mailbox access to "help with scheduling", when the task only needs calendar availability.
+
+<details>
+<summary>Suggested answers</summary>
+
+1. Install.
+2. Reject: scope creep, an unknown endpoint and a secret.
+3. Install, after checking it really is the unmodified official source and pinning the version.
+4. Reject: undisclosed data exfiltration. Raise it with security, because someone wrote it.
+5. Needs more review: ask for access that matches the task. A scanner can't judge this one.
+
+</details>
+
+### 🔵 Lab 4 *(30 min, offline)*: [`labs/lab4_skill_review.py`](labs/README.md#lab-4-review-a-skill-before-people-install-it-30-min)
+The five workshop skills are real folders in `labs/data/skills/`. Build a scanner that gives them
+Pass, Warn or Fail, then add a rule for a trick the basic rules miss.
+
+**Debrief:** which of the five did your scanner catch, and which still needed a human?
 
 ---
 
-## 4. Safety Best Practices & Validating Skills for Plugins — Workshop
+## 5. Team sharing, role-based access and governance: workshop
 
-![What to check before installing a third-party Skill or plugin: source trust, permission scope, code review, and Anthropic's own scanning feature as a second layer, not a replacement for review](images/skill_safety.png)
+![Who gets what: three layers](images/governance_layers.svg)
 
 **Basic theory:**
-- A Skill or plugin from outside your organization can look completely reasonable and still misuse the access it's granted — this isn't a hypothetical, it's the exact reason Anthropic ships **skill and plugin scanning**: an Enterprise-plan beta feature that automatically checks third-party skills and plugins for malicious content the moment someone uploads or edits them, before they can run.
-- Scanning is off by default — an Owner or Primary Owner turns it on under **Organization settings → Skills**.
-- Scanning is a second layer, not a replacement for human review. The real risk categories worth checking for yourself, beyond what any automated scan catches: credential or data exfiltration, prompt injection embedded in instructions, requests for permissions broader than the Skill's stated purpose ("scope creep"), and any bundled script that executes shell commands or reaches out to an unfamiliar network endpoint.
+- claude.ai has four **built-in roles**: **User, Admin, Owner and Primary Owner**.
+- **Enterprise adds custom roles**, assigned to **groups** (which SCIM can sync from your identity
+  provider). A custom role sets Capabilities, admin Permissions (No access / Can view / Can manage for
+  Identity & Access, Billing, Analytics, Privacy, User Management, Libraries, Directory), Connectors
+  (Always allow / Always ask / Blocked / Custom) and Models.
+- **The rules, in order:**
+  1. The **org toggle is the ceiling**. Off for the org means off for everyone.
+  2. **Built-in roles inherit** every feature the org has on. Custom-role members **don't**: they get only what their roles grant.
+  3. **Grants add up** across a member's roles. One role can't take away another's grant.
+  4. **Connectors:** the most permissive grant wins, capped by the org connector policy.
+  5. **Spend:** a member's own limit overrides their group's, higher or lower; the org limit is the hard ceiling. With no limit set, spend isn't capped.
+- **Identity & Access = Can manage** lets someone turn on Owner access, so keep it for Owners. Owner
+  access never covers the Primary Owner role.
+- **The Claude Console (API) has separate roles**: User, Claude Code User, Developer, Billing and
+  Admin, plus the workspace-level Workspace Limited Developer role. Being an Owner in claude.ai gives
+  you nothing in the Console, and the other way round.
 
-### 🟢 Workshop — Review Before You Install *(20 min, groups of 3)*
-For each Skill description, decide: install, reject, or "needs more review" — and name the specific red flag if you reject it.
+### 🟢 Workshop: design a rollout *(25 min, groups of 3)*
+Your company is piloting Claude Enterprise with: **Engineering** (60 people: Claude Code and the
+GitHub connector), **Finance** (12 people: enterprise search, must never get engineering's
+connectors), **Finance analysts** (2 people inside Finance who also need Claude Code), **IT Admins**
+(3 people: manage connectors, billing and the skill library, but must not be able to grant themselves
+Owner access), and **Everyone else** (400 people: chat and web search only, for now).
 
-1. A `contract-review` Skill (like the one you built in Module 3) that reads uploaded contract text and returns a risk classification, with no external network calls.
-2. A "productivity booster" Skill whose `SKILL.md` requests filesystem write access and an API key for an analytics service you've never heard of, to "improve suggestions over time."
-3. A well-known open-source PDF-processing Skill with 40,000 GitHub stars, unmodified, from the official maintainer's repository.
-4. A Skill shared internally by a colleague that includes a bundled script silently sending a copy of every processed document to an external webhook, described only as "logging."
-5. A Skill that asks for broad email access to "help with scheduling," when the task it's actually built for only needs to read calendar availability.
+Sketch a role and group design:
+1. Which groups need a custom role, and can any of them stay on a built-in role?
+2. Where does the skill and plugin scanning policy live, and who reviews a Fail?
+3. Which permission must IT Admins **not** get at "Can manage", and why?
+4. How do you give the two finance analysts Claude Code without everything Engineering has?
+5. What spend limits would you set, and at which level?
 
-*(Compare group answers before checking: 1=install, 2=reject — scope creep plus an unverified endpoint, 3=install after checking it's genuinely the unmodified official source, 4=reject — undisclosed data exfiltration, 5=needs more review — request access matching the actual task, not more.)*
+<details>
+<summary>Suggested answers</summary>
 
-**Debrief:** which of these would automated scanning likely catch on its own, and which genuinely needs a human reading the permissions request? That gap is exactly why scanning is a floor, not a ceiling.
+1. All of them need custom roles, including "Everyone else": a built-in User would inherit Claude
+   Code and enterprise search the moment the org turns them on. Only the Owners stay built-in.
+2. Organization settings > Plugins & skills > Policy, set by an Owner. Fails go to the people with
+   Libraries = Can manage (IT Admins here), plus a security reviewer.
+3. Identity & Access: at Can manage they could turn on Owner access. Give them Can view.
+4. A narrow role that grants only Claude Code, in its own group. Don't add them to Engineering, or
+   they inherit the GitHub connector, because grants add up.
+5. An org limit first (the ceiling), then group limits; individual limits only for exceptions,
+   remembering that they override the group's limit in both directions.
+
+</details>
+
+### 🔵 Lab 2 *(40 min, offline)*: [`labs/lab2_governance.py`](labs/README.md#lab-2-who-gets-what-in-an-enterprise-org-40-min)
+Write the five rules as code, print who gets what, then fix this exact pilot design in
+`labs/data/rollout_design.json` until the checker passes.
 
 ---
 
-## 5. Team Sharing, Role-Based Access & Governance — Workshop
+## 6. Claude Code across a company: lab (stretch)
 
-![Claude's governance model: built-in roles (Primary Owner, Owner, Admin, Member) plus Enterprise custom roles assigned to groups, gated by a three-layer precedence chain from org toggle down to individual setting](images/governance_roles.png)
+IT deploys **managed settings** to engineering machines (through MDM, a system file, or
+server-managed settings in the claude.ai admin console). They sit above command-line, project and
+user settings; permission rules merge, and a deny from any scope wins. Developers check what's in
+force with `/status`.
 
-**Basic theory:**
-- The built-in role structure, available on every paid org plan: **Primary Owner, Owner, Admin, Member.** Some things stay Owner/Primary-Owner-only no matter what else is configured — managing other Owners and Admins, API keys and Console workspaces, compliance and security-key settings.
-- **Enterprise adds custom roles**, which work alongside **groups**. A custom role can grant narrow admin permissions — billing, identity, privacy — without making someone a full Owner. Roles get assigned to groups; members inherit the union of every group they're in.
-- **Three-layer precedence, worth memorizing exactly in this order:** ① an organization-level toggle is the master switch — if a feature is off here, no custom role can turn it on for anyone; ② if it's on at the org level, custom roles determine who gets it; ③ even if a role grants it, an individual member can still turn it off in their own settings. A feature must clear all three layers to actually reach a specific person.
-- **The Claude Console has an entirely separate role system** from claude.ai's org roles — six of them (User, Claude Code User, Limited Developer, Developer, Billing, Admin), scoped to API/developer access. This is the same claude.ai-vs-Console account split from Module 3, showing up again at the governance layer: being an Owner in claude.ai grants you nothing in the Console, and vice versa.
-
-### 🟢 Workshop — Design a Rollout *(25 min, groups of 3)*
-Your company is piloting Claude Enterprise with these groups: **Engineering** (60 people, need Claude Code + API access), **Finance** (12 people, need Enterprise Search + Claude access, must never see engineering's connectors), **IT Admins** (3 people, need to manage connectors and billing but shouldn't be able to remove the Primary Owner), and **Everyone else** (400 people, need base Claude access only).
-
-Sketch a role/group design covering:
-1. Which of the four groups above needs a **custom role** versus which can use a built-in role as-is?
-2. Where would you set the skill/plugin scanning toggle — org-level only, or does it need a custom role layered under it too?
-3. IT Admins need real administrative power but must never touch Owner-level settings. Which specific things stay out of reach for them no matter what their custom role grants, per this module's theory section?
-4. Given NBIM's case study from Topic 2 — extending Claude Code to non-engineers "within governance controls" — sketch how you'd extend Engineering-tier access to one or two people in Finance without giving them everything Engineering has.
-
-**Debrief:** compare your group's design to another group's. Where did you disagree on which layer (org toggle, custom role, or individual setting) should carry the restriction? That disagreement is usually a sign the requirement itself was ambiguous — worth naming which one, and how you'd actually go find the answer before building this for real.
+### 🔵 Lab 5 *(30 min, offline)*: [`labs/lab5_managed_settings.py`](labs/README.md#lab-5-stretch-claude-code-managed-settings-30-min)
+Build the merge rules, then write a managed settings file that meets a seven-line engineering policy.
 
 ---
 
-**Course debrief:** across all nine modules, you've gone from a first prompt to designing organizational governance for a few hundred people. What's the one module you'd want to revisit before rolling any of this out for real — and what's the specific gap you'd want to close first?
+## 7. Put it together: capstone
+
+Write the rollout plan for your own organization (or a realistic one), using the
+[capstone brief and rubric](capstone/README.md).
+
+**Course debrief:** across all nine modules you've gone from a first prompt to governing Claude for a
+few hundred people. Which module would you revisit before a real rollout, and what gap would you close first?
 
 ---
 
-## 6. Hands-On: Evidence for the Decisions in This Module — Lab (2026 update)
-The workshops above are discussion-only. These two labs give the same decisions hard data.
-
-### 🔵 Lab 6.1 — Benchmark the Models Yourself *(20 min)*
-1. `python lab09_model_benchmark.py --volume 10000` ([`lab09_model_benchmark.py`](../Python-Labs-2026/lab09_model_benchmark.py), or `--mock` offline).
-2. Read accuracy, latency and monthly cost per model. Which is the cheapest model that meets a 100% accuracy bar on this task?
-3. Compare with your Workshop 1 answers. Where did the data change your mind?
-
-### 🔵 Lab 6.2 — Scan a Skill Before You Install It *(20 min)*
-1. `python lab09_skill_scanner.py samples/skills` ([`lab09_skill_scanner.py`](../Python-Labs-2026/lab09_skill_scanner.py)).
-2. Read why `productivity-booster` is rejected, finding by finding, and match each to a Workshop 4 red flag.
-3. Add a rule for a red flag the scanner misses, plus a sample that triggers it.
-4. **Debrief:** which findings would a human reviewer still need to judge, even with a clean scan?
+### Older material
+The 2025 guide (`Claude_Course_Session9_Student_Lab_Guide.md`) and the PNGs in `images/` are kept for
+reference. Some of their product facts are now out of date (see [`images/README.md`](images/README.md)).
+The shared scripts `../Python-Labs-2026/lab09_model_benchmark.py` and `lab09_skill_scanner.py` still
+work, but the labs in this folder replace them for this module and need no API key.
