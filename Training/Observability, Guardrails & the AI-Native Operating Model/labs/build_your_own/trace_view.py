@@ -18,7 +18,7 @@ COLOURS = {"interaction": "#534AB7", "llm": "#0F6E56", "tool": "#BA7517", "error
 
 def load(path: Path) -> dict[str, list[dict]]:
     traces: dict[str, list[dict]] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():  # NOSONAR: local CLI, the person running it chooses the file
         if line.strip():
             span = json.loads(line)
             traces.setdefault(span["trace_id"], []).append(span)
@@ -110,7 +110,7 @@ def main() -> None:
     rows = ordered(traces[(args.pick or len(traces)) - 1])
     print(text_waterfall(rows))
     if args.svg:
-        Path(args.svg).write_text(svg_waterfall(rows), encoding="utf-8")
+        Path(args.svg).write_text(svg_waterfall(rows), encoding="utf-8")  # NOSONAR: local CLI, the person running it chooses the file
         print(f"\nSaved {args.svg}. Open it in a browser.")
 
 

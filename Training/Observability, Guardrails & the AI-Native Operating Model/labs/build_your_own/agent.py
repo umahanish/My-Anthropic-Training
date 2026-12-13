@@ -134,8 +134,7 @@ class FakeModel:
             return self._tool("check_contract", vendor)
         return [_block("text", text="I can answer questions about our vendor contracts.")]
 
-    @staticmethod
-    def _after_tool(result: dict) -> list:
+    def _after_tool(self, result: dict) -> list:
         content = str(result.get("content", ""))
         if result.get("is_error"):
             return [_block("text", text=f"I couldn't complete that: {content}")]

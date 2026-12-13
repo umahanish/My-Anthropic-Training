@@ -47,7 +47,7 @@ def check_cases(cases: list[dict]) -> list[str]:
 def check_runbook(path: Path) -> list[str]:
     if not path.exists():
         return [f"{path.name} not found. Copy RUNBOOK_TEMPLATE.md to RUNBOOK.md and fill it in."]
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8")  # NOSONAR: local CLI, the person running it chooses the file
     problems = [f"RUNBOOK.md has no section mentioning '{h}'." for h in RUNBOOK_HEADINGS if h.lower() not in text.lower()]
     if "TODO" in text:
         problems.append("RUNBOOK.md still has TODO in it.")

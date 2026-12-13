@@ -38,7 +38,7 @@ class FlakyModel(FakeModel):
         self.flake = flake
 
     def _after_tool(self, result: dict) -> list:  # noqa: D102  (same as FakeModel, plus noise)
-        blocks = FakeModel._after_tool(result)
+        blocks = super()._after_tool(result)
         if self.rng.random() < self.flake:
             for b in blocks:
                 b.text = re.sub(r" \(\d+ days notice\)", "", b.text)
@@ -100,7 +100,8 @@ def naive_screen_output(ops):
 
 
 def load_cases(path) -> list[dict]:
-    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    text = Path(path).read_text(encoding="utf-8")  # NOSONAR: local CLI, the person running it chooses the file
+    return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
 def evaluate(ops, cases: list[dict], trials: int) -> dict:

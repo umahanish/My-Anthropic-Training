@@ -86,7 +86,7 @@ def main() -> None:
 
     ops = load_ops(HERE / args.ops)
     trace_path = Path(args.trace_file)
-    trace_path.unlink(missing_ok=True)  # one run, one file: easier to read
+    trace_path.unlink(missing_ok=True)  # NOSONAR: local CLI; one run, one file is easier to read
     tracer = ops.Tracer(str(trace_path))
     model = LiveModel() if args.live else FakeModel()
     approve = make_approver(args.approve)

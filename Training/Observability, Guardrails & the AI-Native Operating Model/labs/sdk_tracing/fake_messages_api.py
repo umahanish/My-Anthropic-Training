@@ -11,6 +11,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 RECEIVED: list[dict] = []
+MODEL = "claude-opus-5-5"  # a fixed answer: the stand-in never echoes what it received
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -28,7 +29,7 @@ class _Handler(BaseHTTPRequestHandler):
             content = [{"type": "text", "text": '{"verdict": "PASS", "reason": "local stand-in"}'
                         if "Reply with JSON" in str(body.get("system", "")) else "Hello from the local stand-in."}]
             stop = "end_turn"
-        out = json.dumps({"id": "msg_local1", "type": "message", "role": "assistant", "model": body.get("model"),
+        out = json.dumps({"id": "msg_local1", "type": "message", "role": "assistant", "model": MODEL,
                           "content": content, "stop_reason": stop, "stop_sequence": None,
                           "usage": {"input_tokens": 25, "output_tokens": 7}}).encode()
         self.send_response(200)
