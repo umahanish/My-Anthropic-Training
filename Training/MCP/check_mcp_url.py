@@ -112,7 +112,7 @@ def check_http(url: str, host: str, headers: dict[str, str], hops: int = 0) -> s
     })
     opener = urllib.request.build_opener(_NoRedirect)
     try:
-        with opener.open(req, timeout=15) as resp:  # NOSONAR (see the note above Request)
+        with opener.open(req, timeout=15) as resp:  # NOSONAR
             ctype = resp.headers.get("Content-Type", "")
             text = resp.read(4000).decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
