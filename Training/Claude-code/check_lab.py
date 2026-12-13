@@ -57,7 +57,8 @@ def run_pytest(lab: Path) -> tuple[int, int, str]:
     result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
                             cwd=lab, capture_output=True, text=True, timeout=120, check=False)
     summary = (result.stdout.strip().splitlines() or ["no output"])[-1]
-    counts = {word: int(number) for number, word in re.findall(r"(\d+) (passed|failed|errors?)", summary)}
+    words = summary.replace(",", " ").split()
+    counts = {word: int(number) for number, word in zip(words, words[1:]) if number.isdigit()}
     passed = counts.get("passed", 0)
     failed = counts.get("failed", 0) + counts.get("error", 0) + counts.get("errors", 0)
     return passed, failed, summary
