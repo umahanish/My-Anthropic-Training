@@ -1,3 +1,5 @@
+> **Older version (FastMCP 3, MCP 2025 spec).** Some steps no longer work with `pip install fastmcp`, which now installs FastMCP 4. Use [`Claude_Course_Session6_Student_Lab_Guide_2026_Claude.md`](Claude_Course_Session6_Student_Lab_Guide_2026_Claude.md).
+
 # Model Context Protocol (MCP) — Student Lab Guide
 ### Module 6: Standardizing How Claude Connects to Tools
 
