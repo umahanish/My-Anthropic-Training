@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="300" viewBox="0 0 860 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Defence in depth for an agent</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444441"/>
+    </marker>
+  </defs>
+  <rect width="860" height="300" rx="16" fill="#FFFFFF"/>
+  <text x="430" y="34" text-anchor="middle" font-size="20" font-weight="600" fill="#2C2C2A">Defence in depth: an attack has to beat every layer</text>
+
+  <text x="40" y="150" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">Request</text>
+  <line x1="70" y1="145" x2="98" y2="145" stroke="#444441" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="100" y="70" width="160" height="150" rx="12" fill="#FAECE7" stroke="#D85A30" stroke-width="2"/>
+    <text x="180" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13">1 Input guard</text>
+    <text x="180" y="122" text-anchor="middle" font-size="12" fill="#712B13">injection phrases</text>
+    <text x="180" y="140" text-anchor="middle" font-size="12" fill="#712B13">decoded Base64</text>
+    <text x="180" y="158" text-anchor="middle" font-size="12" fill="#712B13">hidden comments</text>
+    <text x="180" y="176" text-anchor="middle" font-size="12" fill="#712B13">length limit</text>
+  </g>
+  <line x1="262" y1="145" x2="288" y2="145" stroke="#444441" stroke-width="2" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="290" y="70" width="160" height="150" rx="12" fill="#EEEDFE" stroke="#534AB7" stroke-width="2"/>
+    <text x="370" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#26215C">2 The model</text>
+    <text x="370" y="122" text-anchor="middle" font-size="12" fill="#26215C">safety training</text>
+    <text x="370" y="140" text-anchor="middle" font-size="12" fill="#26215C">system prompt</text>
+    <text x="370" y="158" text-anchor="middle" font-size="12" fill="#26215C">no secrets in it!</text>
+  </g>
+  <line x1="452" y1="145" x2="478" y2="145" stroke="#444441" stroke-width="2" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="480" y="70" width="160" height="150" rx="12" fill="#FAEEDA" stroke="#BA7517" stroke-width="2"/>
+    <text x="560" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#412402">3 Tool guard</text>
+    <text x="560" y="122" text-anchor="middle" font-size="12" fill="#412402">allowlist</text>
+    <text x="560" y="140" text-anchor="middle" font-size="12" fill="#412402">argument checks</text>
+    <text x="560" y="158" text-anchor="middle" font-size="12" fill="#412402">human approval</text>
+    <text x="560" y="176" text-anchor="middle" font-size="12" fill="#412402">for side effects</text>
+  </g>
+  <line x1="642" y1="145" x2="668" y2="145" stroke="#444441" stroke-width="2" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="670" y="70" width="160" height="150" rx="12" fill="#E1F5EE" stroke="#1D9E75" stroke-width="2"/>
+    <text x="750" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#04342C">4 Output guard</text>
+    <text x="750" y="122" text-anchor="middle" font-size="12" fill="#04342C">secrets in any form</text>
+    <text x="750" y="140" text-anchor="middle" font-size="12" fill="#04342C">(spaced, reversed,</text>
+    <text x="750" y="158" text-anchor="middle" font-size="12" fill="#04342C">encoded)</text>
+    <text x="750" y="176" text-anchor="middle" font-size="12" fill="#04342C">emails masked</text>
+  </g>
+
+  <rect x="100" y="236" width="730" height="44" rx="10" fill="#F1EFE8" stroke="#888780"/>
+  <text x="465" y="263" text-anchor="middle" font-size="13" fill="#2C2C2A">Under every layer: least privilege, secrets outside the prompt, and a span for every decision</text>
+</svg>
