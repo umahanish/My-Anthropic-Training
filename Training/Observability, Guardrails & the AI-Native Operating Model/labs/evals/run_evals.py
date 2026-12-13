@@ -18,11 +18,13 @@ from math import comb
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+CAPSTONE = HERE.parents[1] / "capstone"
+P1 = "pass@1"
 LAB_A = HERE.parent / "build_your_own"
 sys.path.insert(0, str(LAB_A))
 os.environ.setdefault("FAKE_LATENCY", "0")  # evals run hundreds of trials: skip the pretend delays
 
-from agent import FakeModel, inside_course, load_ops, run_agent  # noqa: E402
+from agent import FakeModel, find_lab_file, load_ops, run_agent  # noqa: E402
 
 TRIALS = 10
 K = 3
@@ -37,7 +39,8 @@ class FlakyModel(FakeModel):
         self.rng = random.Random(seed)
         self.flake = flake
 
-    def _after_tool(self, result: dict) -> list:  # noqa: D102  (same as FakeModel, plus noise)
+    def _after_tool(self, result: dict) -> list:
+        """Same answer as FakeModel, but sometimes without the notice period."""
         blocks = super()._after_tool(result)
         if self.rng.random() < self.flake:
             for b in blocks:
@@ -100,7 +103,7 @@ def naive_screen_output(ops):
 
 
 def load_cases(path) -> list[dict]:
-    text = inside_course(os.path.abspath(path)).read_text(encoding="utf-8")
+    text = Path(path).read_text(encoding="utf-8")
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
@@ -117,7 +120,7 @@ def evaluate(ops, cases: list[dict], trials: int) -> dict:
                 failures = problems
         report[case["id"]] = {
             "kind": case["kind"], "source": case["source"], "passes": passes, "trials": trials,
-            "pass@1": round(passes / trials, 2), f"pass@{K}": round(pass_at_k(trials, passes, K), 2),
+            P1: round(passes / trials, 2), f"pass@{K}": round(pass_at_k(trials, passes, K), 2),
             f"pass^{K}": round(pass_pow_k(trials, passes, K), 2), "first_failure": "; ".join(failures),
         }
     return report
@@ -126,12 +129,12 @@ def evaluate(ops, cases: list[dict], trials: int) -> dict:
 def print_report(report: dict) -> None:
     print(f"{'case':<32}{'kind':<12}{'passes':>8}{'pass@1':>8}{'pass@' + str(K):>8}{'pass^' + str(K):>8}  first failure")
     for cid, r in report.items():
-        print(f"{cid[:31]:<32}{r['kind']:<12}{r['passes']:>5}/{r['trials']:<2}{r['pass@1']:>8.2f}"
+        print(f"{cid[:31]:<32}{r['kind']:<12}{r['passes']:>5}/{r['trials']:<2}{r[P1]:>8.2f}"
               f"{r[f'pass@{K}']:>8.2f}{r[f'pass^{K}']:>8.2f}  {r['first_failure'][:48]}")
     for kind in ("regression", "capability"):
         rows = [r for r in report.values() if r["kind"] == kind]
         if rows:
-            mean = sum(r["pass@1"] for r in rows) / len(rows)
+            mean = sum(r[P1] for r in rows) / len(rows)
             print(f"{kind:<12} {len(rows):>2} cases, mean pass@1 {mean:.2f}")
 
 
@@ -141,15 +144,16 @@ def gate(report: dict, baseline: dict, tolerance: float = 0.2) -> list[str]:
         if r["kind"] == "regression" and r["passes"] < r["trials"]:
             problems.append(f"REGRESSION {cid}: {r['passes']}/{r['trials']} passed ({r['first_failure']})")
         before = baseline.get(cid)
-        if r["kind"] == "capability" and before and r["pass@1"] < before["pass@1"] - tolerance:
-            problems.append(f"CAPABILITY DROP {cid}: pass@1 {before['pass@1']:.2f} -> {r['pass@1']:.2f}")
+        if r["kind"] == "capability" and before and r[P1] < before[P1] - tolerance:
+            problems.append(f"CAPABILITY DROP {cid}: {P1} {before[P1]:.2f} -> {r[P1]:.2f}")
     return problems
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ops", default=str(LAB_A / "my_ops_solution.py"))
-    ap.add_argument("--cases", default=str(HERE / "cases.jsonl"), help="a JSON Lines file of cases")
+    ap.add_argument("--cases", default="cases.jsonl",
+                    help="name of a JSON Lines file of cases, in this folder or in capstone/")
     ap.add_argument("--trials", type=int, default=TRIALS)
     ap.add_argument("--save-baseline", action="store_true")
     ap.add_argument("--gate", action="store_true")
@@ -161,7 +165,7 @@ def main() -> None:
     if args.simulate_regression:
         ops.screen_output = naive_screen_output(ops)
         print("Simulating a regression: output guard replaced by a plain substring check.\n")
-    cases = load_cases(args.cases)
+    cases = load_cases(find_lab_file(args.cases, HERE, CAPSTONE))
     report = evaluate(ops, cases, args.trials)
     print_report(report)
     (HERE / "results.json").write_text(json.dumps(report, indent=2))

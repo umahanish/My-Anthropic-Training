@@ -78,7 +78,7 @@ When all seven pass, run the whole thing:
 python check_step.py all
 python run_agent.py
 python trace_view.py --list
-python trace_view.py --pick 4 --svg trace.svg
+python trace_view.py --pick 4 --svg     # also saves trace.svg
 ```
 
 Expected output of `check_step.py all`:

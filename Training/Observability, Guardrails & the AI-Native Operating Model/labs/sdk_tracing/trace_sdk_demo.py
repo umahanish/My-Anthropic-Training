@@ -39,6 +39,21 @@ def setup_tracing() -> InMemorySpanExporter:
     return exporter
 
 
+def shown_attributes(span) -> list[tuple[str, str]]:
+    """The attributes worth printing: the SHOW list, then anything your own code added under app."""
+    picked = [(key, str(span.attributes[key])) for key in SHOW if key in span.attributes]
+    picked += [(key, str(value)) for key, value in span.attributes.items() if key.startswith("app.")]
+    return picked
+
+
+def print_span(span, depth: int) -> None:
+    pad = "    " * depth
+    ms = (span.end_time - span.start_time) / 1e6
+    print(f"{pad}{span.name}  [{span.kind.name}, {ms:.1f} ms, trace {format(span.context.trace_id, '032x')[:8]}]")
+    for key, value in shown_attributes(span):
+        print(f"{pad}    {key} = {value[:90]}{'...' if len(value) > 90 else ''}")
+
+
 def print_tree(spans) -> None:
     by_parent: dict = {}
     for s in spans:
@@ -46,15 +61,7 @@ def print_tree(spans) -> None:
 
     def walk(parent, depth):
         for s in sorted(by_parent.get(parent, []), key=lambda x: x.start_time):
-            ms = (s.end_time - s.start_time) / 1e6
-            print(f"{'    ' * depth}{s.name}  [{s.kind.name}, {ms:.1f} ms, trace {format(s.context.trace_id, '032x')[:8]}]")
-            for key in SHOW:
-                if key in s.attributes:
-                    value = str(s.attributes[key])
-                    print(f"{'    ' * depth}    {key} = {value[:90]}{'...' if len(value) > 90 else ''}")
-            for key, value in s.attributes.items():
-                if key.startswith("app."):
-                    print(f"{'    ' * depth}    {key} = {value}")
+            print_span(s, depth)
             walk(s.context.span_id, depth + 1)
 
     walk(None, 0)

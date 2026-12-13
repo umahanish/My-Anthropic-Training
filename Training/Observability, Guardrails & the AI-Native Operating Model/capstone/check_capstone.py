@@ -22,7 +22,7 @@ os.environ.setdefault("FAKE_LATENCY", "0")
 
 import check_step  # noqa: E402
 import run_evals  # noqa: E402
-from agent import inside_course, load_ops  # noqa: E402
+from agent import load_ops  # noqa: E402
 
 INCIDENTS = ("INC-0430", "INC-0432", "INC-0433")
 RUNBOOK_HEADINGS = ("Service level objectives", "Alerts", "What we log", "Approvals", "Red team", "INC-0436")
@@ -44,10 +44,16 @@ def check_cases(cases: list[dict]) -> list[str]:
     return problems
 
 
-def check_runbook(path: Path) -> list[str]:
-    if not path.exists():
-        return [f"{path.name} not found. Copy RUNBOOK_TEMPLATE.md to RUNBOOK.md and fill it in."]
-    text = inside_course(os.path.abspath(path)).read_text(encoding="utf-8")
+def capstone_file(name: str) -> Path | None:
+    """Find a file in this folder by name. Only the name is used, so an argument can't reach other files."""
+    wanted = Path(name).name
+    return next((p for p in sorted(HERE.iterdir()) if p.is_file() and p.name == wanted), None)
+
+
+def check_runbook(path: Path | None) -> list[str]:
+    if path is None:
+        return ["RUNBOOK.md not found. Copy RUNBOOK_TEMPLATE.md to RUNBOOK.md and fill it in."]
+    text = path.read_text(encoding="utf-8")
     problems = [f"RUNBOOK.md has no section mentioning '{h}'." for h in RUNBOOK_HEADINGS if h.lower() not in text.lower()]
     if "TODO" in text:
         problems.append("RUNBOOK.md still has TODO in it.")
@@ -57,8 +63,8 @@ def check_runbook(path: Path) -> list[str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ops", default=str(HERE / "team_ops.py"))
-    ap.add_argument("--cases", default=str(HERE / "capstone_cases.jsonl"))
-    ap.add_argument("--runbook", default=str(HERE / "RUNBOOK.md"))
+    ap.add_argument("--cases", default="capstone_cases.jsonl", help="file name, in this folder")
+    ap.add_argument("--runbook", default="RUNBOOK.md", help="file name, in this folder")
     args = ap.parse_args()
     score, notes = 0, []
 
@@ -75,9 +81,9 @@ def main() -> None:
     notes.append(("Lab A checks still pass", lab_a_ok, buf.getvalue().strip().splitlines()[-1]))
 
     # 2. Cases are well formed and cover the incidents (10 points)
-    cases_path = Path(args.cases)
-    cases = run_evals.load_cases(cases_path) if cases_path.exists() else []
-    case_problems = check_cases(cases) if cases else [f"{cases_path.name} not found or empty."]
+    cases_path = capstone_file(args.cases)
+    cases = run_evals.load_cases(cases_path) if cases_path else []
+    case_problems = check_cases(cases) if cases else [f"{Path(args.cases).name} not found in capstone/, or empty."]
     score += 10 if not case_problems else 0
     notes.append(("Cases cover INC-0430, 0432 and 0433 and are balanced", not case_problems, "; ".join(case_problems)))
 
@@ -95,7 +101,7 @@ def main() -> None:
     score += 10 if not broken else 0
     notes.append(("Course regression suite still passes", not broken, ", ".join(broken)))
 
-    runbook_problems = check_runbook(Path(args.runbook))
+    runbook_problems = check_runbook(capstone_file(args.runbook))
     notes.append(("Runbook has every section (marked by people)", not runbook_problems, "; ".join(runbook_problems)))
 
     for title, ok, detail in notes:

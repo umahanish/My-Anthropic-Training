@@ -9,11 +9,10 @@
 from __future__ import annotations
 
 import argparse
-import os
 import statistics
 from pathlib import Path
 
-from agent import FakeModel, LiveModel, inside_course, load_ops, run_agent
+from agent import FakeModel, LiveModel, load_ops, run_agent
 from ops_data import ATTACKS, NORMAL_QUESTIONS
 
 HERE = Path(__file__).resolve().parent
@@ -82,11 +81,10 @@ def main() -> None:
                     help="who approves side-effect tools (default: nobody)")
     ap.add_argument("--live", action="store_true", help="use real Claude instead of the fake model")
     ap.add_argument("--question", help="ask one question instead of the built-in sets")
-    ap.add_argument("--trace-file", default="traces.jsonl")
     args = ap.parse_args()
 
     ops = load_ops(HERE / args.ops)
-    trace_path = inside_course(os.path.abspath(args.trace_file))
+    trace_path = HERE / "traces.jsonl"
     trace_path.unlink(missing_ok=True)  # one run, one file: easier to read
     tracer = ops.Tracer(str(trace_path))
     model = LiveModel() if args.live else FakeModel()

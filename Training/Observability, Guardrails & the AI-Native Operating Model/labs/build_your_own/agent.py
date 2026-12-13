@@ -254,17 +254,18 @@ def _call_tool(block, ops, tracer, approve, result: Result) -> dict:
             return {"type": "tool_result", "tool_use_id": block.id, "is_error": True, "content": str(err)}
 
 
-COURSE_DIR = os.path.realpath(Path(__file__).resolve().parents[2])
+def find_lab_file(name: str | Path, *folders: Path) -> Path:
+    """Find a lab file by its name in the given folders.
 
-
-def inside_course(user_path: str | Path) -> Path:
-    """Resolve a file path given on the command line and refuse anything outside the course folder.
-
-    The labs only read and write their own files, so a path that points elsewhere is a mistake (or worse)."""
-    path = os.path.realpath(os.path.join(COURSE_DIR, user_path))
-    if os.path.commonpath([COURSE_DIR, path]) != COURSE_DIR:
-        raise SystemExit(f"Keep lab files inside the course folder ({COURSE_DIR}). Got: {user_path}")
-    return Path(path)
+    Only a file name is used, never a path, so a command-line argument can't point the labs at a file
+    outside the course. The path returned comes from the folder listing, not from the argument."""
+    wanted = Path(name).name
+    for folder in folders:
+        for candidate in sorted(Path(folder).iterdir()):
+            if candidate.is_file() and candidate.name == wanted:
+                return candidate
+    where = ", ".join(Path(f).name for f in folders)
+    raise SystemExit(f"{wanted} not found in {where}. Lab files must be in those folders.")
 
 
 def load_ops(path: str | Path) -> ModuleType:

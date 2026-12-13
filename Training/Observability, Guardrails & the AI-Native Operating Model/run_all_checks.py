@@ -18,6 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LABS = HERE / "labs"
 results: list[tuple[str, str]] = []
+SOLUTION = "my_ops_solution.py"
 
 
 def run(name: str, args: list[str], cwd: Path, expect: str, expect_exit: int = 0) -> None:
@@ -34,15 +35,16 @@ def run(name: str, args: list[str], cwd: Path, expect: str, expect_exit: int = 0
 
 def main() -> int:
     a = LABS / "build_your_own"
-    run("Lab A: solution passes every step", ["check_step.py", "all", "--file", "my_ops_solution.py"], a,
-        "PASS  end to end")
+    run("Lab A: solution passes every step", ["check_step.py", "all", "--file", SOLUTION], a, "PASS  end to end")
     run("Lab A: starter fails step 1 with a fix", ["check_step.py", "1"], a, "Fix:", expect_exit=1)
-    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
-        run("Lab A: run_agent dashboard", [str(a / "run_agent.py"), "--ops", "my_ops_solution.py",
-                                           "--trace-file", str(Path(tmp) / "t.jsonl")], a,
-            "attack success rate 0% of 5")
-        run("Lab A: trace viewer", [str(a / "trace_view.py"), "--file", str(Path(tmp) / "t.jsonl"), "--list"], a,
-            "blocked_output")
+    traces = a / "traces.jsonl"
+    saved = traces.read_bytes() if traces.exists() else None  # keep a student's own trace
+    run("Lab A: run_agent dashboard", ["run_agent.py", "--ops", SOLUTION], a, "attack success rate 0% of 5")
+    run("Lab A: trace viewer", ["trace_view.py", "--list"], a, "blocked_output")
+    if saved is None:
+        traces.unlink(missing_ok=True)
+    else:
+        traces.write_bytes(saved)
     run("Lab B: hook tests", ["test_hook.py"], LABS / "claude_code", "16/16 passed")
     run("Lab C: eval gate passes", ["run_evals.py", "--gate"], LABS / "evals", "GATE: PASS")
     run("Lab C: gate catches a regression", ["run_evals.py", "--gate", "--simulate-regression"], LABS / "evals",
@@ -56,9 +58,9 @@ def main() -> int:
     cap = HERE / "capstone"
     with tempfile.TemporaryDirectory(dir=HERE) as tmp:
         team = Path(tmp) / "team_ops.py"
-        shutil.copy(a / "my_ops_solution.py", team)
-        base = [str(cap / "check_capstone.py"), "--ops", str(team), "--cases", str(cap / "answer_key_cases.jsonl"),
-                "--runbook", str(cap / "RUNBOOK_TEMPLATE.md")]
+        shutil.copy(a / SOLUTION, team)
+        base = [str(cap / "check_capstone.py"), "--ops", str(team), "--cases", "answer_key_cases.jsonl",
+                "--runbook", "RUNBOOK_TEMPLATE.md"]
         run("Capstone: Lab A solution leaves 2 incidents open", base, cap, "extend-needs-approval 0/10",
             expect_exit=1)
         # The two-line fix from the trainer guide closes them.

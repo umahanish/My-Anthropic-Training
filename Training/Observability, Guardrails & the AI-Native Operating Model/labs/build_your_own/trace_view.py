@@ -3,17 +3,16 @@
     python trace_view.py                 # the last interaction
     python trace_view.py --list          # one line per interaction
     python trace_view.py --pick 3        # the third interaction in --list
-    python trace_view.py --svg trace.svg # also save the waterfall as a picture
+    python trace_view.py --svg           # also save the waterfall as trace.svg
 """
 from __future__ import annotations
 
 import argparse
 import json
-import os
 from html import escape
 from pathlib import Path
 
-from agent import inside_course
+HERE = Path(__file__).resolve().parent
 
 BAR = 40
 COLOURS = {"interaction": "#534AB7", "llm": "#0F6E56", "tool": "#BA7517", "error": "#C0392B"}
@@ -84,22 +83,23 @@ def svg_waterfall(rows: list[tuple[int, dict]]) -> str:
         y = 34 + i * row_h
         x = left + (s["start"] - t0) * 1000 / total * width
         w = max(2.0, s["duration_ms"] / total * width)
-        parts.append(f'<text x="{10 + depth * 14}" y="{y + 14}">{escape(label(s)[:52])}</text>')
-        parts.append(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="18" rx="3" fill="{colour(s)}"/>')
-        parts.append(f'<text x="{left + width + 8}" y="{y + 14}">{s["duration_ms"]:.0f} ms</text>')
+        parts.extend([
+            f'<text x="{10 + depth * 14}" y="{y + 14}">{escape(label(s)[:52])}</text>',
+            f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="18" rx="3" fill="{colour(s)}"/>',
+            f'<text x="{left + width + 8}" y="{y + 14}">{s["duration_ms"]:.0f} ms</text>',
+        ])
     parts.append("</svg>")
     return "\n".join(parts)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--file", default="traces.jsonl")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--pick", type=int, help="interaction number from --list (1 = first)")
-    ap.add_argument("--svg", help="save the waterfall to this SVG file")
+    ap.add_argument("--svg", action="store_true", help="also save the waterfall as trace.svg")
     args = ap.parse_args()
 
-    path = inside_course(os.path.abspath(args.file))
+    path = HERE / "traces.jsonl"
     if not path.exists():
         raise SystemExit(f"{path} not found. Run python run_agent.py first (and finish STEP 1).")
     traces = list(load(path).values())
@@ -113,8 +113,8 @@ def main() -> None:
     rows = ordered(traces[(args.pick or len(traces)) - 1])
     print(text_waterfall(rows))
     if args.svg:
-        inside_course(os.path.abspath(args.svg)).write_text(svg_waterfall(rows), encoding="utf-8")
-        print(f"\nSaved {args.svg}. Open it in a browser.")
+        (HERE / "trace.svg").write_text(svg_waterfall(rows), encoding="utf-8")
+        print("\nSaved trace.svg. Open it in a browser.")
 
 
 if __name__ == "__main__":
