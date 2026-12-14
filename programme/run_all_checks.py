@@ -97,7 +97,7 @@ LAB_ARGS = {
 
 def check_python_labs() -> None:
     folder = TRAINING / "Python-Labs-2026"
-    before = {p for p in folder.rglob("*")}
+    before = set(folder.rglob("*"))
     try:
         _run_python_labs(folder)
     finally:  # the labs write reports and baselines; leave nothing behind
@@ -126,7 +126,8 @@ def _run_python_labs(folder: Path) -> None:
 
 # 3. Root notebooks ----------------------------------------------------------
 RETIRED_MODELS = re.compile(r"claude-sonnet-4-5|claude-3-|claude-2|claude-instant")
-REJECTED_PARAMS = re.compile(r"""["']?(temperature|top_p|top_k)["']?\s*[:=]\s*(temperature|top_p|top_k|[0-9.]+)\s*,?\s*$""")
+# Matched against a stripped line, so no trailing-space handling is needed (keeps the pattern linear).
+REJECTED_PARAMS = re.compile(r"""["']?(?:temperature|top_p|top_k)["']?\s*[:=]\s*(?:temperature|top_p|top_k|[0-9.]+),?$""")
 
 
 def code_lines(source: str) -> list[str]:
@@ -156,41 +157,62 @@ def fake_client():
     return NS(messages=Messages())
 
 
+def load_code_cells(nb_path: Path) -> list[dict]:
+    cells = json.loads(nb_path.read_text(encoding="utf-8"))["cells"]
+    return [c for c in cells if c.get("cell_type") == "code"]
+
+
+def static_problems(nb_name: str, index: int, lines: list[str]) -> list[str]:
+    """Compile errors, retired model names and sampling parameters in one cell."""
+    problems = []
+    try:
+        compile("\n".join(lines), f"{nb_name} cell {index}", "exec",
+                flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)  # Jupyter allows top-level await
+    except SyntaxError as exc:
+        problems.append(f"cell {index} does not compile: {exc.msg}")
+    for line in lines:
+        if RETIRED_MODELS.search(line):
+            problems.append(f"cell {index} uses a retired model: {line.strip()}")
+        if REJECTED_PARAMS.search(line.strip()):
+            problems.append(f"cell {index} sends a sampling parameter: {line.strip()}")
+    return problems
+
+
+def chat_helper_problem(nb_name: str, index: int, source: str, lines: list[str]) -> str | None:
+    """Run the cell's chat() helper against a fake client bound to the installed SDK."""
+    namespace = {"client": fake_client(), "model": "claude-sonnet-5-5"}
+    try:
+        exec(compile("\n".join(lines), nb_name, "exec"), namespace)  # trusted course notebook
+        signature = source.split("def chat(", 1)[1].split(")", 1)[0]
+        kwargs = {"temperature": 0.5} if "temperature" in signature else {}
+        namespace["chat"]([{"role": "user", "content": "hi"}], **kwargs)
+    except Exception as exc:  # noqa: BLE001 - report any helper failure
+        return f"cell {index} chat() fails with the installed SDK: {type(exc).__name__}: {exc}"
+    return None
+
+
+def notebook_problems(nb_path: Path, have_sdk: bool) -> list[str]:
+    problems = []
+    for index, cell in enumerate(load_code_cells(nb_path)):
+        source = "".join(cell.get("source", []))
+        lines = code_lines(source)
+        problems += static_problems(nb_path.name, index, lines)
+        if have_sdk and "def chat(" in source:
+            problem = chat_helper_problem(nb_path.name, index, source, lines)
+            if problem:
+                problems.append(problem)
+    return problems
+
+
 def check_notebooks() -> None:
     have_sdk = not missing(["anthropic"])
-    notebooks = sorted(ROOT.glob("*.ipynb"))
-    for nb_path in notebooks:
+    for nb_path in sorted(ROOT.glob("*.ipynb")):
         name = f"Notebook {nb_path.name}"
         try:
-            cells = [c for c in json.loads(nb_path.read_text(encoding="utf-8"))["cells"]
-                     if c.get("cell_type") == "code"]
+            problems = notebook_problems(nb_path, have_sdk)
         except (OSError, ValueError, KeyError) as exc:
             record("FAIL", name, f"not valid notebook JSON: {exc}")
             continue
-        problems = []
-        for index, cell in enumerate(cells):
-            source = "".join(cell.get("source", []))
-            lines = code_lines(source)
-            try:
-                compile("\n".join(lines), f"{nb_path.name} cell {index}", "exec",
-                        flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)  # Jupyter allows top-level await
-            except SyntaxError as exc:
-                problems.append(f"cell {index} does not compile: {exc.msg}")
-            for line in lines:
-                if RETIRED_MODELS.search(line):
-                    problems.append(f"cell {index} uses a retired model: {line.strip()}")
-                if REJECTED_PARAMS.search(line.strip()):
-                    problems.append(f"cell {index} sends a sampling parameter: {line.strip()}")
-            if have_sdk and "def chat(" in source:
-                namespace = {"client": fake_client(), "model": "claude-sonnet-5-5"}
-                try:
-                    exec(compile("\n".join(lines), nb_path.name, "exec"), namespace)
-                    signature = source.split("def chat(", 1)[1].split(")", 1)[0]
-                    kwargs = {"temperature": 0.5} if "temperature" in signature else {}
-                    namespace["chat"]([{"role": "user", "content": "hi"}], **kwargs)
-                except Exception as exc:  # noqa: BLE001 - report any helper failure
-                    problems.append(f"cell {index} chat() fails with the installed SDK: "
-                                    f"{type(exc).__name__}: {exc}")
         if problems:
             record("FAIL", name, "; ".join(problems[:3]))
         else:

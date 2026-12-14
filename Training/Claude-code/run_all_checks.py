@@ -23,6 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SOLUTION = HERE / "solution"
 MARKER = "# --- append below ---"
+CHECKER = HERE / "check_lab.py"
+CLI_CHECK = "claude command installed"
 results: list[tuple[str, bool, str]] = []
 
 
@@ -67,7 +69,7 @@ def apply_solution(lab: Path) -> None:
 
 
 def check_labs(lab: Path) -> None:
-    proc = run(sys.executable, str(HERE / "check_lab.py"), "all", "--path", str(lab))
+    proc = run(sys.executable, str(CHECKER), "all", "--path", str(lab))
     record("check_lab.py all on the reference answers", proc.returncode == 0, last_line(proc))
     if proc.returncode:
         print(proc.stdout)
@@ -80,7 +82,7 @@ def check_lab1_needs_real_tests(lab: Path) -> None:
         # the tests never ran. Before the fix this produced a false PASS for Lab 1.
         (Path(fake) / "pytest.py").write_text("raise SystemExit(0)\n", encoding="utf-8")
         env = {**os.environ, "PYTHONPATH": fake + os.pathsep + os.environ.get("PYTHONPATH", "")}
-        proc = subprocess.run([sys.executable, str(HERE / "check_lab.py"), "1", "--path", str(lab)],
+        proc = subprocess.run([sys.executable, str(CHECKER), "1", "--path", str(lab)],
                               capture_output=True, text=True, timeout=300, check=False, env=env)
     record("check_lab.py 1 fails when no test runs (no false pass)", proc.returncode == 1, last_line(proc))
 
@@ -89,7 +91,7 @@ def check_hook_blocks_weak_answer(lab: Path) -> None:
     """A hook that forgets Windows paths must FAIL Lab 6, so students get told."""
     weak = lab / ".claude" / "hooks" / "protect_tests.py"
     weak.write_text(weak.read_text(encoding="utf-8").replace('.replace("\\\\", "/")', ""), encoding="utf-8")
-    proc = run(sys.executable, str(HERE / "check_lab.py"), "6", "--path", str(lab))
+    proc = run(sys.executable, str(CHECKER), "6", "--path", str(lab))
     record("check_lab.py 6 catches a hook that ignores Windows paths", proc.returncode == 1, last_line(proc))
 
 
@@ -130,13 +132,13 @@ def check_settings_with_doctor(lab: Path) -> None:
 
 def check_claude_cli() -> None:
     if os.environ.get("SKIP_CLAUDE_CLI") == "1":
-        record("claude command installed", True, "skipped: SKIP_CLAUDE_CLI=1 (CI has no Claude Code)")
+        record(CLI_CHECK, True, "skipped: SKIP_CLAUDE_CLI=1 (CI has no Claude Code)")
         return
     exe = shutil.which("claude")
     if not exe:
-        record("claude command installed", False, "install Claude Code (see Lab 1.1) on the trainer machine")
+        record(CLI_CHECK, False, "install Claude Code (see Lab 1.1) on the trainer machine")
         return
-    record("claude command installed", True, last_line(run(exe, "--version")))
+    record(CLI_CHECK, True, last_line(run(exe, "--version")))
 
 
 def main() -> None:
