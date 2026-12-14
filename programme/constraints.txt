@@ -1,0 +1,9 @@
+# Versions the course checks were last run with (December 14, 2026, Python 3.12 and 3.13).
+# Use as a constraints file so every cohort installs the same behaviour:
+#   python -m pip install -r <module>/requirements.txt -c programme/constraints.txt
+anthropic==2.20.0
+fastmcp==4.2.9
+mcp==2.3.0
+opentelemetry-sdk==1.46.1
+pytest==9.2.0
+python-dotenv==1.2.4
