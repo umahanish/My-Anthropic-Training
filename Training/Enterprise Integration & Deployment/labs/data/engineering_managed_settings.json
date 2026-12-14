@@ -1,0 +1,8 @@
+{
+  "forceLoginMethod": "console",
+  "availableModels": ["opus", "sonnet"],
+  "cleanupPeriodDays": 30,
+  "permissions": {
+    "deny": ["Read(./.env)"]
+  }
+}

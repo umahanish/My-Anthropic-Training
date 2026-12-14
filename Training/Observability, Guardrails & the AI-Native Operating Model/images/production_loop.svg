@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="450" viewBox="0 0 820 450" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>The production loop</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444441"/>
+    </marker>
+  </defs>
+  <rect width="820" height="450" rx="16" fill="#FFFFFF"/>
+  <text x="410" y="36" text-anchor="middle" font-size="20" font-weight="600" fill="#2C2C2A">The production loop</text>
+  <text x="410" y="58" text-anchor="middle" font-size="13" fill="#5F5E5A">Guard what it may do, observe what it did, evaluate whether it is getting better</text>
+
+  <!-- guardrails ring -->
+  <rect x="230" y="90" width="360" height="150" rx="18" fill="#FAECE7" stroke="#D85A30" stroke-width="2"/>
+  <text x="410" y="112" text-anchor="middle" font-size="14" font-weight="600" fill="#993C1D">GUARDRAILS</text>
+  <rect x="250" y="128" width="90" height="90" rx="10" fill="#FFFFFF" stroke="#D85A30"/>
+  <text x="295" y="168" text-anchor="middle" font-size="13" fill="#2C2C2A">Input</text>
+  <text x="295" y="186" text-anchor="middle" font-size="13" fill="#2C2C2A">guard</text>
+  <rect x="360" y="128" width="100" height="90" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="2"/>
+  <text x="410" y="164" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Agent</text>
+  <text x="410" y="184" text-anchor="middle" font-size="12" fill="#3C3489">model + tools</text>
+  <text x="410" y="200" text-anchor="middle" font-size="11" fill="#3C3489">(tool guard inside)</text>
+  <rect x="480" y="128" width="90" height="90" rx="10" fill="#FFFFFF" stroke="#D85A30"/>
+  <text x="525" y="168" text-anchor="middle" font-size="13" fill="#2C2C2A">Output</text>
+  <text x="525" y="186" text-anchor="middle" font-size="13" fill="#2C2C2A">guard</text>
+  <line x1="340" y1="173" x2="358" y2="173" stroke="#444441" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="460" y1="173" x2="478" y2="173" stroke="#444441" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- user -->
+  <circle cx="110" cy="165" r="44" fill="#F1EFE8" stroke="#888780" stroke-width="2"/>
+  <text x="110" y="170" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">User</text>
+  <path d="M154,150 L248,150" stroke="#444441" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="200" y="142" text-anchor="middle" font-size="12" fill="#5F5E5A">request</text>
+  <path d="M572,196 L630,196 L630,420 L110,420 L110,212" stroke="#444441" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="370" y="412" text-anchor="middle" font-size="12" fill="#5F5E5A">answer</text>
+
+  <!-- observability -->
+  <rect x="640" y="90" width="160" height="110" rx="14" fill="#E1F5EE" stroke="#1D9E75" stroke-width="2"/>
+  <text x="720" y="116" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">OBSERVABILITY</text>
+  <text x="720" y="140" text-anchor="middle" font-size="12" fill="#085041">traces (spans)</text>
+  <text x="720" y="158" text-anchor="middle" font-size="12" fill="#085041">metrics: cost, latency</text>
+  <text x="720" y="176" text-anchor="middle" font-size="12" fill="#085041">events: blocks, errors</text>
+  <path d="M590,120 L638,120" stroke="#1D9E75" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- evals -->
+  <rect x="250" y="300" width="340" height="80" rx="14" fill="#FAEEDA" stroke="#BA7517" stroke-width="2"/>
+  <text x="420" y="328" text-anchor="middle" font-size="14" font-weight="600" fill="#633806">EVALS</text>
+  <text x="420" y="350" text-anchor="middle" font-size="12" fill="#633806">failures become cases</text>
+  <text x="420" y="368" text-anchor="middle" font-size="12" fill="#633806">every change must pass the gate</text>
+  <path d="M720,202 L720,340 L592,340" stroke="#BA7517" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="762" y="280" text-anchor="middle" font-size="12" fill="#633806">failures</text>
+  <path d="M410,298 L410,242" stroke="#BA7517" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="385" y="275" text-anchor="middle" font-size="12" fill="#633806">gate</text>
+</svg>

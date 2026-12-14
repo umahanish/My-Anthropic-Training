@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Claude Code permission modes</title>
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#4a6fa5"/><stop offset="0.7" stop-color="#d97757"/><stop offset="1" stop-color="#8b2e2e"/></linearGradient>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5f5a54"/></marker></defs>
+  <rect width="960" height="400" fill="#faf7f2"/>
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#1f1e1d">Permission modes: how much Claude does before it asks you</text>
+  <rect x="30" y="66" width="740" height="14" rx="7" fill="url(#g)"/>
+  <text x="30" y="102" font-size="14" font-weight="700" fill="#4a6fa5">You approve more</text>
+  <text x="770" y="102" text-anchor="end" font-size="14" font-weight="700" fill="#8b2e2e">Claude acts more on its own</text>
+  <rect x="30" y="118" width="140" height="150" rx="12" fill="#ffffff" stroke="#4a6fa5" stroke-width="2"/>
+  <rect x="30" y="118" width="140" height="38" rx="12" fill="#4a6fa5"/>
+  <rect x="30" y="144" width="140" height="12" fill="#4a6fa5"/>
+  <text x="100.0" y="144" text-anchor="middle" font-size="17" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#ffffff">plan</text>
+  <text x="100.0" y="184" text-anchor="middle" font-size="13" fill="#1f1e1d">Reads and plans.</text>
+  <text x="100.0" y="206" text-anchor="middle" font-size="13" fill="#1f1e1d">No edits until you</text>
+  <text x="100.0" y="228" text-anchor="middle" font-size="13" fill="#1f1e1d">approve the plan.</text>
+  <rect x="180" y="118" width="140" height="150" rx="12" fill="#ffffff" stroke="#4a6fa5" stroke-width="2"/>
+  <rect x="180" y="118" width="140" height="38" rx="12" fill="#4a6fa5"/>
+  <rect x="180" y="144" width="140" height="12" fill="#4a6fa5"/>
+  <text x="250.0" y="144" text-anchor="middle" font-size="17" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#ffffff">manual</text>
+  <text x="250.0" y="184" text-anchor="middle" font-size="13" fill="#1f1e1d">Asks before each</text>
+  <text x="250.0" y="206" text-anchor="middle" font-size="13" fill="#1f1e1d">edit and command.</text>
+  <text x="250.0" y="228" text-anchor="middle" font-size="13" fill="#1f1e1d">(config: default)</text>
+  <rect x="330" y="118" width="140" height="150" rx="12" fill="#ffffff" stroke="#8a7a4a" stroke-width="2"/>
+  <rect x="330" y="118" width="140" height="38" rx="12" fill="#8a7a4a"/>
+  <rect x="330" y="144" width="140" height="12" fill="#8a7a4a"/>
+  <text x="400.0" y="144" text-anchor="middle" font-size="17" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#ffffff">acceptEdits</text>
+  <text x="400.0" y="184" text-anchor="middle" font-size="13" fill="#1f1e1d">Edits files freely.</text>
+  <text x="400.0" y="206" text-anchor="middle" font-size="13" fill="#1f1e1d">Asks before other</text>
+  <text x="400.0" y="228" text-anchor="middle" font-size="13" fill="#1f1e1d">commands.</text>
+  <rect x="480" y="118" width="140" height="150" rx="12" fill="#ffffff" stroke="#d97757" stroke-width="2"/>
+  <rect x="480" y="118" width="140" height="38" rx="12" fill="#d97757"/>
+  <rect x="480" y="144" width="140" height="12" fill="#d97757"/>
+  <text x="550.0" y="144" text-anchor="middle" font-size="17" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#ffffff">auto</text>
+  <text x="550.0" y="184" text-anchor="middle" font-size="13" fill="#1f1e1d">Acts on its own; a</text>
+  <text x="550.0" y="206" text-anchor="middle" font-size="13" fill="#1f1e1d">safety check reviews</text>
+  <text x="550.0" y="228" text-anchor="middle" font-size="13" fill="#1f1e1d">each step. Default.</text>
+  <rect x="630" y="118" width="140" height="150" rx="12" fill="#ffffff" stroke="#8b2e2e" stroke-width="2"/>
+  <rect x="630" y="118" width="140" height="38" rx="12" fill="#8b2e2e"/>
+  <rect x="630" y="144" width="140" height="12" fill="#8b2e2e"/>
+  <text x="700.0" y="144" text-anchor="middle" font-size="17" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#ffffff">bypass</text>
+  <text x="700.0" y="184" text-anchor="middle" font-size="13" fill="#1f1e1d">Skips checks.</text>
+  <text x="700.0" y="206" text-anchor="middle" font-size="13" fill="#1f1e1d">Isolated containers</text>
+  <text x="700.0" y="228" text-anchor="middle" font-size="13" fill="#1f1e1d">and VMs only.</text>
+  <line x1="790" y1="70" x2="790" y2="276" stroke="#c9bfb2" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="870" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#5f5a54">Scripts and CI</text>
+  <rect x="805" y="118" width="135" height="150" rx="12" fill="#ffffff" stroke="#5f5a54" stroke-width="2"/>
+  <rect x="805" y="118" width="135" height="38" rx="12" fill="#5f5a54"/>
+  <rect x="805" y="144" width="135" height="12" fill="#5f5a54"/>
+  <text x="872.5" y="144" text-anchor="middle" font-size="17" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#ffffff">dontAsk</text>
+  <text x="872.5" y="184" text-anchor="middle" font-size="13" fill="#1f1e1d">Never asks. Only</text>
+  <text x="872.5" y="206" text-anchor="middle" font-size="13" fill="#1f1e1d">pre-approved tools</text>
+  <text x="872.5" y="228" text-anchor="middle" font-size="13" fill="#1f1e1d">run; rest denied.</text>
+  <path d="M 100 290 C 100 322, 470 322, 470 290" fill="none" stroke="#5f5a54" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="30" y="346" font-size="14" font-weight="700" fill="#1f1e1d">Shift+Tab cycles the modes during a session. Start in one with: claude --permission-mode manual</text>
+  <text x="30" y="374" font-size="14" fill="#d97757" font-weight="700">Deny rules in settings.json block in every mode, even bypass.</text>
+</svg>

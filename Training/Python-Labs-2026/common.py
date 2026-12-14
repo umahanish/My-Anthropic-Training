@@ -31,12 +31,16 @@ HAIKU = "claude-haiku-5-5"
 SONNET = "claude-sonnet-5-5"
 OPUS = "claude-opus-5-5"
 
-# USD per million tokens (input, output). Verify against the current pricing page before quoting.
+# USD per million tokens (input, output), from Anthropic's pricing page in December 2026.
+# Verify against the current pricing page before quoting.
 PRICES = {
-    HAIKU: (1.00, 5.00),
+    HAIKU: (0.10, 0.50),
     SONNET: (2.00, 10.00),
     OPUS: (4.00, 20.00),
 }
+# Haiku 5.5 only: a request whose prompt is over 100,000 tokens is billed at a higher rate.
+HAIKU_LONG_PROMPT_TOKENS = 100_000
+HAIKU_LONG_PROMPT_PRICES = (0.50, 2.50)
 
 TODAY = "2026-08-01"  # fixed reference date for the course scenario
 
@@ -47,6 +51,8 @@ def mock_mode() -> bool:
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
     price_in, price_out = PRICES.get(model, (0.0, 0.0))
+    if model == HAIKU and input_tokens > HAIKU_LONG_PROMPT_TOKENS:
+        price_in, price_out = HAIKU_LONG_PROMPT_PRICES
     return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
 
 

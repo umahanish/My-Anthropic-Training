@@ -1,0 +1,7 @@
+{
+  "_note": "How each source is connected to Ask Your Org. 'per_user': each person signs in with their own account, so the source decides what they see. 'shared_credential': one service account is used for everyone, so everyone sees what that account can read. STEP 5 asks you to change one line here.",
+  "google_drive": {"auth": "per_user"},
+  "slack": {"auth": "per_user"},
+  "github": {"auth": "per_user"},
+  "hr_wiki": {"auth": "shared_credential", "service_account": "svc-hr-wiki", "service_account_groups": ["hr", "all-staff"]}
+}

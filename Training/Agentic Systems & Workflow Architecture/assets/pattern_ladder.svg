@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>The pattern ladder: add complexity only when you can name what it fixes</title>
+  <rect width="900" height="360" rx="16" fill="#ffffff"/>
+  <text x="450" y="38" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2937">The pattern ladder</text>
+  <text x="450" y="62" text-anchor="middle" font-size="14" fill="#4b5563">Climb one rung only when you can name what it fixes</text>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+  <line x1="40" y1="322" x2="860" y2="322" stroke="#9ca3af" stroke-width="2" marker-end="url(#head)"/>
+  <text x="40" y="345" font-size="13" fill="#6b7280">simpler, cheaper, easier to test</text>
+  <text x="860" y="345" text-anchor="end" font-size="13" fill="#6b7280">more flexible, more cost and risk</text>
+  <!-- rungs -->
+  <g font-size="14" transform="translate(0,-12)">
+    <rect x="40" y="250" width="150" height="56" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="115" y="274" text-anchor="middle" font-weight="600" fill="#075985">Single call</text>
+    <text x="115" y="294" text-anchor="middle" font-size="12" fill="#075985">good prompt + examples</text>
+
+    <rect x="205" y="210" width="150" height="56" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="280" y="234" text-anchor="middle" font-weight="600" fill="#166534">Chain / Route</text>
+    <text x="280" y="254" text-anchor="middle" font-size="12" fill="#166534">Labs 2 and 3</text>
+
+    <rect x="370" y="170" width="150" height="56" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="445" y="194" text-anchor="middle" font-weight="600" fill="#166534">Parallel / Orchestrate</text>
+    <text x="445" y="214" text-anchor="middle" font-size="12" fill="#166534">Labs 4 and 5</text>
+
+    <rect x="535" y="130" width="150" height="56" rx="10" fill="#fef3c7" stroke="#d97706"/>
+    <text x="610" y="154" text-anchor="middle" font-weight="600" fill="#92400e">Evaluate / Loop</text>
+    <text x="610" y="174" text-anchor="middle" font-size="12" fill="#92400e">Labs 6, 1 and 7</text>
+
+    <rect x="700" y="90" width="160" height="56" rx="10" fill="#ede9fe" stroke="#7c3aed"/>
+    <text x="780" y="114" text-anchor="middle" font-weight="600" fill="#5b21b6">Hosted agent</text>
+    <text x="780" y="134" text-anchor="middle" font-size="12" fill="#5b21b6">Lab 8: Managed Agents</text>
+  </g>
+  <g font-size="12" fill="#374151" text-anchor="middle">
+    <text x="280" y="306">Workflows: your code picks the steps</text>
+    <text x="700" y="306">Agents: the model picks the steps</text>
+  </g>
+  <line x1="527" y1="84" x2="527" y2="312" stroke="#d1d5db" stroke-dasharray="4 4"/>
+</svg>

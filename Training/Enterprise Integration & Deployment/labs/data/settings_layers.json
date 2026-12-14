@@ -1,0 +1,26 @@
+{
+  "_note": "Claude Code settings one developer ends up with, by scope. Highest precedence first.",
+  "managed": {
+    "availableModels": ["opus", "sonnet"],
+    "maxEffortLevel": "high",
+    "cleanupPeriodDays": 7,
+    "permissions": {"deny": ["Read(./.env)", "Bash(curl *)"]}
+  },
+  "command_line": {},
+  "local": {
+    "model": "sonnet",
+    "permissions": {"allow": ["Bash(npm test)"]}
+  },
+  "project": {
+    "availableModels": ["opus", "sonnet", "haiku"],
+    "maxEffortLevel": "xhigh",
+    "permissions": {"allow": ["Bash(git diff *)"], "deny": ["Read(./secrets/**)"]}
+  },
+  "user": {
+    "model": "opus",
+    "cleanupPeriodDays": 30,
+    "maxEffortLevel": "medium",
+    "theme": "dark",
+    "permissions": {"allow": ["Bash(curl *)"], "ask": ["Bash(git push *)"]}
+  }
+}

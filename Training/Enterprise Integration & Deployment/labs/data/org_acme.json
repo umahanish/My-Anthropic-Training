@@ -1,0 +1,58 @@
+{
+  "_note": "A small Claude Enterprise organization, modelled on the rules in 'Set up role-based permissions on Enterprise plans' (support.claude.com). Names are made up.",
+  "org": {
+    "features": {
+      "chat": true,
+      "claude_code": true,
+      "web_search": true,
+      "enterprise_search": true,
+      "cowork": false
+    },
+    "connectors": {
+      "google_drive": "always_allow",
+      "slack": "always_allow",
+      "github": "always_allow",
+      "gmail": "always_ask",
+      "salesforce": "blocked"
+    },
+    "spend_limit_usd": 20000
+  },
+  "roles": {
+    "engineering": {
+      "capabilities": ["chat", "claude_code", "web_search"],
+      "permissions": {},
+      "connectors": {"github": "always_allow", "slack": "always_ask"}
+    },
+    "finance": {
+      "capabilities": ["chat", "enterprise_search"],
+      "permissions": {"Analytics": "view"},
+      "connectors": {"google_drive": "always_allow", "slack": "always_allow", "gmail": "always_allow", "salesforce": "always_allow"}
+    },
+    "it_admin": {
+      "capabilities": ["chat"],
+      "permissions": {"Billing": "manage", "Libraries": "manage", "Analytics": "manage"},
+      "connectors": {}
+    },
+    "cowork_pilot": {
+      "capabilities": ["chat", "cowork"],
+      "permissions": {},
+      "connectors": {}
+    }
+  },
+  "groups": {
+    "Engineering": {"roles": ["engineering"], "spend_limit_usd": 300},
+    "Finance": {"roles": ["finance"], "spend_limit_usd": 100},
+    "IT Admins": {"roles": ["it_admin"]},
+    "Cowork Pilot": {"roles": ["cowork_pilot"]}
+  },
+  "members": {
+    "ana": {"role": "Custom", "groups": ["Engineering"]},
+    "priya": {"role": "Custom", "groups": ["Finance"]},
+    "omar": {"role": "Custom", "groups": ["Finance", "Engineering"], "spend_limit_usd": 500},
+    "lee": {"role": "Custom", "groups": ["IT Admins"]},
+    "zoe": {"role": "Custom", "groups": ["Cowork Pilot"]},
+    "sam": {"role": "User", "groups": []},
+    "kim": {"role": "Owner", "groups": []},
+    "pat": {"role": "Primary Owner", "groups": []}
+  }
+}

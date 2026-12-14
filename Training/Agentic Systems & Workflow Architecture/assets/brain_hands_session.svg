@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Managed Agents: the brain (model and harness), the hands (sandbox) and the session (event log) are separate</title>
+  <rect width="860" height="330" rx="16" fill="#ffffff"/>
+  <text x="430" y="36" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2937">Brain, hands and session</text>
+  <text x="430" y="58" text-anchor="middle" font-size="13" fill="#4b5563">Each part can fail, restart or scale without losing the others</text>
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect x="40" y="95" width="230" height="150" rx="14" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="155" y="128" text-anchor="middle" font-size="18" font-weight="600" fill="#5b21b6">Brain</text>
+  <text x="155" y="156" text-anchor="middle" font-size="13" fill="#5b21b6">model + harness</text>
+  <text x="155" y="178" text-anchor="middle" font-size="12" fill="#5b21b6">decides the next step</text>
+  <text x="155" y="214" text-anchor="middle" font-size="12" fill="#5b21b6">you set: Agent</text>
+  <text x="155" y="232" text-anchor="middle" font-size="12" fill="#5b21b6">(model, prompt, tools)</text>
+
+  <rect x="315" y="95" width="230" height="150" rx="14" fill="#fef3c7" stroke="#d97706"/>
+  <text x="430" y="128" text-anchor="middle" font-size="18" font-weight="600" fill="#92400e">Session</text>
+  <text x="430" y="156" text-anchor="middle" font-size="13" fill="#92400e">append-only event log</text>
+  <text x="430" y="178" text-anchor="middle" font-size="12" fill="#92400e">resume after a crash</text>
+  <text x="430" y="214" text-anchor="middle" font-size="12" fill="#92400e">you send: user.message</text>
+  <text x="430" y="232" text-anchor="middle" font-size="12" fill="#92400e">you read: agent.message ...</text>
+
+  <rect x="590" y="95" width="230" height="150" rx="14" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="705" y="128" text-anchor="middle" font-size="18" font-weight="600" fill="#166534">Hands</text>
+  <text x="705" y="156" text-anchor="middle" font-size="13" fill="#166534">sandbox: bash, files</text>
+  <text x="705" y="178" text-anchor="middle" font-size="12" fill="#166534">execute(name, input)</text>
+  <text x="705" y="214" text-anchor="middle" font-size="12" fill="#166534">you set: Environment</text>
+  <text x="705" y="232" text-anchor="middle" font-size="12" fill="#166534">(container, network rules)</text>
+
+  <path d="M270,160 L315,160" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M315,180 L270,180" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M545,160 L590,160" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M590,180 L545,180" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="140" y="270" width="580" height="40" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="430" y="295" text-anchor="middle" font-size="13" fill="#374151">Create the Agent and Environment once. Create a Session for every job.</text>
+</svg>
