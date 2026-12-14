@@ -33,6 +33,10 @@ The sample files in this folder (`Contracts`, `files`, `skills`, `campus-manager
 reports) are lab inputs. Before a client delivery, check that every sample is fictional or public, and
 replace names of real organisations with the client's own or neutral names.
 
+The airline report and workbook (`Arcadia_Airways_vs_Industry.docx`,
+`Arcadia_Airways_Revenue_Comparison.xlsx`) use a fictional carrier with invented figures. Questions to
+ask Claude about them are in [Sample_Questions_Arcadia_Airways_Reports.md](Sample_Questions_Arcadia_Airways_Reports.md).
+
 ## Assessment
 
 Trainer sign-off of the core labs.
