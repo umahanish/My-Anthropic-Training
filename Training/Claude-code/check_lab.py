@@ -56,6 +56,10 @@ def run_pytest(lab: Path) -> tuple[int, int, str]:
     """Run the lab's tests and return (passed, failed, last line of output)."""
     result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
                             cwd=lab, capture_output=True, text=True, timeout=120, check=False)
+    if "No module named pytest" in result.stderr:
+        raise LabFailed(f"pytest is not installed for this Python ({sys.executable}).",
+                        f"Run: {Path(sys.executable).name} -m pip install -r requirements.txt   (in your lab project)",
+                        "Then run this check again. Without pytest no test runs, so nothing can pass.")
     summary = (result.stdout.strip().splitlines() or ["no output"])[-1]
     words = summary.replace(",", " ").split()
     counts = {word: int(number) for number, word in zip(words, words[1:]) if number.isdigit()}
@@ -94,6 +98,12 @@ def lab1(lab: Path) -> str:
         raise LabFailed(f"Tests still fail: {summary}",
                         "In Claude Code, ask: fix the bug in contract_alerts.py and run the tests.",
                         "Approve the edit when Claude asks (you started with --permission-mode manual).")
+    if passed < BASELINE_TESTS:
+        # pytest ran but found fewer tests than the starting project has: tests were
+        # deleted, skipped or not collected, so a "pass" would prove nothing.
+        raise LabFailed(f"Only {passed} of the {BASELINE_TESTS} starting tests ran and passed: {summary}",
+                        "Run python -m pytest -q in the lab project and check that tests/ is still there.",
+                        "Never delete or skip a failing test to make it pass: fix contract_alerts.py instead.")
     return f"all {passed} tests pass, the off-by-one bug is fixed"
 
 

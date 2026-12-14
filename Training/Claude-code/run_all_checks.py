@@ -4,12 +4,16 @@
 
 It builds a throwaway lab project, confirms the starting point (1 failing test),
 applies the reference answers from solution/ the way a student would, and runs
-check_lab.py for every lab. It also tests the hook, the Agent SDK demo (dry run)
-and looks for the claude command. No API key needed. Nothing is left behind.
+check_lab.py for every lab, including a test that Lab 1 cannot pass when no test runs.
+It also tests the hook, the Agent SDK demo (dry run) and looks for the claude
+command. No API key needed. Nothing is left behind.
+
+Set SKIP_CLAUDE_CLI=1 to skip the "claude command installed" check (for CI).
 """
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -19,6 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SOLUTION = HERE / "solution"
 MARKER = "# --- append below ---"
+CHECKER = HERE / "check_lab.py"
+CLI_CHECK = "claude command installed"
 results: list[tuple[str, bool, str]] = []
 
 
@@ -63,17 +69,29 @@ def apply_solution(lab: Path) -> None:
 
 
 def check_labs(lab: Path) -> None:
-    proc = run(sys.executable, str(HERE / "check_lab.py"), "all", "--path", str(lab))
+    proc = run(sys.executable, str(CHECKER), "all", "--path", str(lab))
     record("check_lab.py all on the reference answers", proc.returncode == 0, last_line(proc))
     if proc.returncode:
         print(proc.stdout)
+
+
+def check_lab1_needs_real_tests(lab: Path) -> None:
+    """Lab 1 must FAIL when no test runs (pytest missing, or tests deleted), never pass on 0 tests."""
+    with tempfile.TemporaryDirectory() as fake:
+        # A stand-in "pytest" that runs nothing and prints nothing, like a machine where
+        # the tests never ran. Before the fix this produced a false PASS for Lab 1.
+        (Path(fake) / "pytest.py").write_text("raise SystemExit(0)\n", encoding="utf-8")
+        env = {**os.environ, "PYTHONPATH": fake + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        proc = subprocess.run([sys.executable, str(CHECKER), "1", "--path", str(lab)],
+                              capture_output=True, text=True, timeout=300, check=False, env=env)
+    record("check_lab.py 1 fails when no test runs (no false pass)", proc.returncode == 1, last_line(proc))
 
 
 def check_hook_blocks_weak_answer(lab: Path) -> None:
     """A hook that forgets Windows paths must FAIL Lab 6, so students get told."""
     weak = lab / ".claude" / "hooks" / "protect_tests.py"
     weak.write_text(weak.read_text(encoding="utf-8").replace('.replace("\\\\", "/")', ""), encoding="utf-8")
-    proc = run(sys.executable, str(HERE / "check_lab.py"), "6", "--path", str(lab))
+    proc = run(sys.executable, str(CHECKER), "6", "--path", str(lab))
     record("check_lab.py 6 catches a hook that ignores Windows paths", proc.returncode == 1, last_line(proc))
 
 
@@ -113,11 +131,14 @@ def check_settings_with_doctor(lab: Path) -> None:
 
 
 def check_claude_cli() -> None:
+    if os.environ.get("SKIP_CLAUDE_CLI") == "1":
+        record(CLI_CHECK, True, "skipped: SKIP_CLAUDE_CLI=1 (CI has no Claude Code)")
+        return
     exe = shutil.which("claude")
     if not exe:
-        record("claude command installed", False, "install Claude Code (see Lab 1.1) on the trainer machine")
+        record(CLI_CHECK, False, "install Claude Code (see Lab 1.1) on the trainer machine")
         return
-    record("claude command installed", True, last_line(run(exe, "--version")))
+    record(CLI_CHECK, True, last_line(run(exe, "--version")))
 
 
 def main() -> None:
@@ -132,6 +153,7 @@ def main() -> None:
         check_start(lab)
         apply_solution(lab)
         check_labs(lab)
+        check_lab1_needs_real_tests(lab)
         check_settings_with_doctor(lab)
         check_report(lab)
         check_capstone(lab)
