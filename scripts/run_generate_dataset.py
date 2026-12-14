@@ -21,7 +21,7 @@ def chat(messages, system=None, temperature=1.0, stop_sequences=[]):
         "model": model,
         "max_tokens": 1000,
         "messages": messages,
-        "temperature": temperature,
+        # "temperature": temperature,  # removed: anthropic>=2 (API version 2026-10-21) no longer accepts temperature; see 004_temperature
         "stop_sequences": stop_sequences,
     }
     if system:

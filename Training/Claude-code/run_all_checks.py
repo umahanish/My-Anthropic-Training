@@ -4,12 +4,16 @@
 
 It builds a throwaway lab project, confirms the starting point (1 failing test),
 applies the reference answers from solution/ the way a student would, and runs
-check_lab.py for every lab. It also tests the hook, the Agent SDK demo (dry run)
-and looks for the claude command. No API key needed. Nothing is left behind.
+check_lab.py for every lab, including a test that Lab 1 cannot pass when no test runs.
+It also tests the hook, the Agent SDK demo (dry run) and looks for the claude
+command. No API key needed. Nothing is left behind.
+
+Set SKIP_CLAUDE_CLI=1 to skip the "claude command installed" check (for CI).
 """
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -69,6 +73,18 @@ def check_labs(lab: Path) -> None:
         print(proc.stdout)
 
 
+def check_lab1_needs_real_tests(lab: Path) -> None:
+    """Lab 1 must FAIL when no test runs (pytest missing, or tests deleted), never pass on 0 tests."""
+    with tempfile.TemporaryDirectory() as fake:
+        # A stand-in "pytest" that runs nothing and prints nothing, like a machine where
+        # the tests never ran. Before the fix this produced a false PASS for Lab 1.
+        (Path(fake) / "pytest.py").write_text("raise SystemExit(0)\n", encoding="utf-8")
+        env = {**os.environ, "PYTHONPATH": fake + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        proc = subprocess.run([sys.executable, str(HERE / "check_lab.py"), "1", "--path", str(lab)],
+                              capture_output=True, text=True, timeout=300, check=False, env=env)
+    record("check_lab.py 1 fails when no test runs (no false pass)", proc.returncode == 1, last_line(proc))
+
+
 def check_hook_blocks_weak_answer(lab: Path) -> None:
     """A hook that forgets Windows paths must FAIL Lab 6, so students get told."""
     weak = lab / ".claude" / "hooks" / "protect_tests.py"
@@ -113,6 +129,9 @@ def check_settings_with_doctor(lab: Path) -> None:
 
 
 def check_claude_cli() -> None:
+    if os.environ.get("SKIP_CLAUDE_CLI") == "1":
+        record("claude command installed", True, "skipped: SKIP_CLAUDE_CLI=1 (CI has no Claude Code)")
+        return
     exe = shutil.which("claude")
     if not exe:
         record("claude command installed", False, "install Claude Code (see Lab 1.1) on the trainer machine")
@@ -132,6 +151,7 @@ def main() -> None:
         check_start(lab)
         apply_solution(lab)
         check_labs(lab)
+        check_lab1_needs_real_tests(lab)
         check_settings_with_doctor(lab)
         check_report(lab)
         check_capstone(lab)
