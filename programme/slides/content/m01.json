@@ -1,0 +1,594 @@
+{
+  "module": 1,
+  "deckTitle": "GENAI FOUNDATIONS",
+  "deckSubtitle": "LLMs, Tokens, Embeddings, Vector Search & RAG",
+  "audience": "MODULE 1  ·  FOR EVERYONE ON THE PROGRAMME, TECHNICAL OR NOT",
+  "coverIcons": [
+    {
+      "label": "LLMs",
+      "icon": "brain"
+    },
+    {
+      "label": "Tokens",
+      "icon": "puzzle"
+    },
+    {
+      "label": "Embeddings",
+      "icon": "network"
+    },
+    {
+      "label": "RAG",
+      "icon": "database"
+    }
+  ],
+  "footer": "GenAI Foundations",
+  "slides": [
+    {
+      "type": "objectives",
+      "title": "What You Will Be Able to Do",
+      "items": [
+        "Explain how an LLM is trained and generates text, including tokens and context windows",
+        "Explain why an LLM can be confidently wrong, and what limits it has",
+        "Distinguish AI, ML, deep learning and GenAI, and pick the right one for a business problem",
+        "Explain chunking, embeddings, vector search and RAG, and how RAG differs from a plain chatbot",
+        "Choose between prompting, RAG and fine-tuning for a scenario, with a reason"
+      ],
+      "notes": "These objectives come from the Module 1 GenAI rows of the programme learning objectives. Tell learners that every term in this deck (token, chunk, embedding, vector database, RAG) comes back later as something they build or operate. Spend about one minute here."
+    },
+    {
+      "type": "agenda",
+      "title": "Today's Route",
+      "items": [
+        {
+          "label": "What an LLM is\n& where it fits",
+          "icon": "brain"
+        },
+        {
+          "label": "Training &\ntokenization",
+          "icon": "layers"
+        },
+        {
+          "label": "Chunks, embeddings\n& vector search",
+          "icon": "database"
+        },
+        {
+          "label": "RAG vs a\nnormal chatbot",
+          "icon": "search"
+        },
+        {
+          "label": "Enterprise use &\nmodern concepts",
+          "icon": "building"
+        }
+      ],
+      "callout": "14 labs plus a knowledge check: about 1.5 hours of talk, about 2.5 hours with the labs",
+      "notes": "Walk the five blocks, which map to Parts 1 to 11 of the learner guide. Core labs need only Claude.ai; stretch labs use short Python scripts and may need an API key. Use Part B of the pre-course diagnostic to decide how fast to go. The guide's own timing table covers the talk only, so add the lab times when you plan the day."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 1",
+      "title": "How LLMs Work",
+      "subtitle": "What an LLM is, where it fits, how it is trained",
+      "icon": "brain",
+      "notes": "This part covers Parts 1 to 4 of the guide: what an LLM is, the AI/ML family tree, training, and tokenization. Frame it simply: an LLM predicts what text comes next, and everything else is built on that one ability."
+    },
+    {
+      "type": "table",
+      "kicker": "WHY IT IS USEFUL TO IT TEAMS",
+      "title": "Most IT Work Is Text",
+      "headers": [
+        "It is good at",
+        "Typical IT example"
+      ],
+      "rows": [
+        [
+          "Summarizing",
+          "Turn a 200-message incident thread into a 5-line update"
+        ],
+        [
+          "Extracting",
+          "Pull vendor, end date and notice period from a contract"
+        ],
+        [
+          "Classifying",
+          "Route a ticket to the right team"
+        ],
+        [
+          "Transforming",
+          "Convert a Bash script to PowerShell"
+        ],
+        [
+          "Drafting",
+          "First draft of a runbook or change request"
+        ],
+        [
+          "Calling tools",
+          "Look up a record, then answer using the result"
+        ]
+      ],
+      "notes": "A Large Language Model is a program trained on a very large amount of text so that, given some text, it can predict what text should come next. Tickets, logs, runbooks, contracts, emails and code are all text, so one model can handle all of them without a custom model per task. The guide also lists reasoning over text, for example asking why a stack trace might occur. Tool calling is built in the API module. About three minutes."
+    },
+    {
+      "type": "cards",
+      "kicker": "LIMITS YOU MUST KNOW",
+      "title": "What an LLM Is Not",
+      "tone": "coral",
+      "cards": [
+        {
+          "heading": "Can be confidently wrong",
+          "body": "It generates plausible text. It does not look facts up unless you give it a tool or documents.",
+          "icon": "warning"
+        },
+        {
+          "heading": "Has a knowledge cutoff",
+          "body": "It only knows what was in its training data, up to a date.",
+          "icon": "clock"
+        },
+        {
+          "heading": "No memory between calls",
+          "body": "Each request starts fresh unless your application resends the history.",
+          "icon": "repeat"
+        },
+        {
+          "heading": "Has a context window",
+          "body": "There is a limit to how much text it can consider at once.",
+          "icon": "layers"
+        },
+        {
+          "heading": "Output can vary",
+          "body": "The same prompt can produce slightly different answers.",
+          "icon": "split"
+        }
+      ],
+      "notes": "These five limits explain most surprises learners will meet. Confident wrongness is why the AI Fluency half of the module teaches Discernment. Statelessness is shown again in the API module, where the application resends the conversation history. Learners will observe three of these limits for themselves in Lab 1.2. About three minutes."
+    },
+    {
+      "type": "rows",
+      "kicker": "PART 2 · WHERE LLMS FIT",
+      "title": "The Terms Are Nested, Not the Same",
+      "rows": [
+        {
+          "label": "AI",
+          "text": "Artificial intelligence: any system doing tasks that need human-like judgment",
+          "icon": "lightbulb"
+        },
+        {
+          "label": "Machine Learning",
+          "text": "Learns patterns from data instead of hand-written rules",
+          "icon": "chart"
+        },
+        {
+          "label": "Deep Learning",
+          "text": "ML using many-layered neural networks",
+          "icon": "network"
+        },
+        {
+          "label": "Generative AI",
+          "text": "Models that create text, images, code and audio",
+          "icon": "sparkles"
+        },
+        {
+          "label": "LLMs",
+          "text": "Generative models for language, such as Claude",
+          "icon": "message"
+        }
+      ],
+      "notes": "Each layer sits inside the one above it. Mention the three classic ML learning styles: supervised (labelled examples, such as a spam filter), unsupervised (finds structure, such as grouping similar incidents) and reinforcement (rewards and penalties, also used in LLM post-training). Make the key point: an LLM is not always the right tool. Predicting disk failure from numeric metrics is usually classic ML; explaining the alert in plain language is a job for an LLM."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 1.1, 1.2 & 2.1",
+      "title": "Be the Model, Find the Edges, Pick the Tool",
+      "objective": "See next-token prediction by hand, observe three LLM limits, and choose rules, classic ML or an LLM",
+      "minutes": 28,
+      "steps": [
+        "1.1: complete three sentences with your most likely next word, then ask Claude for its top 3 with probabilities",
+        "1.2: in a fresh chat, ask a precise Kubernetes default from memory only, and ask about today's news",
+        "1.2: tell Claude your favourite colour, open a brand-new chat and ask for it; name the limit each probe shows",
+        "2.1: decide rules, classic ML or LLM for 5 tasks (geo-blocking, disk forecast, contract, routing, outage note)",
+        "2.1: ask Claude to challenge your answers and judge where it disagreed"
+      ],
+      "debrief": "Where did context make the next word obvious? Which limit did each probe reveal? Was Claude right to disagree?",
+      "notes": "Lab 1.1 takes 8 minutes, Lab 1.2 takes 12 and Lab 2.1 takes 8; all three need only Claude.ai. In Lab 1.1, learners should write their guesses down before asking Claude, so they see the overlap. In Lab 1.2 the probes map to confident wrongness or the knowledge cutoff, to the cutoff, and to no memory between conversations."
+    },
+    {
+      "type": "flow",
+      "kicker": "PART 3 · TRAINING",
+      "title": "How an LLM Is Trained",
+      "steps": [
+        {
+          "label": "Pretraining",
+          "text": "Read a huge text corpus and predict the next token, over and over",
+          "icon": "book"
+        },
+        {
+          "label": "Post-training",
+          "text": "Instruction tuning and feedback teach it to follow instructions",
+          "icon": "users"
+        },
+        {
+          "label": "Safety training",
+          "text": "Train for safer behaviour and evaluate before release",
+          "icon": "shield"
+        },
+        {
+          "label": "Inference",
+          "text": "Weights are frozen; the model runs on your input",
+          "icon": "zap"
+        }
+      ],
+      "callout": "When you chat with Claude, the model is not learning from your conversation: it is running inference on your input.",
+      "notes": "In pretraining, wrong predictions slightly adjust the model's internal numbers, called parameters or weights. A base model completes text but does not reliably follow instructions; post-training fixes that with supervised examples and reinforcement learning from feedback. Anthropic has published its safety approach, including Constitutional AI, where a written set of principles guides the feedback. Remind learners that exact training data and recipes are not fully published for any commercial model, so this is the general public picture."
+    },
+    {
+      "type": "table",
+      "kicker": "PART 3 · CONSEQUENCES",
+      "title": "What Training Tells You About Behaviour",
+      "headers": [
+        "Fact about training",
+        "Practical consequence"
+      ],
+      "rows": [
+        [
+          "Trained on data up to a cutoff date",
+          "Needs web search, tools or RAG for current or private data"
+        ],
+        [
+          "Learns patterns, not verified facts",
+          "Can hallucinate; verify specifics"
+        ],
+        [
+          "Weights are frozen at inference",
+          "Your chat does not change the model"
+        ],
+        [
+          "Training is extremely expensive",
+          "Companies adapt via prompting, RAG or tools instead"
+        ]
+      ],
+      "notes": "Each row is something learners can predict once they understand training. Ask the room for an example of each from their own work. These consequences set up the RAG part of the deck. About two minutes."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 4 · TOKENIZATION",
+      "title": "Why Tokens Matter to You",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Cost",
+          "body": "API usage is billed per token, for both input and output.",
+          "icon": "coins"
+        },
+        {
+          "heading": "Limits",
+          "body": "The context window and max output are measured in tokens.",
+          "icon": "gauge"
+        },
+        {
+          "heading": "Speed",
+          "body": "More tokens means more latency.",
+          "icon": "clock"
+        },
+        {
+          "heading": "Odd failures",
+          "body": "The model sees tokens, not letters, so counting letters in a word can go wrong.",
+          "icon": "bug"
+        }
+      ],
+      "callout": "Rule of thumb: English averages a bit under one token per word; code, numbers and non-English text use more.",
+      "notes": "Models read tokens: whole common words, parts of words, punctuation or spaces. A tokenizer splits text into tokens and maps each to a number. Use the guide's illustrative split of 'Unbelievably' into Un, believ, ably. Stress that the rule of thumb is approximate and varies by model and language."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 3.1, 3.2 & 4.1",
+      "title": "Explain It, Then Predict the Tokens",
+      "objective": "Explain training for three audiences, separate training from inference, and estimate token costs",
+      "minutes": 25,
+      "steps": [
+        "3.1: ask Claude to explain LLM training to an executive, a sysadmin and a developer, and say which hides most",
+        "3.2: answer in one sentence: does correcting Claude retrain it? Why no exchange rate without a tool? Why RAG?",
+        "4.1: guess token counts for Hello, a VPN request, NCS-2025-0142 and a 100-word paragraph",
+        "4.1: ask Claude to estimate counts and say which strings are surprisingly expensive",
+        "Stretch 4.2: run count_tokens.py with the API's token counting call to get exact counts"
+      ],
+      "debrief": "Which explanation would you use to ask for budget? Why do IDs, dates and codes cost more tokens?",
+      "notes": "Lab 3.1 takes 10 minutes, Lab 3.2 takes 5 and Lab 4.1 takes 10. Lab 3.1 practises the Description skill from AI Fluency. In Lab 3.2, learners compare answers with a partner. Claude's token estimate is only an estimate; optional stretch Lab 4.2 (10 minutes) needs the anthropic package and an API key, and counts include a small fixed overhead, so compare strings to each other."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 2",
+      "title": "From Documents to Grounded Answers",
+      "subtitle": "Chunking, embeddings, vector databases and RAG",
+      "icon": "database",
+      "notes": "This part covers Parts 5 to 8 of the guide. Explain the thread: documents are split into chunks, turned into embeddings, stored in a vector database, then retrieved to ground an answer. That pipeline is what learners build in the RAG module."
+    },
+    {
+      "type": "table",
+      "kicker": "PART 5 · CHUNKING",
+      "title": "How to Split Documents",
+      "headers": [
+        "Strategy",
+        "How it works",
+        "Good for"
+      ],
+      "rows": [
+        [
+          "Fixed size",
+          "Every N characters or tokens",
+          "Quick prototypes"
+        ],
+        [
+          "Sentence/paragraph",
+          "Split on natural boundaries",
+          "Prose documents"
+        ],
+        [
+          "Structure-aware",
+          "Split by headings, sections, clauses",
+          "Policies, contracts, manuals"
+        ],
+        [
+          "Overlapping",
+          "Each chunk repeats the end of the last one",
+          "Avoiding lost context at boundaries"
+        ],
+        [
+          "Contextual",
+          "Prepend a short note on where the chunk sits",
+          "Chunks meaningless alone"
+        ]
+      ],
+      "notes": "You chunk because the context window is limited and you do not want to send a whole library with every question. Too big and retrieval gets noisy and wastes tokens; too small and the chunk loses meaning, for example a bare dollar amount that does not say whose contract it is; splitting mid-clause cuts the answer in half. Contextual chunking is built in the RAG module."
+    },
+    {
+      "type": "flow",
+      "kicker": "PARTS 6 & 7 · EMBEDDINGS & VECTOR DBS",
+      "title": "Index Once, Search on Every Question",
+      "steps": [
+        {
+          "label": "Chunk",
+          "text": "Split documents ahead of time",
+          "icon": "document"
+        },
+        {
+          "label": "Embed",
+          "text": "A separate embedding model turns each chunk into a vector",
+          "icon": "network"
+        },
+        {
+          "label": "Store",
+          "text": "Keep vector, original text and metadata together",
+          "icon": "database"
+        },
+        {
+          "label": "Search",
+          "text": "Embed the question and find the nearest vectors",
+          "icon": "search"
+        },
+        {
+          "label": "Return",
+          "text": "Top matching chunks, filtered by metadata",
+          "icon": "check"
+        }
+      ],
+      "callout": "Keyword search still wins for exact identifiers like NCS-2025-0142, which is why the RAG module combines both.",
+      "notes": "An embedding is a list of numbers representing meaning; similar meanings get close vectors even with no shared words, and closeness is usually measured with cosine similarity. Embeddings come from a separate embedding model, not the chat model, and Anthropic recommends Voyage AI. Databases stay fast with approximate nearest neighbour indexes such as HNSW. Mention the enterprise concerns: access control, freshness and deletion."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 5.1, 6.1 & 7.1",
+      "title": "Chunk, Rank and Search",
+      "objective": "Compare chunking strategies, rank texts by meaning, and run a toy vector database with a metadata filter",
+      "minutes": 40,
+      "steps": [
+        "5.1: chunk the fictional VPN policy by fixed size, by section, and by section with overlap",
+        "5.1: for 'How long do I have to report a stolen laptop?', find which strategy split the answer",
+        "6.1: rank five texts by similarity to 'How do I reset my password?', then compare with Claude's ranking",
+        "7.1: run toy_vector_db.py and see the security vendor rank first with no shared words",
+        "7.1: rerun with the Finance filter and see how metadata limits what can be retrieved"
+      ],
+      "debrief": "Which chunking would you pick for this policy? How is the metadata filter like access control?",
+      "notes": "Lab 5.1 takes 15 minutes, Lab 6.1 takes 10 and Lab 7.1 takes 15. Disagreement in Lab 6.1 is normal, because an embedding model makes the same kind of judgment numerically. Lab 7.1 needs Python and NumPy but no API key; it uses three invented dimensions so the mechanics are visible. Consider demoing Lab 7.1 live if the room is not technical."
+    },
+    {
+      "type": "compare",
+      "kicker": "PART 8 · RAG VS A NORMAL CHATBOT",
+      "title": "Retrieve, Augment, Generate",
+      "left": {
+        "heading": "Normal chatbot",
+        "body": "Answers from training data and the chat. Does not know your private data, only knows up to its cutoff, usually gives no citations, and guesses on your data, so hallucination risk is high.",
+        "footnote": "Updating knowledge means retraining or waiting for a new model."
+      },
+      "right": {
+        "heading": "RAG system",
+        "body": "Retrieves relevant chunks from your data, adds them to the prompt, then generates a grounded answer. As fresh as your index, can point to the source chunk, lower hallucination risk.",
+        "footnote": "Updating means re-indexing changed documents. Access control must be designed in."
+      },
+      "notes": "RAG is not a cure-all: if retrieval returns the wrong chunk, the answer will be confidently wrong. Retrieval quality (chunking, embeddings, keyword plus vector search, reranking) is most of the work, and it is what the RAG module teaches. Hallucination risk is lower with RAG but not zero. About three minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 8.1",
+      "title": "Chatbot vs RAG, Side by Side",
+      "objective": "See the gap RAG fills, then do the augment step by hand and test its boundary",
+      "minutes": 15,
+      "steps": [
+        "In a fresh chat, ask for the notice period and annual value of the Nimbus Cloud Services contract",
+        "Note whether Claude admits it cannot know, or guesses",
+        "In a new chat, paste the contract facts inside context tags and ask the same question, using only the context",
+        "In the same chat, ask who the account manager is, and check Claude says it is not in the context"
+      ],
+      "debrief": "Why does the instruction 'if something is not in the context, say so' matter in a real RAG system?",
+      "notes": "Step 1 shows the gap RAG fills, step 2 shows grounding and step 3 shows the boundary. Letting step 1 fail in front of the room makes the case for RAG faster than any slide. In a real system the context is inserted automatically by a retrieval step, which learners build in the RAG module."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 3",
+      "title": "Enterprise Use and Modern Concepts",
+      "subtitle": "Pipelines, agents, choosing an approach, new risks",
+      "icon": "building",
+      "notes": "This part covers Parts 9 to 11 of the guide. The goal is vocabulary: each concept here is built out in a later module, so point to the module that teaches each one rather than going deep."
+    },
+    {
+      "type": "flow",
+      "kicker": "PART 9 · REAL-TIME ENTERPRISE USE",
+      "title": "A Pipeline, Not a Single Model",
+      "steps": [
+        {
+          "label": "Event arrives",
+          "text": "A ticket, alert or transaction",
+          "icon": "activity"
+        },
+        {
+          "label": "Classic ML",
+          "text": "Score or detect, then route with rules and thresholds",
+          "icon": "chart"
+        },
+        {
+          "label": "GenAI + RAG",
+          "text": "Explain, summarize or draft with company data",
+          "icon": "sparkles"
+        },
+        {
+          "label": "Human checkpoint",
+          "text": "Approve risky actions before they happen",
+          "icon": "users"
+        },
+        {
+          "label": "Act and log",
+          "text": "Update, reply or change request, then monitor and evaluate",
+          "icon": "checklist"
+        }
+      ],
+      "callout": "Demo to production needs observability, guardrails, evaluation, cost control and governance.",
+      "notes": "Classic ML is fast, cheap and precise on one narrow task with structured data; GenAI is flexible and handles messy language. Walk the guide's example: monitoring flags an anomaly, the alert is enriched with runbook and past-incident context, an LLM drafts a summary and next step, and an engineer approves before anything changes in production. The human checkpoint sits before the action because outputs can be wrong and production changes may be hard to undo."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 10 · MODERN CONCEPTS",
+      "title": "Vocabulary You Will Hear Everywhere",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Context engineering",
+          "body": "Design everything the model sees. Relevant, ordered and trimmed beats large and noisy.",
+          "icon": "layers"
+        },
+        {
+          "heading": "Extended thinking",
+          "body": "Extra step-by-step thinking for hard problems, at the cost of more tokens and time.",
+          "icon": "brain"
+        },
+        {
+          "heading": "Tool use",
+          "body": "The model requests a function; your code executes it. That is where permissions go.",
+          "icon": "wrench"
+        },
+        {
+          "heading": "MCP",
+          "body": "An open standard for exposing tools and data to AI apps: like USB-C for AI integrations.",
+          "icon": "plug"
+        },
+        {
+          "heading": "Agents",
+          "body": "Decide their own next step in a loop until the goal is met. More autonomy, more risk.",
+          "icon": "bot"
+        },
+        {
+          "heading": "Evals",
+          "body": "A fixed test set you re-run on every prompt, model or data change. Not vibes.",
+          "icon": "checklist"
+        }
+      ],
+      "notes": "Most 'the AI got it wrong' problems are context problems: information missing, buried or contradictory. Prefer the simplest design that works: a single prompt, then a workflow, then an agent. Also mention multimodal input (screenshots, scanned invoices, diagrams), structured outputs validated against a schema, and caching of long repeated context. Point to the modules: evals in Module 3, tools and caching in Module 4, MCP in Module 6, agents in Modules 7 and 8."
+    },
+    {
+      "type": "table",
+      "kicker": "PART 10.8 · HOW TO CHOOSE",
+      "title": "Prompting vs RAG vs Fine-Tuning",
+      "headers": [
+        "Approach",
+        "Use it when",
+        "Cost"
+      ],
+      "rows": [
+        [
+          "Prompting",
+          "The problem is instructions or format",
+          "Negligible, no infrastructure"
+        ],
+        [
+          "RAG or tools",
+          "Private or current knowledge is missing",
+          "Medium: database and retrieval logic"
+        ],
+        [
+          "Fine-tuning",
+          "Consistent style or narrow skill at scale",
+          "High: labelled data, GPUs, retraining"
+        ],
+        [
+          "More capable model",
+          "None of the above applies",
+          "Varies"
+        ]
+      ],
+      "notes": "Follow the guide's decision flow from the top: fix the prompt and examples first, add RAG or tools for missing knowledge, consider fine-tuning only for a consistent style or narrow skill at scale, otherwise try a more capable model. Most teams never need to go to the bottom. Data that changes regularly belongs in RAG, not in weights. Tasks that need decisions, actions or multi-step work point to an agent. Mention that enterprises increasingly combine a fine-tuned model with RAG."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 10.10 · SAFETY AND SECURITY",
+      "title": "The New Risks and Basic Defences",
+      "tone": "coral",
+      "cards": [
+        {
+          "heading": "Hallucination",
+          "body": "Confident but wrong output. Defend with grounding, citations and human review.",
+          "icon": "warning"
+        },
+        {
+          "heading": "Prompt injection",
+          "body": "Text in a document tries to instruct the model. Treat retrieved content as data.",
+          "icon": "bug"
+        },
+        {
+          "heading": "Data leakage",
+          "body": "Data reaches the wrong person. Use access control on retrieval and logging.",
+          "icon": "lock"
+        },
+        {
+          "heading": "Excessive agency",
+          "body": "An agent with too many permissions acts harmfully. Least privilege, checkpoints.",
+          "icon": "shield"
+        },
+        {
+          "heading": "Bias and fairness",
+          "body": "Outputs disadvantage groups. Test across groups; human oversight when stakes are high.",
+          "icon": "scale"
+        }
+      ],
+      "notes": "For prompt injection, the guide's defences also include limiting tool permissions and requiring approval for risky actions. Data leakage defences also include data classification. These risks are developed in the governance and guardrails modules (Modules 9 and 10). About three minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 9.1, 10.1, 10.2 & CHECK",
+      "title": "Map, Match, Audit, Check",
+      "objective": "Map a real workflow, match scenarios to concepts, audit a bad context, and check your understanding",
+      "minutes": 45,
+      "steps": [
+        "9.1 (pairs): map one task: trigger, ML or rules steps, RAG corpus, riskiest action, human check, one metric",
+        "10.1: match 6 scenarios to context engineering, reasoning, tool use, MCP, agent, RAG, eval or prompt injection",
+        "10.2: ask Claude to find every context-engineering problem in the bad assistant setup and suggest fixes",
+        "Knowledge check: answer the 7 questions, then review the answers as a group"
+      ],
+      "debrief": "In 10.2 nothing was wrong with the model, only with what it was given. Keep your 9.1 map for the end of the course.",
+      "notes": "Lab 9.1 takes 15 minutes in pairs, Labs 10.1 and 10.2 take 10 each, and the knowledge check takes 10. In Lab 9.1 learners can use 'triage incoming IT tickets' if they have no task of their own, and should share one answer with the room. The knowledge check answers are in the facilitator section of the guide."
+    },
+    {
+      "type": "closing",
+      "title": "Ground It, Then Trust It",
+      "text": "An LLM predicts plausible text. Give it the right context, verify specifics, and keep a human before risky actions.",
+      "next": "Next: Module 2 · Claude Platform Mastery",
+      "notes": "Ask each learner to name one task from their own work where RAG or a human checkpoint would change how they use AI. Remind them that tokens, chunks, embeddings and RAG all return later as things they build. Close in about one minute."
+    }
+  ]
+}

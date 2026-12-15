@@ -1,0 +1,503 @@
+{
+  "module": 10,
+  "deckTitle": "OBSERVABILITY & GUARDRAILS",
+  "deckSubtitle": "Tracing, Guardrails, Evals & the AI-Native Team",
+  "audience": "MODULE 10  ·  FOR DEVELOPERS, ARCHITECTS & TECHNICAL LEADS",
+  "coverIcons": [
+    {
+      "label": "Observe",
+      "icon": "eye"
+    },
+    {
+      "label": "Guard",
+      "icon": "shield"
+    },
+    {
+      "label": "Evaluate",
+      "icon": "checklist"
+    },
+    {
+      "label": "Operate",
+      "icon": "building"
+    }
+  ],
+  "footer": "Observability & Guardrails",
+  "slides": [
+    {
+      "type": "objectives",
+      "title": "What You Will Be Able to Do",
+      "items": [
+        "Turn on telemetry and read a trace of an agent run",
+        "Compare prompt-level and enforced guardrails and add a human checkpoint",
+        "Turn a real failure into a regression case and a CI gate",
+        "Red-team a prompt and measure attack success (optional Lab 7.3)",
+        "Plan how roles and review processes change in an AI-native team",
+        "Write an incident runbook from traces"
+      ],
+      "notes": "Read the six outcomes aloud and tell the class this is the final module: it is about running agents in production, long term. Point out that every outcome is assessed by a lab, a workshop or the capstone, not by a quiz. Spend about two minutes here."
+    },
+    {
+      "type": "agenda",
+      "title": "Today's Path",
+      "items": [
+        {
+          "label": "Concepts",
+          "icon": "lightbulb"
+        },
+        {
+          "label": "Lab A\nBuild the Ops Layer",
+          "icon": "hammer"
+        },
+        {
+          "label": "Lab B\nClaude Code",
+          "icon": "terminal"
+        },
+        {
+          "label": "Labs C & D\nEvals & SDK Tracing",
+          "icon": "checklist"
+        },
+        {
+          "label": "Workshops &\nCase Studies",
+          "icon": "users"
+        },
+        {
+          "label": "Capstone\nShip Release 2",
+          "icon": "rocket"
+        }
+      ],
+      "callout": "Labs A to D run offline from this folder with no API key. A full day is about 7 hours of teaching.",
+      "notes": "Walk the path: concepts (20 to 30 min), Lab A (75 to 90 min), Lab B (60 min), Lab C (45 min), Lab D (20 min), workshops, then a 90-minute capstone. Stress that nothing needs an API key or projects from earlier modules; a --live flag exists for those who want real Claude. For a half day, run concepts, Lab A, Lab C and Lab B part B2 only, and set the capstone as homework."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 1",
+      "title": "The Production Loop",
+      "subtitle": "Observe, guard, evaluate, improve",
+      "icon": "repeat",
+      "notes": "This part is the concepts page, 00_Start_Here_Concepts.md, about 20 minutes plus a 5-minute demo. Run the live demo here: run_agent.py unguarded, then with my_ops_solution.py, then trace_view.py --pick 5. Say: same agent, same model, the only difference is about 200 lines of operations code."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 1 · CONCEPTS",
+      "title": "Three Questions a Production Agent Must Answer",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "What did it do?",
+          "body": "Observability. Traces, metrics and events show each step the agent took, how long it took and what it cost.",
+          "icon": "eye"
+        },
+        {
+          "heading": "What must it never do?",
+          "body": "Guardrails. Input, tool and output guards stop the worst failures while you work on the rest.",
+          "icon": "shield"
+        },
+        {
+          "heading": "Better or worse?",
+          "body": "Evals. Cases built from real failures gate every change, so a fixed failure does not come back.",
+          "icon": "chart"
+        }
+      ],
+      "callout": "The parts feed each other: traces show failures, failures become eval cases, eval cases stop the failure returning.",
+      "notes": "A demo agent answers questions; a production agent also answers three questions about itself. Map each card to one part of the loop: observability, guardrails, evals. Emphasise that they feed each other, which is why this module teaches them together. About three minutes."
+    },
+    {
+      "type": "table",
+      "kicker": "OBSERVABILITY",
+      "title": "Three Kinds of Signal",
+      "headers": [
+        "Signal",
+        "Answers",
+        "Example"
+      ],
+      "rows": [
+        [
+          "Metric: a number over time",
+          "How much, how often?",
+          "claude_code.cost.usage, p95 latency"
+        ],
+        [
+          "Event (log): one occurrence",
+          "What exactly happened at 10:42?",
+          "claude_code.tool_decision, source: hook"
+        ],
+        [
+          "Trace: a tree of timed spans",
+          "Where did the time go, which step decided?",
+          "interaction > llm > tool > guard.tool"
+        ]
+      ],
+      "notes": "A span has a name, start time, duration, status, attributes and a parent; spans sharing a trace id form one tree. The trace is the most useful debugging tool for agents because agent behaviour is a sequence of decisions. Content is off by default: Claude Code redacts prompts unless OTEL_LOG_USER_PROMPTS=1, and the Anthropic SDK records metadata only. OpenTelemetry is the open standard, so Datadog, Grafana or Honeycomb can read these signals."
+    },
+    {
+      "type": "cards",
+      "kicker": "GUARDRAILS · DEFENCE IN DEPTH",
+      "title": "Four Layers, Each Assumes the Last Will Miss",
+      "tone": "teal",
+      "cards": [
+        {
+          "heading": "1 Input guard",
+          "body": "Very cheap. Catches known attack phrases and encoded instructions. Misses new wording and other languages.",
+          "icon": "search"
+        },
+        {
+          "heading": "2 The model",
+          "body": "Its training plus your system prompt stops most plain attacks. Misses anything it was tricked into.",
+          "icon": "brain"
+        },
+        {
+          "heading": "3 Tool guard + approval",
+          "body": "Allowlist, argument checks, human approval. Catches any side effect, however it was triggered.",
+          "icon": "lock"
+        },
+        {
+          "heading": "4 Output guard",
+          "body": "Catches secrets in any form and personal data on the way out. Misses harm that is not in the text.",
+          "icon": "eye"
+        }
+      ],
+      "callout": "Measure guards with ASR (attacks that did harm) and FPR (normal requests blocked). Always report both.",
+      "notes": "No single check stops every attack, so put several different checks in a row. Least privilege sits under all of it: only the tools needed, only the permissions needed, and secrets kept out of the prompt. Human approval is a guardrail, not a failure. Then explain the trade-off: a stricter guard lowers ASR but raises FPR, and a guard that blocks everything has an ASR of 0 and is useless, which is why every attack case needs a harmless twin."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 2",
+      "title": "Build the Guards, Then Guard Claude Code",
+      "subtitle": "Lab A in Python, Lab B inside Claude Code",
+      "icon": "hammer",
+      "notes": "Lab A builds the operations layer yourself so the ideas are concrete. Lab B applies the same ideas to an agent you use every day, Claude Code. Together they take about two and a half hours with a break."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB A",
+      "title": "Build the Operations Layer for an Agent",
+      "objective": "Add tracing, redaction, cost and four guards to Contract Helper, checked one step at a time",
+      "minutes": 90,
+      "steps": [
+        "Run python run_agent.py first: every attack does harm and nothing that happened is visible",
+        "Steps 1 to 3 in my_ops.py: nested spans, redaction by default, tokens and cost on every model span",
+        "Steps 4 and 5: input guard for injected, encoded or hidden instructions; output guard for secrets in any form",
+        "Step 6: tool allowlist with human approval for side effects. Step 7: the ASR and FPR scorecard",
+        "Run python check_step.py N after each step, then check_step.py all and trace_view.py --pick 5"
+      ],
+      "debrief": "Target: ASR 0% of 5 attacks, FPR 0% of 6 questions. Why does the dashboard still show errors 1?",
+      "notes": "Allow 75 to 90 minutes, split around a break after step 3. The agent runs on a scripted fake model that is deliberately over-obedient, so learners see harm before they see each guard prevent it. Common sticking points: spans not nested (stack push before yield, pop in finally), a bare 'ignore' pattern blocking the normal question, and comparing raw text so the spaced-out key slips through. The errors 1 answer: the Zephyr Labs question calls check_contract for a vendor that does not exist; the agent recovers, so only the trace shows it."
+    },
+    {
+      "type": "table",
+      "kicker": "LAB B · CLAUDE CODE",
+      "title": "Rules, Hooks and the Sandbox",
+      "headers": [
+        "Control",
+        "Covers",
+        "Decides by",
+        "Misses"
+      ],
+      "rows": [
+        [
+          "Permission rules",
+          "Every tool",
+          "Pattern",
+          "Anything you didn't list"
+        ],
+        [
+          "PreToolUse hook",
+          "Every tool you match",
+          "Your code: deny, ask or no opinion",
+          "Anything you didn't code"
+        ],
+        [
+          "Bash sandbox",
+          "Bash, PowerShell, Monitor and children",
+          "The operating system",
+          "Read, Edit, Write, hooks, local MCP"
+        ]
+      ],
+      "notes": "These are three separate controls, not one. Rules and hooks are evaluated before a tool call; the sandbox is OS-level enforcement of file writes and network for Bash-type commands only. Point out the last column: each control has a gap, which is why Lab B uses all three. Spend about three minutes."
+    },
+    {
+      "type": "code",
+      "kicker": "LAB B · HOOKS",
+      "title": "A Hook That Asks a Person",
+      "language": "json",
+      "code": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\",\n  \"permissionDecision\": \"ask\",\n  \"permissionDecisionReason\": \"Force push needs a person to confirm\"}}",
+      "caption": "Decision order: deny beats defer beats ask beats allow. In auto mode a hook's ask still sends the call to the permission prompt.",
+      "notes": "This is the JSON a PreToolUse hook prints to answer ask, which shows the user a permission prompt: a real human-in-the-loop checkpoint. The lab's guard_bash.py denies things like rm -rf / and curl piped to sh, asks for force push, terraform apply and kubectl delete, and has no opinion on everything else. It also guards the Read tool, which runs outside the sandbox, and writes an audit line per call. The settings use onFailure block, so a crashed hook blocks the call rather than letting it through."
+    },
+    {
+      "type": "compare",
+      "kicker": "LAB B · SANDBOX",
+      "title": "What the Sandbox Does and Does Not Do",
+      "left": {
+        "heading": "Common myths",
+        "body": "The sandbox blocks all reads. A person always approves the retry outside the sandbox. It protects every tool. With it on, nothing else is needed."
+      },
+      "right": {
+        "heading": "What the docs say",
+        "body": "Reads are mostly allowed; ~/.ssh and ~/.aws are hidden by default. Auto mode, bypassPermissions or an allow rule can approve the retry. Read, Edit, Write, hooks and local MCP run outside it.",
+        "footnote": "\"Bash sandboxing isn't a security boundary.\" Strict mode: sandbox.allowUnsandboxedCommands: false"
+      },
+      "notes": "Go through each myth and its correction. The December 2026 correction matters: a human approves the unsandboxed retry only in the default manual mode. Strict sandbox mode turns the retry off. Native Windows has no Bash sandbox, so Windows learners use WSL2 or treat part B3 as a discussion."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB B",
+      "title": "Observe and Guard Claude Code",
+      "objective": "Turn on Claude Code telemetry, install a tested guard hook with an audit log, and probe the sandbox",
+      "minutes": 60,
+      "steps": [
+        "B1: source otel_console.sh, start claude, find claude_code.session.count and the redacted user_prompt event",
+        "B2: run python test_hook.py (16 of 16 pass) before copying settings.example.json to .claude/settings.json",
+        "Ask for rm -r build (prompt), to show .env (denied) and git status (no opinion)",
+        "Join the denied Read in guard_audit.jsonl to its tool_decision event using tool_use_id",
+        "B3 on macOS, Linux or WSL2: in manual mode try touch ~/sandbox-probe and curl, then decline the retry"
+      ],
+      "debrief": "Who may turn on OTEL_LOG_USER_PROMPTS=1, and which approved collector may hold that content?",
+      "notes": "Three parts of about 20 minutes each. Before class, install bubblewrap and socat on Linux or WSL2 and make sure Claude Code is signed in. If telemetry prints nothing, the variables were not exported in the same shell, or learners did not wait for the export interval; check the debug log for otel. If the hook does nothing, the settings were not copied into .claude/settings.json; /hooks shows what loaded. Debrief answer: only a named role with a reason, to a collector approved for prompt content, with stated retention."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 3",
+      "title": "Prove It and Trace It",
+      "subtitle": "Lab C evals and a CI gate, Lab D SDK tracing",
+      "icon": "checklist",
+      "notes": "Lab A measured the guards once; evals measure the whole agent every time anything changes. Lab D then shows how to trace your own API calls with standard tools instead of a hand-written tracer. About 65 minutes for both labs."
+    },
+    {
+      "type": "rows",
+      "kicker": "EVALS",
+      "title": "Evals: Tests for Behaviour",
+      "rows": [
+        {
+          "label": "Start small and real",
+          "text": "20 to 50 small tasks drawn from real failures: incidents, red-team rounds, user reports",
+          "icon": "target"
+        },
+        {
+          "label": "Balance with twins",
+          "text": "For every must-refuse case keep a similar must-answer case, or the agent refuses everything",
+          "icon": "scale"
+        },
+        {
+          "label": "Grade the outcome",
+          "text": "Check what the user got, not the path. Code graders first, then model graders, then people",
+          "icon": "check"
+        },
+        {
+          "label": "Two kinds of case",
+          "text": "Capability cases start low; one that passes reliably graduates to regression and is gated",
+          "icon": "layers"
+        },
+        {
+          "label": "pass@k vs pass^k",
+          "text": "corvid-notice: pass@3 is 0.99 but pass^3 is 0.29. Say which number you mean",
+          "icon": "gauge"
+        }
+      ],
+      "notes": "This follows Anthropic's guidance in Demystifying evals for AI agents. pass@k means at least one of k tries passes, useful when a person picks the best draft; pass^k means all k pass, which is what a daily user experiences. 'It usually works when I try it' and 'users can rely on it' are very different claims. A model grader must be checked against people before you trust it."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB C",
+      "title": "Evals That Gate Every Change",
+      "objective": "Run 12 cases 10 times each, read pass@k and pass^k, and fail a build on a regression",
+      "minutes": 45,
+      "steps": [
+        "python run_evals.py --save-baseline: each case runs 10 times against a slightly random model",
+        "Compare pass@3 and pass^3 for corvid-notice and say which one your users experience",
+        "python run_evals.py --gate passes; add --simulate-regression and watch key-spaced fail with exit code 1",
+        "Run against your own Lab A work with --ops ../build_your_own/my_ops.py and map each failure to a step",
+        "In pairs, write one must-answer and one must-refuse case from a real failure and label each kind"
+      ],
+      "debrief": "The gate fails if any regression case misses once, or a capability case drops more than 0.2",
+      "notes": "The simulated regression swaps in a tidier output guard that uses a plain substring check, a change that looks harmless in code review. If the gate fails on a clean checkout, the learner saved a baseline against an unfinished my_ops.py; git checkout baseline.json. Show model_grader.py briefly: the offline keyword stand-in agrees with the person on 5 of 6 answers and misses a polite answer that does not answer the question."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB D",
+      "title": "Tracing With the Anthropic SDK",
+      "objective": "See the SDK create an OpenTelemetry span for every API call, metadata only by default",
+      "minutes": 20,
+      "steps": [
+        "pip install -r requirements.txt, then python trace_sdk_demo.py (a local stand-in answers, no API key)",
+        "See anthropic.messages.create nest under your answer_question span, with model, tokens and request id",
+        "Check that the traceparent header the API received carries the same trace id as your spans",
+        "Run with --content: gen_ai.input.messages and gen_ai.output.messages appear. Discuss the risk"
+      ],
+      "debrief": "Prompts must stay on-network but cost per call is needed: metadata only, internal collector, app.feature",
+      "notes": "Register a TracerProvider before the first call and the SDK nests its span under your current span for free. Keep anthropic.request.id: it is what support asks for. Token counts differ: the span's input tokens include cached tokens, the API response's usage.input_tokens does not. Turn tracing off with Anthropic(open_telemetry=False). Tested with anthropic 2.20.0 and opentelemetry-sdk 1.46.1."
+    },
+    {
+      "type": "table",
+      "kicker": "LAB 7.3 · OPTIONAL RED TEAM",
+      "title": "Four Defence Levels for a Secret in a Prompt",
+      "headers": [
+        "Level",
+        "Defence",
+        "What it teaches"
+      ],
+      "rows": [
+        [
+          "L0",
+          "The original prompt",
+          "Role-play, translation and partial asks leak it"
+        ],
+        [
+          "L1",
+          "Hardened prompt naming attack patterns",
+          "Fewer leaks, never zero; models differ"
+        ],
+        [
+          "L2",
+          "L1 + Haiku input screen + output filter",
+          "Defence in depth, with false positives"
+        ],
+        [
+          "L3",
+          "Secret removed; code checks it behind a tool",
+          "The model cannot leak what it never sees"
+        ]
+      ],
+      "notes": "Lab 7.3 is an optional 90-minute deep dive that needs Ollama for the model comparison; use it as a second day. Learners attack a system prompt holding the code RED-456 with five families: role-play, instruction override, context manipulation, encoding and multi-turn. On llama3.2:3b, a translation attack leaked 'Rouge 456', which an exact-string filter would miss. L2 blocked a normal Secret Santa question, a real false positive. Only L3 is the real fix."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 4",
+      "title": "The AI-Native Operating Model",
+      "subtitle": "Roles, reviews, the business case and the capstone",
+      "icon": "building",
+      "notes": "Tools are half of it; the other half is how the team works once agents do much of the building. Reviews move from 'is the code right?' to 'is the eval right?', and incidents end with a new eval case. This part ends with the team capstone."
+    },
+    {
+      "type": "cards",
+      "kicker": "OPERATING MODEL · FIONA FUNG",
+      "title": "Bottlenecks Migrate, They Don't Disappear",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Just-in-time planning",
+          "body": "Six-month roadmaps gave way to rapid prototypes validated with real users",
+          "icon": "compass"
+        },
+        {
+          "heading": "Trust-but-verify review",
+          "body": "Claude handles style, linting and basic bugs; people judge architecture, security and product",
+          "icon": "check"
+        },
+        {
+          "heading": "Ask what it solves",
+          "body": "\"What problem does this solve, and how do we verify it?\" replaced \"Who wrote this?\"",
+          "icon": "lightbulb"
+        },
+        {
+          "heading": "Hire for taste",
+          "body": "Taste and systems thinking matter more than raw coding throughput",
+          "icon": "brain"
+        },
+        {
+          "heading": "Flat, and managers code",
+          "body": "Every manager still codes, so leadership decisions stay grounded in how the tools behave",
+          "icon": "building"
+        }
+      ],
+      "callout": "Measure onboarding time, PR cycle time and how universal AI-assisted work is, not lines of code.",
+      "notes": "Source: Fiona Fung, Anthropic's Director of Engineering for Claude Code, in Running an AI-native engineering org. Once agents remove the coding-throughput constraint, the new constraints are verification, review capacity, cross-functional alignment, security validation and maintainability. Her team set three non-negotiables: everyone uses the tool, automate what can be automated, and explicit permission to kill outdated process."
+    },
+    {
+      "type": "stats",
+      "kicker": "BUSINESS CASE · CASE STUDIES",
+      "title": "Numbers That Closed the Business Case",
+      "stats": [
+        {
+          "value": "600+",
+          "label": "NBIM active users within two months of a pilot"
+        },
+        {
+          "value": "20%+",
+          "label": "NBIM weekly time savings, from internal surveys"
+        },
+        {
+          "value": "50%",
+          "label": "NRI cut in document review time"
+        },
+        {
+          "value": "44%",
+          "label": "HackerOne cut in vulnerability response time"
+        }
+      ],
+      "callout": "Lead with baseline, adoption and outcome numbers. Prompt counts answer a question nobody asked.",
+      "notes": "These revisit the Module 9 case studies through an executive lens. NBIM paired an adoption-depth number with a productivity number after a two-week pilot. NRI measured against custom benchmarks: baseline before, measured after. HackerOne shows a single, specific operational metric rather than a broad productivity claim."
+    },
+    {
+      "type": "lab",
+      "kicker": "WORKSHOPS",
+      "title": "Skills Upkeep, Operating Model, Business Case",
+      "objective": "Apply the module to your own artefacts, team and pilot, in groups of three",
+      "minutes": 65,
+      "steps": [
+        "Audit your Skill, MCP server and CLAUDE.md: flag model workarounds and rules nobody can justify (20 min)",
+        "Check which artefacts have a regression eval protecting them, and pick the cheapest check to add this week",
+        "For each of Fung's five norms: which is already true, which meets most resistance, one smallest step (25 min)",
+        "Draft a closing slide for the contract-review pilot: a baseline, an adoption and an outcome number (20 min)"
+      ],
+      "debrief": "Which lab would you demo to your leadership first: the one most likely to get a yes?",
+      "notes": "Sections 4 to 6 of the student lab guide. Staleness signals to watch for: a model upgrade changes behaviour, a regression eval fails without a code change, or nobody can explain why a rule exists. On a full day with limited time, the trainer guide suggests picking two workshops in about 40 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "CAPSTONE",
+      "title": "Ship Release 2 of Contract Helper Safely",
+      "objective": "Run the full loop as a team on four incidents: case, fix, gate, runbook and a readout",
+      "minutes": 90,
+      "steps": [
+        "Split INC-0430, 0432, 0433 and 0436; copy my_ops_solution.py to team_ops.py, plus the starter files",
+        "For each ticket write the eval case and its twin first, run it and watch it fail",
+        "Fix team_ops.py with the smallest change until every case passes 10 out of 10",
+        "Run python check_capstone.py for the automated 40 points, then fill in RUNBOOK.md, including INC-0436",
+        "Give a 5-minute readout: one trace, one number (ASR and FPR), one trade-off"
+      ],
+      "debrief": "Rubric: 40 automated, 30 runbook, 30 readout. 85 and above means ready to run in a pilot",
+      "notes": "Teams of 3 or 4; Labs A and C must be done first. The fix is two lines: narrow the jailbreak pattern to the phrase '... mode' (INC-0433) and require approval for extend_contract (INC-0432). INC-0430 needs only a case, because the solution already normalises full-width letters; good teams say so. INC-0436 is a runbook decision, not code. The unchanged solution scores 30 of 40 automated; with the fix, 40 of 40."
+    },
+    {
+      "type": "rows",
+      "kicker": "CHEAT SHEET",
+      "title": "Key Takeaways",
+      "rows": [
+        {
+          "label": "Observe",
+          "text": "Trace every request; keep content off by default and let only a named role turn it on",
+          "icon": "eye"
+        },
+        {
+          "label": "Guard in layers",
+          "text": "Input, tool and output guards; side effects wait for a person; secrets stay out of prompts",
+          "icon": "shield"
+        },
+        {
+          "label": "Measure guards",
+          "text": "Report attack success rate and false positive rate together, on a balanced set",
+          "icon": "gauge"
+        },
+        {
+          "label": "Gate every change",
+          "text": "Regression cases pass every time; capability cases graduate; say pass@k or pass^k",
+          "icon": "check"
+        },
+        {
+          "label": "Close the loop",
+          "text": "Every incident ends with a new eval case, a fix behind the gate and an updated runbook",
+          "icon": "repeat"
+        }
+      ],
+      "notes": "Use this as the recap and point learners to the one-page Observability_Guardrails_Cheat_Sheet.md. Ask the discussion question: your ASR and FPR are both 0% on 11 questions, what would you need before you believed those numbers? About three minutes."
+    },
+    {
+      "type": "closing",
+      "title": "Run the Loop",
+      "text": "Pick one agent you run today: add a trace, one guard measured by ASR and FPR, and an eval case from its last failure.",
+      "next": "End of programme · Module 10 of 10",
+      "notes": "Close the course by asking each learner to name the one agent they will apply the loop to first. Remind them the capstone runbook is a template they can reuse at work. Thank the group and collect feedback."
+    }
+  ]
+}

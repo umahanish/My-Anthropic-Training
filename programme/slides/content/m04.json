@@ -1,0 +1,473 @@
+{
+  "module": 4,
+  "deckTitle": "BUILDING WITH THE CLAUDE API",
+  "deckSubtitle": "From Messages to Multi-Tool Agents",
+  "audience": "MODULE 4  ·  FOR ENGINEERS & ARCHITECTS WHO CODE AGAINST THE API",
+  "coverIcons": [
+    {
+      "label": "Messages",
+      "icon": "message"
+    },
+    {
+      "label": "Tools",
+      "icon": "wrench"
+    },
+    {
+      "label": "Vision",
+      "icon": "eye"
+    },
+    {
+      "label": "Caching",
+      "icon": "zap"
+    }
+  ],
+  "footer": "Building with the Claude API",
+  "slides": [
+    {
+      "type": "objectives",
+      "title": "What You Will Be Able to Do",
+      "items": [
+        "Make authenticated Messages API calls with the SDK and raw HTTP",
+        "Manage conversation state in a stateless API",
+        "Control cost and depth with effort, and stream responses",
+        "Implement a complete tool-use loop with strict tools and parallel calls",
+        "Use adaptive thinking, images, PDFs, citations, Files API and caching, and measure the effect",
+        "Build an end-to-end analysis with code execution and context management"
+      ],
+      "notes": "Read the six objectives aloud and point out that they map directly to the labs, ending with the assessed project. This module builds on Module 3: same Console account, same Workbench and the same pip install anthropic setup. Ask anyone whose credentials (ant auth login or an API key) are not working to fix that before Lab 1.1. Spend about 2 minutes."
+    },
+    {
+      "type": "agenda",
+      "title": "Today's Route Through the API",
+      "items": [
+        {
+          "label": "API\nFoundations",
+          "icon": "key"
+        },
+        {
+          "label": "Tool Use &\nStrict Tools",
+          "icon": "wrench"
+        },
+        {
+          "label": "Thinking, Vision\n& Documents",
+          "icon": "eye"
+        },
+        {
+          "label": "Caching &\nFiles API",
+          "icon": "zap"
+        },
+        {
+          "label": "Project: Code\nExecution",
+          "icon": "rocket"
+        }
+      ],
+      "callout": "6 hours · 15 labs: 7 Core in the Workbench, 8 Stretch in Python · assessed end-to-end project",
+      "notes": "Walk through the day: foundations until about 1:30, tool use until the break at 2:15, then strict tools, thinking and documents, caching, Lab 9.1 at 4:10 and the project from 4:40 with show and tell at 5:30. Explain the legend: Core labs teach the concept in the Workbench with little or no code, Stretch labs complete it in real Python. Tool loops, file uploads and context management need your own code to finish the round trip. Spend 2 to 3 minutes."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 1",
+      "title": "API Foundations",
+      "subtitle": "Models, auth, conversation state, effort and streaming",
+      "icon": "key",
+      "notes": "This part covers guide sections 1 to 3 and takes about 90 minutes including Labs 1.1 to 3.2. The goal is a solid mental model of a single request and of who owns state. Move straight on."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 1 · MODELS & AUTHENTICATION",
+      "title": "One Endpoint, Three Headers, Three Models",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "One endpoint",
+          "body": "A REST API at https://api.anthropic.com. You will almost always call POST /v1/messages.",
+          "icon": "server"
+        },
+        {
+          "heading": "Three headers",
+          "body": "x-api-key, anthropic-version and content-type. The SDKs send them once ANTHROPIC_API_KEY is set.",
+          "icon": "key"
+        },
+        {
+          "heading": "Three model tiers",
+          "body": "claude-opus-5-5 (most capable), claude-sonnet-5-5 (balanced, used in labs), claude-haiku-5-5 (fastest).",
+          "icon": "layers"
+        },
+        {
+          "heading": "API keys",
+          "body": "Keys start with sk-ant- and are shown in full only once, at creation. Store it safely and never commit .env.",
+          "icon": "lock"
+        }
+      ],
+      "notes": "Explain that every request is a POST to /v1/messages with three headers, and that the Python and TypeScript SDKs add them automatically from ANTHROPIC_API_KEY. Introduce the three 5.5 models and note that today's labs use claude-sonnet-5-5. Stress that a key is shown in full only once, so learners store it immediately and keep .env out of version control. Remind the group that model names change, so check the models page before each project. Spend about 5 minutes."
+    },
+    {
+      "type": "compare",
+      "kicker": "PART 1 · MULTI-TURN CONVERSATIONS",
+      "title": "The Messages API Is Stateless",
+      "left": {
+        "heading": "Expecting it to remember",
+        "body": "claude.ai keeps your history, so it is easy to assume the API does too. It does not: a fresh request knows nothing about earlier calls, because nothing was stored anywhere.",
+        "footnote": "Lab 2.1 proves this in the Workbench in two messages."
+      },
+      "right": {
+        "heading": "Your code carries history",
+        "body": "Resend the entire conversation every turn as a growing list that alternates user and assistant, starting with user. The system prompt is a separate top-level parameter, not a message.",
+        "footnote": "Context window: 200K tokens standard, up to 1M on some models. Everything counts toward it."
+      },
+      "notes": "Call this the single most important mental shift from claude.ai to the raw API. Explain the alternation rule and that the system prompt sits outside the message list. Point out that the system prompt, every message, tool definitions and Claude's own output all count toward the context window. Spend about 4 minutes."
+    },
+    {
+      "type": "code",
+      "kicker": "PART 1 · LAB 2.2 CODE",
+      "title": "Building the History Yourself",
+      "language": "python",
+      "code": "messages = []\n\ndef ask(user_text):\n    messages.append({\"role\": \"user\", \"content\": user_text})\n    response = client.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=300,\n        messages=messages,\n    )\n    text_blocks = [b.text for b in response.content\n                   if getattr(b, \"type\", None) == \"text\"]\n    reply = \"\".join(text_blocks)\n    messages.append({\"role\": \"assistant\", \"content\": reply})\n    print(f\"Claude: {reply}\\n\")",
+      "caption": "From multiturn.py: each call appends the user turn, sends the full list, then appends Claude's reply so the next call remembers.",
+      "notes": "Walk through the ask function line by line: append the user message, send the whole list, collect the text blocks, append the assistant reply. Point out that the code reads text blocks rather than content[0], because on 5.x models the first block can be a thinking block. The full file also loads the key from the environment or .env and raises a clear error when no text comes back. Spend about 3 minutes."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 1 · EFFORT, STREAMING, FORMATTING",
+      "title": "Controlling and Reading the Response",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Effort, not temperature",
+          "body": "On Opus, Sonnet and Haiku 5.5, temperature, top_p and top_k must stay at their defaults or you get a 400. Set output_config={\"effort\": \"low\" | \"medium\" | \"high\"} instead.",
+          "icon": "gauge"
+        },
+        {
+          "heading": "Streaming",
+          "body": "stream: true turns a request into a live feed of Server-Sent Events. Use it for anything a person watches in real time; the Python SDK offers client.messages.stream().",
+          "icon": "activity"
+        },
+        {
+          "heading": "Always check stop_reason",
+          "body": "end_turn, max_tokens, tool_use or stop_sequence. Check it before assuming Claude finished naturally.",
+          "icon": "flag"
+        }
+      ],
+      "callout": "Higher effort spends more tokens on reasoning. Pick the lowest effort that passes your evals.",
+      "notes": "Tell learners that older tutorials and the v2 guide use temperature, which the current API rejects with a 400 and the 2.x Python SDK rejects with a TypeError. Effort is now the lever for depth and cost. Show that streaming is about user experience, not cost, and that stop_reason must be checked on every response. Spend about 5 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 1.1 TO 3.2",
+      "title": "First Calls, State and Streaming",
+      "objective": "Make raw and SDK calls, prove the API is stateless, compare effort levels and stream a response",
+      "minutes": 67,
+      "steps": [
+        "1.1 Core: run the auto-renew question in the Workbench, open the Code toggle and find the three auth headers",
+        "1.2 Stretch: send the same request with curl (curl.exe on Windows) and compare the raw JSON with the Workbench",
+        "2.1 Core: give your name and project, reset, then ask again in a fresh request; Claude cannot know",
+        "2.2 Stretch: run multiturn.py; your code resends the history, so the second call remembers",
+        "3.1 Core: run the email-subject prompt 3 times at effort low, then 3 times at high, and compare",
+        "3.2 Stretch: run stream_demo.py, watch text arrive incrementally, then read the printed stop_reason"
+      ],
+      "debrief": "Who carried the conversation history in Lab 2.2, Claude or your code? What does that mean for your designs?",
+      "notes": "Timings from the guide: 1.1 and 1.2 are 10 minutes each, 2.1 is 10, 2.2 is 15, 3.1 is 10 and 3.2 is 12. Core learners can stop after each Core lab; Stretch learners carry on into the Python versions. In Lab 3.1 expect low-effort runs to be shorter and more uniform and high-effort runs to show more deliberate choices. Remind Windows users that the guide has a PowerShell version of the curl call that writes the body to body.json first."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 2",
+      "title": "Tool Use",
+      "subtitle": "Schemas, the tool loop, strict tools and parallel calls",
+      "icon": "wrench",
+      "notes": "This part covers guide sections 4 and 5, roughly 1:30 to 3:05 with the break in the middle. It is the foundation for agents in Module 8, so take it slowly. Move straight on."
+    },
+    {
+      "type": "flow",
+      "kicker": "PART 2 · TOOL USE",
+      "title": "The Tool-Use Round Trip",
+      "steps": [
+        {
+          "label": "Define the tool",
+          "text": "name, description and input_schema (a JSON Schema)",
+          "icon": "document"
+        },
+        {
+          "label": "Claude requests it",
+          "text": "stop_reason tool_use plus a tool_use block with name, id and input",
+          "icon": "message"
+        },
+        {
+          "label": "Your code runs it",
+          "text": "Claude never runs your code; you execute the real function",
+          "icon": "code"
+        },
+        {
+          "label": "Return tool_result",
+          "text": "Next user message, same tool_use_id, nothing in between",
+          "icon": "repeat"
+        },
+        {
+          "label": "Claude answers",
+          "text": "The final reply to the human uses your real data",
+          "icon": "check"
+        }
+      ],
+      "callout": "SDK code uses the flat form {name, description, input_schema}. The Workbench builds the same tool from three separate fields.",
+      "notes": "Walk the five steps left to right and stress step 3: Claude only says what it wants to call and with what arguments. The tool_result must reference the same id and come immediately after the assistant turn. In the Workbench's Add Tool dialog learners fill in Name, Description and Input Schema separately rather than pasting one combined JSON block. Spend about 5 minutes."
+    },
+    {
+      "type": "code",
+      "kicker": "PART 2 · LAB 4.2 CODE",
+      "title": "Completing the Loop in Code",
+      "language": "python",
+      "code": "response = client.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=500, tools=tools, messages=messages,\n)\nmessages.append({\"role\": \"assistant\", \"content\": response.content})\nif response.stop_reason == \"tool_use\":\n    tool_block = next(b for b in response.content if b.type == \"tool_use\")\n    result = check_contract_status(**tool_block.input)\n    messages.append({\n        \"role\": \"user\",\n        \"content\": [{\"type\": \"tool_result\",\n                     \"tool_use_id\": tool_block.id, \"content\": result}],\n    })\n    final = client.messages.create(model=\"claude-sonnet-5-5\", max_tokens=500,\n                                   tools=tools, messages=messages)",
+      "caption": "From tool_loop.py: append Claude's turn, run the requested function, send a tool_result with the same id, then call again.",
+      "notes": "Show that the assistant's full content goes back into the history before the tool result. Point to the tool_use_id link between request and result. Explain that this simple version handles one tool call; the lab04_tool_loop.py version loops over every tool_use block with a step cap, which is what production needs. Spend about 4 minutes."
+    },
+    {
+      "type": "compare",
+      "kicker": "PART 2 · ADVANCED TOOL PATTERNS",
+      "title": "Forced Tools Are Out, Strict Tools Are In",
+      "left": {
+        "heading": "Forced tool use",
+        "body": "tool_choice {\"type\": \"any\"} or {\"type\": \"tool\", \"name\": ...} returns a 400 invalid_request_error on the 5.5 models. Older models accepted it, so tutorials still show it.",
+        "footnote": "Read the model's What's new page before switching model versions."
+      },
+      "right": {
+        "heading": "Strict tools with auto",
+        "body": "Keep tool_choice on auto, add \"strict\": true to the tool and \"additionalProperties\": false to its schema, and say in the system prompt when the tool applies.",
+        "footnote": "For a fixed JSON answer with no tool, use structured outputs (output_config.format)."
+      },
+      "notes": "On the Claude 5.5 models only auto (the default) and none are accepted for tool_choice. Strict tools guarantee schema-valid input without forcing the call. The benefit of auto is that the tool is used when it applies and ignored when it does not, which Lab 5.1 demonstrates with a weather question. Note that strict is a top-level field of the tool while additionalProperties sits inside input_schema, as in lab04_caching_effort_strict_tools.py. Spend about 4 minutes."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 2 · MULTIPLE TOOLS",
+      "title": "Rules for Multi-Tool Code",
+      "tone": "teal",
+      "cards": [
+        {
+          "heading": "Answer every call",
+          "body": "Claude may request several tools in one turn. Return a tool_result for every tool_use block.",
+          "icon": "checklist"
+        },
+        {
+          "heading": "Client vs server tools",
+          "body": "Client tools run your code. Server tools, like web search, run at Anthropic and need no tool_result.",
+          "icon": "split"
+        },
+        {
+          "heading": "Cap the loop",
+          "body": "lab04_tool_loop.py loops while stop_reason is tool_use, with max_steps=5 as a safety cap.",
+          "icon": "repeat"
+        },
+        {
+          "heading": "tool_choice options",
+          "body": "auto (default) lets Claude decide; none turns tools off for that turn.",
+          "icon": "settings"
+        }
+      ],
+      "notes": "Parallel tool calls are the most common production bug: code that only handles the first tool_use block. Explain the difference between client tools and server tools. Show that a step cap stops a runaway loop and returns a clear message instead. Spend about 3 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 4.1 & 4.2",
+      "title": "Define a Tool, Then Complete the Loop",
+      "objective": "See Claude request a tool in the Workbench, then answer that request with real code",
+      "minutes": 32,
+      "steps": [
+        "4.1 Core: Add > Tools > Custom Tool; fill Name, Description and Input Schema for check_contract_status",
+        "Add tool stays greyed out until all three fields are filled and the schema is complete, valid JSON",
+        "Ask for the Nimbus Cloud Services renewal status and see a Tool Call instead of an answer",
+        "4.2 Stretch: run tool_loop.py; your code runs the function and returns a tool_result with the same id",
+        "Read the final reply: Claude answers the human using your data"
+      ],
+      "debrief": "Lab 4.1 stops at the request because nothing runs the tool. Lab 4.2 is your code playing the missing piece.",
+      "notes": "Lab 4.1 is 12 minutes and Lab 4.2 is 20. The most common 4.1 problem is a stray extra closing brace left from an earlier paste; ask learners to count braces. Optionally let learners explore the wrench icon and Add to Conversation button to supply a fake result in the Workbench, but confirm what it does rather than assume."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 5.1 & 5.2",
+      "title": "Strict Tools and Parallel Calls",
+      "objective": "See forced tool use fail, replace it with a strict tool on auto, then trigger two tools in one turn",
+      "minutes": 30,
+      "steps": [
+        "5.1 Core: add a forced tool_choice in Workbench Code view, run on claude-sonnet-5-5 and read the 400 error",
+        "Remove tool_choice, add strict and additionalProperties false, plus a system prompt saying when to call it",
+        "Ask when the Nimbus contract ends (tool called), then ask about the weather (no tool call)",
+        "Run Part C in code: lab04_caching_effort_strict_tools.py, adding --mock to run offline",
+        "5.2 Stretch: add get_todays_date, ask for the date plus Nimbus status and count the tool calls in one turn"
+      ],
+      "debrief": "Production code must loop over every tool_use block and return a matching tool_result for each.",
+      "notes": "Each lab is 15 minutes. The Lab 5.1 error is the breaking change in practice, so use it to reinforce reading the What's new page before switching models. For Lab 5.2, learners start from Training/Python-Labs-2026/lab04_tool_loop.py; if Claude requests both tools in the same turn, that is parallel tool use."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 3",
+      "title": "Thinking, Documents & the Project",
+      "subtitle": "Vision, PDFs, citations, Files API, caching, code execution",
+      "icon": "layers",
+      "notes": "This part covers guide sections 6 to 8 and Lab 9.1, from about 3:05 to the end of the day. The pace picks up: each feature is one content block or one parameter. Move straight on."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 3 · THINKING, VISION & DOCUMENTS",
+      "title": "Six Features, One Message Format",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Adaptive thinking",
+          "body": "Use thinking {\"type\": \"adaptive\"}. The old budget_tokens syntax returns a 400 on current models.",
+          "icon": "brain"
+        },
+        {
+          "heading": "Vision",
+          "body": "Images go in as content blocks (base64 or URL): JPEG, PNG, GIF or WebP, up to 20 per request.",
+          "icon": "eye"
+        },
+        {
+          "heading": "PDFs",
+          "body": "Sent as a document block. Claude reads each page as an image, so PDFs share vision's strengths and limits.",
+          "icon": "document"
+        },
+        {
+          "heading": "Prompt caching",
+          "body": "Mark a stable prefix with cache_control so it is reused: cheaper and faster for long, repeated content.",
+          "icon": "zap"
+        },
+        {
+          "heading": "Citations",
+          "body": "Return the exact passage behind each claim. Cannot be combined with structured outputs (400 error).",
+          "icon": "search"
+        },
+        {
+          "heading": "Files API",
+          "body": "Upload once, then reference the file_id in later requests instead of resending raw content.",
+          "icon": "folder"
+        }
+      ],
+      "notes": "Adaptive thinking shows reasoning in a separate thinking block, and Claude decides how much to think. Caching can use one top-level automatic marker or explicit markers on specific blocks. Citations give a traceable receipt rather than an answer that only sounds right. The Files API in the labs is called through client.beta with the files-api beta header. Spend about 6 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 6.1 TO 7.2",
+      "title": "Thinking, Vision, Citations and Files",
+      "objective": "Turn on adaptive thinking, send an image, get a cited answer and reuse an uploaded file by its file_id",
+      "minutes": 49,
+      "steps": [
+        "6.1 Core: in Code view add thinking {\"type\": \"adaptive\"} and ask the 45-day cancellation question",
+        "Find the thinking block and check its date math by hand before trusting the final answer",
+        "6.2 Stretch: run vision_demo.py on a contract screenshot and compare the answer with the image",
+        "7.1 Core: send the Nimbus clause as a document block with citations enabled and find the cited sentence",
+        "7.2 Stretch: run files_demo.py to upload the Nimbus contract once, and note the file_id to reuse"
+      ],
+      "debrief": "Which answers came with a traceable receipt, and which did you still have to check by hand?",
+      "notes": "Timings: 6.1 is 10 minutes, 6.2 is 12, 7.1 is 12 and 7.2 is 15. For Lab 6.1 the deadline is 45 days before Oct 10, 2026, which is Aug 26, 2026, so it is not yet past on August 1. In a real application you store the file_id once and skip the upload on later requests."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 9.1",
+      "title": "Caching, Effort and Strict Tools in Code",
+      "objective": "Measure prompt caching and effort with real token counts, then confirm the strict-tool pattern",
+      "minutes": 25,
+      "steps": [
+        "Part A: run lab04_caching_effort_strict_tools.py and read cache_write on call 1, cache_read on call 2",
+        "Work out the saving per 1,000 calls using your own document size",
+        "Part B: compare effort low and high on the same question; note output tokens and latency",
+        "Part C: watch forced tool_choice fail with a 400, then the strict tool succeed with auto",
+        "No key yet? Every part runs offline with --mock"
+      ],
+      "debrief": "Which of your own workloads has a large, stable prefix worth caching?",
+      "notes": "Section 7 covers caching in theory; this lab measures it. Call 1 should write the cache and call 2 should read it, and cached reads are billed at a fraction of the input price. Prices in common.PRICES are for the cost report only, so verify them on the pricing page before quoting any figure."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 3 · CODE EXECUTION & CONTEXT",
+      "title": "Running Code and Managing Long Sessions",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Code execution tool",
+          "body": "Runs real Python or bash in a sandboxed container, so Claude can analyse data, generate charts and process uploaded files instead of describing code.",
+          "icon": "terminal"
+        },
+        {
+          "heading": "Compaction",
+          "body": "Server-side automatic summarisation. The primary fix when a long agentic conversation full of tool calls threatens the context window.",
+          "icon": "layers"
+        },
+        {
+          "heading": "Context editing",
+          "body": "Surgical control: clear_tool_uses strips old tool results you no longer need and leaves a placeholder so Claude knows something was removed.",
+          "icon": "wrench"
+        }
+      ],
+      "callout": "These are beta features: each needs its specific beta header.",
+      "notes": "Explain that code execution turns 'what the code would do' into real executed results, which matters for arithmetic over data. Compaction is the default answer for long sessions; context editing gives finer control over what is dropped. Spend about 4 minutes before the project."
+    },
+    {
+      "type": "code",
+      "kicker": "PROJECT CODE",
+      "title": "Code Execution on the Course Dataset",
+      "language": "python",
+      "code": "file_obj = client.beta.files.upload(file=open(\"contracts.csv\", \"rb\"))\nresponse = client.beta.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=2048,\n    betas=[\"files-api-2025-04-14\", \"code-execution-2025-05-22\",\n           \"context-management-2025-06-27\"],\n    tools=[{\"type\": \"code_execution_20250522\", \"name\": \"code_execution\"}],\n    context_management={\"edits\": [{\n        \"type\": \"clear_tool_uses_20250919\",\n        \"trigger\": {\"type\": \"input_tokens\", \"value\": 3000}}]},\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"container_upload\", \"file_id\": file_obj.id},\n        {\"type\": \"text\", \"text\": \"Using this CSV, write and run Python...\"},\n    ]}],\n)",
+      "caption": "Trimmed from project_code_exec.py: upload the CSV, mount it with container_upload, let the code execution tool compute the answer.",
+      "notes": "Point out the three beta headers, the code execution tool type and the container_upload block that makes the file available in the sandbox. The context_management block clears old tool uses once input passes 3,000 tokens; it will not fire on a single request. Copy the beta header and tool version strings exactly from the source file when running it. Spend about 3 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "PROJECT · ASSESSED",
+      "title": "Analyse the Course Dataset End to End",
+      "objective": "Upload contracts.csv, have Claude compute the at-risk total with executed code, and manage context",
+      "minutes": 40,
+      "steps": [
+        "Save the five course contracts as contracts.csv: vendor, end_date, auto_renews, notice_days, annual_value",
+        "Run project_code_exec.py: Files API upload, container_upload and the code execution tool",
+        "Check the result: Nimbus and BrightPath both have an Aug 26, 2026 notice deadline, total $87,000",
+        "Compare it with the contract-review Skill's answer from Module 3",
+        "Add context_management with clear_tool_uses to see how a long tool-calling session is handled",
+        "Submit the script and a short note on your choice of model, effort, caching and tools"
+      ],
+      "debrief": "Which topic would you reach for first in a real project, and which are you still fuzzy on?",
+      "notes": "The guide gives 30 to 40 minutes, followed by show and tell at 5:30. The filter is auto-renewing contracts whose notice deadline falls before Sept 1, 2026, assuming today is August 1, 2026; everything else falls outside that window. This is the same calculation as Module 3, now done by executed code instead of the model reasoning in its head. Assess on a working script plus a short explanation of the choices."
+    },
+    {
+      "type": "table",
+      "kicker": "CHEAT SHEET",
+      "title": "API Rules for the 5.5 Models",
+      "headers": [
+        "Avoid",
+        "Use instead"
+      ],
+      "rows": [
+        [
+          "temperature, top_p, top_k at non-default values (400)",
+          "output_config={\"effort\": \"low\"|\"medium\"|\"high\"}"
+        ],
+        [
+          "Forced tool_choice: any or tool (400)",
+          "tool_choice auto with \"strict\": true tools"
+        ],
+        [
+          "Thinking budgets or thinking disabled (400)",
+          "thinking {\"type\": \"adaptive\"}"
+        ],
+        [
+          "Assistant prefill (400)",
+          "Structured outputs (output_config.format)"
+        ],
+        [
+          "Citations plus structured outputs in one call (400)",
+          "Choose one per request"
+        ],
+        [
+          "Reading message.content[0].text",
+          "Read the first text block; thinking may come first"
+        ]
+      ],
+      "notes": "Use this as the take-away reference: every row on the left is something older tutorials still show. All but the last row return HTTP 400; the last fails because the first block can be a thinking block. Remind learners to check the model's What's new page and the pricing page before each project, because model names and rules change. Spend about 3 minutes."
+    },
+    {
+      "type": "closing",
+      "title": "Your Code Owns the Loop",
+      "text": "Your code carries the history, runs the tools and checks stop_reason on every call. Claude decides; your code acts.",
+      "next": "Next: Module 5 · RAG & Knowledge Architecture",
+      "notes": "Close the day by asking each learner to name one topic they would use first and one they are still unsure about, as in the guide's debrief. Point them to Training/Python-Labs-2026 to repeat any lab offline with --mock. Preview Module 5, which loads the real contract files for retrieval with citations. Spend about 3 minutes."
+    }
+  ]
+}
