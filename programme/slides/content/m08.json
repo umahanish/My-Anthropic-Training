@@ -1,0 +1,479 @@
+{
+  "module": 8,
+  "deckTitle": "AGENTIC SYSTEMS & WORKFLOWS",
+  "deckSubtitle": "Patterns for production agents, and when to stop climbing",
+  "audience": "MODULE 8  ·  FOR DEVELOPERS, ARCHITECTS & TECHNICAL LEADS",
+  "coverIcons": [
+    {
+      "label": "Agent Loop",
+      "icon": "repeat"
+    },
+    {
+      "label": "Workflows",
+      "icon": "workflow"
+    },
+    {
+      "label": "Guardrails",
+      "icon": "shield"
+    },
+    {
+      "label": "Hosted",
+      "icon": "cloud"
+    }
+  ],
+  "footer": "Agentic Systems & Workflows",
+  "slides": [
+    {
+      "type": "objectives",
+      "title": "What You Will Be Able to Do",
+      "items": [
+        "Implement the agent loop with a step cap",
+        "Implement chaining, routing, parallelisation, orchestrator-workers and evaluator-optimizer",
+        "Add human approval and guardrails at the right points",
+        "Decide between a workflow and an agent for a scenario",
+        "Run the same agent hosted on Managed Agents and compare",
+        "Build a triage agent that passes its checker"
+      ],
+      "notes": "Read the six outcomes aloud and point out how each one is assessed: Lab 1, Labs 2 to 6, Lab 7, the classification workshop, Lab 8 and the capstone. Stress that every lab runs offline first with --mock and ends with a CHECKPOINT line learners can verify. Spend about 2 minutes here."
+    },
+    {
+      "type": "agenda",
+      "title": "Today's Route",
+      "items": [
+        {
+          "label": "Concepts",
+          "icon": "book"
+        },
+        {
+          "label": "The Agent\nLoop",
+          "icon": "repeat"
+        },
+        {
+          "label": "Workflow\nPatterns",
+          "icon": "workflow"
+        },
+        {
+          "label": "Agents\nThat Act",
+          "icon": "shield"
+        },
+        {
+          "label": "Design\nWorkshop",
+          "icon": "compass"
+        },
+        {
+          "label": "Capstone:\nIncident Triage",
+          "icon": "target"
+        }
+      ],
+      "callout": "Full day (6 h): Labs 0 to 8, a seven-scenario workshop, a design project and a graded capstone",
+      "notes": "Walk through the four parts: A Concepts (30 min), B Build with Labs 0 to 8 (3 to 3.5 h), C Design (60 min) and D Apply, the capstone (60 to 90 min). On a half day, Concepts shrinks to the diagrams, Lab 8 becomes a dry run, the design project is skipped and the capstone becomes homework. Nobody needs an API key for Parts A, B in mock mode, or D. Open with the 5-minute demo: run Lab 5 with and without --no-gate and ask which line of code saved us."
+    },
+    {
+      "type": "section",
+      "kicker": "PART A",
+      "title": "Concepts: Workflows and Agents",
+      "subtitle": "The augmented LLM, the pattern ladder and when to stop",
+      "icon": "layers",
+      "notes": "Part A is the plain-language guide, 00_Start_Here_Agentic_Concepts.md, about 30 minutes including the quiz. Show the pattern ladder diagram: today we climb it, and the main skill is knowing when to stop. The one idea to keep is to start with the simplest thing that works."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART A · THE BUILDING BLOCK",
+      "title": "The Augmented LLM",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Tools",
+          "body": "The model asks your code to run a function, such as running code, looking something up or acting, and your code returns a tool_result.",
+          "icon": "wrench"
+        },
+        {
+          "heading": "Retrieval",
+          "body": "The model queries your data and gets documents back, so answers rest on your content rather than its training.",
+          "icon": "search"
+        },
+        {
+          "heading": "Memory",
+          "body": "The model reads and writes what happened before, so it can carry context across steps.",
+          "icon": "database"
+        }
+      ],
+      "callout": "On its own a model knows only the prompt. Tools give it ground truth: real results from your systems.",
+      "notes": "Every pattern in this module is this same building block arranged differently. A model on its own does not know today's date, a contract's end date or whether a test passed. Ground truth means a real result from a tool, not the model's guess. Spend about 3 minutes."
+    },
+    {
+      "type": "table",
+      "kicker": "PART A · WORKFLOW OR AGENT",
+      "title": "Who Picks the Next Step?",
+      "headers": [
+        "Question",
+        "Workflow",
+        "Agent"
+      ],
+      "rows": [
+        [
+          "Who picks the next step",
+          "Your code",
+          "The model"
+        ],
+        [
+          "Predictable cost and time",
+          "Yes",
+          "Less so"
+        ],
+        [
+          "Easy to test",
+          "Yes, step by step",
+          "Harder: test the outcomes"
+        ],
+        [
+          "Best for",
+          "Tasks with known steps",
+          "Open-ended tasks with unknown steps"
+        ]
+      ],
+      "notes": "Anthropic draws a clear line: in a workflow your code decides the steps and the model fills each one in; in an agent the model decides the steps, calling tools in a loop until the job is done. When students ask whether everything is an agent now, the answer is no: most of today's labs are workflows where your code stays in charge. This is quiz question 1. Spend about 3 minutes."
+    },
+    {
+      "type": "section",
+      "kicker": "PART B1",
+      "title": "The Agent Loop",
+      "subtitle": "Lab 0 and Lab 1: a safe loop around tool calls",
+      "icon": "repeat",
+      "notes": "Part B1 takes 35 minutes: Lab 0 in the Console Workbench, then Lab 1 in code. All labs share one scenario: five vendor contracts, with today fixed at 1 August 2026, so every answer has an answer key."
+    },
+    {
+      "type": "code",
+      "kicker": "LAB 1 · THE AGENT LOOP",
+      "title": "Three Lines Make the Loop Safe",
+      "language": "python",
+      "code": "def agent(client, question, max_steps):\n    messages = [{\"role\": \"user\", \"content\": question}]\n    for step in range(1, max_steps + 1):            # 1. always ends\n        response = ask(client, model=SMART, system=SYSTEM,\n                       messages=messages, tools=TOOLS)\n        messages.append({\"role\": \"assistant\", \"content\": response.content})\n        calls = [b for b in response.content if b.type == \"tool_use\"]\n        if not calls:\n            return text_of(response)                 # final answer\n        results = [execute(b) for b in calls]        # 2. errors -> is_error\n        messages.append({\"role\": \"user\", \"content\": results})  # 3. one msg\n    print(f\"STOPPED: reached the {max_steps}-step limit\")\n    return None",
+      "caption": "A step limit so it always ends, errors returned as is_error instead of crashing, and every tool_result in one user message.",
+      "notes": "This is the loop from lab1_agent_loop.py, lightly trimmed. Point at the three safety rules: the for loop over max_steps, execute() returning is_error: True on failure, and all results going back in a single user message with response.content appended whole. If results are sent in separate messages the API returns 'tool_use ids were found without tool_result', a common sticking point. Spend about 5 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 0 AND 1",
+      "title": "Watch Claude Ask for Ground Truth",
+      "objective": "See Claude request a tool instead of guessing, then run a manual loop with three strict tools",
+      "minutes": 35,
+      "steps": [
+        "Lab 0: in the Console Workbench, with no tools, ask how many days remain to cancel the Nimbus contract",
+        "Add a get_contract tool with one string input, vendor, and ask again: Claude now asks for the tool",
+        "Lab 1: run python lab1_agent_loop.py --mock and confirm deadline 2026-08-26, 25 days left",
+        "In the code, find the step limit, the is_error return and the single message of tool results",
+        "Try --max-steps 1 (STOPPED, no answer) and --break-tool (Claude says it could not check)"
+      ],
+      "debrief": "Step 1 asks for two tools at once. Why must both results go back in the same message?",
+      "notes": "Allow 10 minutes for Lab 0 and 25 for Lab 1. The three tools are get_contract, get_todays_date and days_between. Ask what learners would show a user when the loop stops with no answer. Live learners can try the question about which contract has the most days left and count the tool calls."
+    },
+    {
+      "type": "section",
+      "kicker": "PART B2",
+      "title": "Workflow Patterns",
+      "subtitle": "Labs 2 to 6: your code decides the path",
+      "icon": "workflow",
+      "notes": "Part B2 is about 2 hours: Labs 2 and 3 (50 min), a break, Labs 4 and 5 (45 min), then Lab 6 (20 min). Each lab runs in mock, wire-test (LAB_WIRE_TEST=1) or live mode."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART B2 · FIVE PATTERNS",
+      "title": "The Five Workflow Patterns",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Prompt chaining",
+          "body": "Fixed steps with a gate in code between them; stop early when the handover is wrong.",
+          "icon": "route"
+        },
+        {
+          "heading": "Routing",
+          "body": "Classify the input, then send it to a fast model, a smart model, a person or a canned reply.",
+          "icon": "split"
+        },
+        {
+          "heading": "Parallelization",
+          "body": "Sectioning splits independent parts; voting runs the same task several times for confidence.",
+          "icon": "layers"
+        },
+        {
+          "heading": "Orchestrator-workers",
+          "body": "A planner picks subtasks at run time, workers run in parallel, a synthesizer combines them.",
+          "icon": "network"
+        },
+        {
+          "heading": "Evaluator-optimizer",
+          "body": "One call writes, another judges; feedback loops until a pass or the round limit.",
+          "icon": "repeat"
+        }
+      ],
+      "callout": "Use each only when you can name what it fixes. Labs 2 to 6 run one pattern each.",
+      "notes": "Give one sentence of 'use it when' per pattern: chaining when each step is easier than the whole, routing when inputs fall into clear groups, sectioning when focused prompts beat one prompt, voting when you want confidence. Orchestrator-workers differs from sectioning because nobody wrote the subtask list in advance, which is why it needs a gate. Evaluator-optimizer needs a clear statement of what good looks like. Spend about 5 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 2 AND 3",
+      "title": "Chaining With a Gate, Then Routing",
+      "objective": "Stop bad data with a gate in code, then route requests by type and confidence to save money",
+      "minutes": 50,
+      "steps": [
+        "Lab 2: run python lab2_prompt_chaining.py --mock and confirm CHECKPOINT risk labels correct: 5/5",
+        "Add --bad-input: GATE FAILED stops the chain before step 2, so steps 2 and 3 cost nothing",
+        "Lab 3: run python lab3_routing.py --mock: six requests go to fast, smart, human or canned; 6/6",
+        "Note request 6: LOOKUP at 0.55 confidence is escalated to the smart model",
+        "Try --threshold 0.5 (checkpoint drops to 5/6) and --no-router (compare the cost line)"
+      ],
+      "debrief": "Step 2 of the chain is plain Python and ACTION requests never reach a model. When is no model best?",
+      "notes": "Lab 2 extracts JSON with a schema using the fast model, gates it in code, applies the risk rule in plain Python and writes a summary with the smart model. Lab 3's classifier returns LOOKUP, ANALYSIS, ACTION or OFF_TOPIC with a confidence score. The ACTION request goes to a human queue without any model call, which is the safest route. Allow 25 minutes for each lab."
+    },
+    {
+      "type": "compare",
+      "kicker": "LAB 5 · ORCHESTRATOR-WORKERS",
+      "title": "The Line of Code That Saves You",
+      "left": {
+        "heading": "Without a gate",
+        "body": "The planner asks for Orion Data Systems, a vendor with no contract on file. The schema forces an answer, so the worker invents a deadline and the brief repeats it as fact.",
+        "footnote": "Run with --no-gate to see it happen"
+      },
+      "right": {
+        "heading": "With a gate in code",
+        "body": "Code accepts only vendors on file and at most N workers. Orion is rejected and reported as not done, and each worker's numbers are checked against the contract data.",
+        "footnote": "CHECKPOINT gate rejected 1 | workers correct 3/3"
+      },
+      "notes": "This is the key lesson of Lab 5 and the opening demo. A planner invents subtasks at run time, so it can ask for work you have no data for. Ask where else a planner could ask for work you can't do: unknown systems, other teams' data, actions. Spend about 3 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 4, 5 AND 6",
+      "title": "Parallel, Orchestrated and Self-Checking",
+      "objective": "Run parallel reviewers and votes, gate a planner, and loop a draft until it passes checks",
+      "minutes": 65,
+      "steps": [
+        "Lab 4: run lab4_parallelization.py --mock: legal, finance and security review one clause at once",
+        "Try --serial (wall time triples) and --tricky (the vote splits at 67% and goes to a person)",
+        "Lab 5: run lab5_orchestrator_workers.py --mock: the gate accepts 3 vendors and rejects Orion",
+        "Try --no-gate, then --max-workers 2: the plan no longer covers every contract",
+        "Lab 6: run lab6_evaluator_optimizer.py --mock: round 1 fails code checks, round 2 passes",
+        "Try --rounds 1: the loop stops without a pass and a person should finish the draft"
+      ],
+      "debrief": "A 2-to-1 vote has a majority, so why hand it to a person? Why run code checks before the grader?",
+      "notes": "Timing: Labs 4 and 5 take 45 minutes together, Lab 6 takes 20. In Lab 6 code checks the contract reference, end date, the 150-word limit, banned words ('discount', 'reconsider') and placeholders before a model grades tone, for up to three rounds. Code is exact, free and never changes its mind; use the model only for what code can't judge. Note that Lab 4 replaces the old voting demo whose answer key wrongly said 'Monitor' for Nimbus."
+    },
+    {
+      "type": "section",
+      "kicker": "PART B3",
+      "title": "Agents That Act",
+      "subtitle": "Lab 7 guardrails and Lab 8 hosted agents",
+      "icon": "shield",
+      "notes": "Part B3 takes 50 minutes: Lab 7 (25 min) and Lab 8 (25 min, or a 10-minute dry run on a half day). When an agent can change things, such as sending an email, cancelling a contract or paging someone, controls go around the tools, not just in the prompt."
+    },
+    {
+      "type": "table",
+      "kicker": "PART B3 · GUARDRAILS",
+      "title": "Controls Around the Tools, Not the Prompt",
+      "headers": [
+        "Guardrail",
+        "What it stops"
+      ],
+      "rows": [
+        [
+          "Step limit",
+          "A loop that never ends"
+        ],
+        [
+          "Policy check in code",
+          "Actions your rules forbid, whatever the model says"
+        ],
+        [
+          "Human approval",
+          "Irreversible actions without a person's yes"
+        ],
+        [
+          "Audit log",
+          "'What did the agent do?' with no answer"
+        ],
+        [
+          "Least privilege",
+          "The agent reaching tools this task does not need"
+        ]
+      ],
+      "notes": "Read tools run at once; write tools pass a policy check in code, then a person approves. Blocked or declined calls go back to the model as is_error, and declined means do not retry. Every outcome lands in the audit log. Spend about 3 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 7",
+      "title": "Human Approval and Guardrails",
+      "objective": "Gate a write tool with a policy check in code, a human y/n approval and an audit log",
+      "minutes": 25,
+      "steps": [
+        "Run python lab7_human_approval.py --mock and approve or decline each cancellation notice",
+        "Run again with --approve none: CHECKPOINT notices sent 0, write calls 2, all passed the gate",
+        "Read the audit log: every call is recorded with its outcome, and nothing is really sent",
+        "Live: --goal \"Cancel the Fixed-Term Consulting contract\" is blocked by policy before you are asked"
+      ],
+      "debrief": "The system prompt already says notices need approval. Why is the check in code still needed?",
+      "notes": "The agent has two read tools and one write tool, send_cancellation_notice. The Fixed-Term contract is blocked because it does not auto-renew. After both notices are declined, Claude reports it did not retry them. Approval only in the prompt, not in code, is the failure this lab guards against."
+    },
+    {
+      "type": "table",
+      "kicker": "LAB 8 · CLAUDE MANAGED AGENTS",
+      "title": "Brain, Hands and Session",
+      "headers": [
+        "Object",
+        "What it is",
+        "How often"
+      ],
+      "rows": [
+        [
+          "Agent",
+          "Model, system prompt and tools (versioned)",
+          "Create once, reuse"
+        ],
+        [
+          "Environment",
+          "The sandbox: a cloud container and network rules",
+          "Create once, reuse"
+        ],
+        [
+          "Session",
+          "One run: an append-only event log",
+          "Every run"
+        ],
+        [
+          "Events",
+          "Send user.message; read agent.message and more",
+          "Many per session"
+        ]
+      ],
+      "notes": "With Claude Managed Agents, in beta, Anthropic runs the loop and the sandbox. The brain is the model plus the harness, the hands are the sandbox where tools run, and the session is an append-only event log so a run can be resumed after a failure. The SDK adds the beta header managed-agents-2026-04-01 for you. A hosted agent cannot reach an MCP server on localhost: give it a public HTTPS URL or keep that loop in your own code. Spend about 4 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 8",
+      "title": "The Same Agent, Hosted",
+      "objective": "Run the contract agent on Managed Agents: Agent and Environment once, a Session per run",
+      "minutes": 25,
+      "steps": [
+        "No key? Run python run_session.py --dry-run and walk through Agent, Environment, Session, Events",
+        "With a key: ant apply agents/contract-analyst.md environments/contract-sandbox.yaml",
+        "Set AGENT_ID and ENVIRONMENT_ID, run python run_session.py and watch the sandbox tools stream",
+        "Check the table: Nimbus and BrightPath HIGH, Vertex MEDIUM, Alderwood and Fixed-Term LOW",
+        "Name what changes for a second job tomorrow: only the session and the event"
+      ],
+      "debrief": "A Slack bot for quick questions, or an overnight 500-contract review: which runs where, and why?",
+      "notes": "This lab costs money (tokens plus session run time) and has no offline mock, so use the dry run if learners have no key. On Windows the ant CLI runs in WSL; without it, run_session.py --create makes both objects through the Python SDK. Debrief answer: a Messages API workflow for the Slack bot, a hosted agent for the unattended overnight job. Approval from Lab 7 would move into a custom tool your own code answers."
+    },
+    {
+      "type": "section",
+      "kicker": "PARTS C AND D",
+      "title": "Design and Apply",
+      "subtitle": "Workshop, design project and the incident triage capstone",
+      "icon": "compass",
+      "notes": "Part C is 60 minutes: the seven-scenario workshop (25 min) and the design project (35 min). Part D is the capstone, 60 to 90 minutes, or homework on a half day."
+    },
+    {
+      "type": "rows",
+      "kicker": "PART C · DECISION TREE",
+      "title": "Which Pattern? Climb Only as Far as Needed",
+      "rows": [
+        {
+          "label": "One prompt enough?",
+          "text": "If one well-written prompt does the job, use a single call and stop there",
+          "icon": "check"
+        },
+        {
+          "label": "Different inputs?",
+          "text": "Steps known, and inputs need different handling: routing",
+          "icon": "split"
+        },
+        {
+          "label": "Same handling?",
+          "text": "Steps known, same handling. Independent parts: parallelization. Dependent steps: prompt chaining",
+          "icon": "route"
+        },
+        {
+          "label": "Steps not known",
+          "text": "A planner can split it: orchestrator-workers. Otherwise: an agent loop with guardrails",
+          "icon": "network"
+        },
+        {
+          "label": "Clear quality bar?",
+          "text": "Add evaluator-optimizer on top of chaining, orchestrator-workers or an agent",
+          "icon": "target"
+        }
+      ],
+      "notes": "This is the decision tree from Part A, section 7, which groups use in the workshop. Work through it top to bottom and remind learners that each step down adds cost and makes testing harder. Spend about 3 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "WORKSHOP AND DESIGN PROJECT",
+      "title": "Classify Seven Scenarios, Design One Agent",
+      "objective": "Pick the right pattern for seven scenarios, then design one agent with a Skill, MCP and code",
+      "minutes": 60,
+      "steps": [
+        "In groups of 3, classify seven scenarios, from a single call to a full agent, using the decision tree",
+        "Justify each choice in one sentence; note the scenario your group disagreed on most",
+        "Design an agent that totals the annual value of every HIGH or MEDIUM contract",
+        "Draw it in Mermaid: a Skill holds the risk rule, an MCP tool supplies data, code execution sums",
+        "Decide where it runs (hosted needs a public HTTPS MCP URL) and mark the guardrail on each write"
+      ],
+      "debrief": "Answer key: Nimbus $63,000 + BrightPath $24,000 + Vertex $19,500 = $106,500 a year",
+      "notes": "Suggested workshop answers: 1 chaining with a gate, 2 routing, 3 parallelization by sectioning, 4 a full agent or orchestrator-workers, 5 a single call, 6 orchestrator-workers, 7 evaluator-optimizer. The scenario a group disagreed on sits on the boundary between two patterns, as most real tasks do. The design project combines built-in tools, Skills and MCP servers from earlier modules."
+    },
+    {
+      "type": "lab",
+      "kicker": "PART D · CAPSTONE",
+      "title": "IT Incident Triage, Graded Offline",
+      "objective": "Build a triage workflow that combines routing, sectioning, a quality loop and human approval",
+      "minutes": 90,
+      "steps": [
+        "Open capstone/triage_starter.py and complete four TODOs: classify, route, status update, page",
+        "Route five tickets: REQUEST makes no model call; confidence below 0.7 goes to a person",
+        "For P1 tickets, run impact and next steps in parallel, then a status update loop of max 3 rounds",
+        "Page on-call only after a person approves; declining pages nobody",
+        "Run python check_capstone.py until it prints CHECKPOINT capstone 4/4 checks passed"
+      ],
+      "debrief": "Rubric: 20 points, including a 2-minute walk-through of your design; pass mark 14",
+      "notes": "Allow 60 to 90 minutes. The five tickets are INC-101 to INC-105; the two P1s are the checkout API outage and the phishing incident. The rubric gives 5 points for routing, 3 for parallel work, 4 for the quality loop, 4 for safety and 4 for the walk-through. Stuck learners can compare with triage_solution.py or run check_capstone.py --solution."
+    },
+    {
+      "type": "table",
+      "kicker": "CHEAT SHEET",
+      "title": "API Settings That Matter in 2026",
+      "headers": [
+        "Do",
+        "Don't (HTTP 400 on 5.5)"
+      ],
+      "rows": [
+        [
+          "Control depth with output_config.effort",
+          "temperature, top_p, top_k"
+        ],
+        [
+          "Leave thinking adaptive (the default)",
+          "thinking disabled, or budget_tokens"
+        ],
+        [
+          "tool_choice auto with a clear prompt",
+          "tool_choice of any or a named tool"
+        ],
+        [
+          "Put the instruction in the user turn",
+          "Prefill the assistant's reply"
+        ],
+        [
+          "additionalProperties false + required",
+          "Loose schemas with structured output"
+        ]
+      ],
+      "notes": "These are the settings from Agentic_Patterns_Cheat_Sheet.md; the 'don't' column returns HTTP 400 on Sonnet 5.5 and Opus 5.5, and the labs avoid all of them. Remind learners to check stop_reason every time: tool_use, end_turn, max_tokens or refusal. Keep max_tokens at 1,500 or more because thinking counts toward it. Hand out the one-page cheat sheet with its guardrails checklist. Spend about 3 minutes."
+    },
+    {
+      "type": "closing",
+      "title": "Start Simple, Climb Slowly",
+      "text": "Use the simplest pattern that works, add a step only when you can name what it fixes, and put every check you can in code.",
+      "next": "Next: Module 9 · Enterprise Integration & Deployment",
+      "notes": "Ask the course debrief question: which architectural decision from this module are you most likely to get wrong on a real project, and what would help you catch it? Collect CHECKPOINT lines and quiz scores (pass mark 6 of 8). Spend about 5 minutes."
+    }
+  ]
+}

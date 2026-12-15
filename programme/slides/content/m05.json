@@ -1,0 +1,458 @@
+{
+  "module": 5,
+  "deckTitle": "RAG & KNOWLEDGE ARCHITECTURE",
+  "deckSubtitle": "Chunking, Embeddings, Hybrid Retrieval & Grounded Answers",
+  "audience": "MODULE 5  ·  FOR ENGINEERS & ARCHITECTS",
+  "coverIcons": [
+    {
+      "label": "Chunking",
+      "icon": "layers"
+    },
+    {
+      "label": "Embeddings",
+      "icon": "brain"
+    },
+    {
+      "label": "Hybrid",
+      "icon": "split"
+    },
+    {
+      "label": "Citations",
+      "icon": "document"
+    }
+  ],
+  "footer": "RAG & Knowledge Architecture",
+  "slides": [
+    {
+      "type": "objectives",
+      "title": "What You Will Be Able to Do",
+      "items": [
+        "Chunk a document with contextual headers and justify the chunk size",
+        "Explain and compute embedding similarity",
+        "Compare BM25 and embeddings on the same queries and explain the difference",
+        "Build hybrid retrieval with rank fusion and grounded answers with citations",
+        "Measure retrieval quality with a retrieval eval"
+      ],
+      "notes": "Read the five objectives aloud and point out that each one maps to a lab: 2.1/2.2, 3.1/3.2, 4.1/4.2, 5.1 and 6.1 plus the Python lab05 files. The last two objectives are assessed through Lab 6.1: a grounded answer with citations and a retrieval eval the learner can explain. Spend about 2 minutes."
+    },
+    {
+      "type": "agenda",
+      "title": "Today's Agenda",
+      "items": [
+        {
+          "label": "Introduction\nto RAG",
+          "icon": "book"
+        },
+        {
+          "label": "Chunking",
+          "icon": "layers"
+        },
+        {
+          "label": "Embeddings &\nVector Search",
+          "icon": "brain"
+        },
+        {
+          "label": "BM25 & Hybrid\nRetrieval",
+          "icon": "split"
+        },
+        {
+          "label": "Multi-Index\nPipelines",
+          "icon": "network"
+        },
+        {
+          "label": "End-to-End RAG\n& Eval",
+          "icon": "target"
+        }
+      ],
+      "callout": "4 hours with a 15-minute break. Core labs need little or no code; stretch labs are real Python scripts.",
+      "notes": "Walk through the timetable from the module README: introduction at 0:00, chunking at 0:20, embeddings at 0:55, break at 1:30, BM25 and hybrid at 1:45, multi-index pipelines at 2:15, end-to-end RAG at 2:45 and the eval debrief at 3:30. Explain the legend: green labs are core reasoning and prediction exercises, blue labs are stretch Python scripts. Prerequisites are Modules 1, 3 and 4, Python, and a Voyage AI key for the embedding stretch labs. Spend about 3 minutes."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 1",
+      "title": "Introduction to RAG",
+      "subtitle": "Stop pasting contract text by hand: find it automatically",
+      "icon": "book",
+      "notes": "Introduce the running scenario: every earlier module pasted contract text into prompts by hand, and today we build a system that finds the right contract automatically. All labs use the same 5 course contracts, small enough to check by hand whether retrieval works. This part is a 10-minute reading with no lab."
+    },
+    {
+      "type": "flow",
+      "kicker": "PART 1 · WHAT RAG IS",
+      "title": "Retrieve, Augment, Generate",
+      "steps": [
+        {
+          "label": "Retrieve",
+          "text": "Find the documents or chunks relevant to the question",
+          "icon": "search"
+        },
+        {
+          "label": "Augment",
+          "text": "Insert what you found into the prompt as context",
+          "icon": "layers"
+        },
+        {
+          "label": "Generate",
+          "text": "Claude answers from that context instead of its own memory",
+          "icon": "message"
+        }
+      ],
+      "callout": "Chunk and index once, offline. Every query then searches the indexes, fuses the results and generates a grounded answer.",
+      "notes": "Define RAG as three steps in order: retrieve, augment, generate. Use the pipeline diagram from the guide if you have it on screen: indexing into vector and lexical indexes happens once offline, then each query searches both, fuses with RRF and generates. Spend about 3 minutes."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 1 · WHY RAG",
+      "title": "Why RAG When the Context Window Is Huge",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Cost",
+          "body": "Re-sending the whole knowledge base on every question is wasteful when only a handful of documents are ever relevant to it.",
+          "icon": "coins"
+        },
+        {
+          "heading": "Scale",
+          "body": "A 200K-token context window sounds enormous until the knowledge base is thousands of documents, not 5 contracts.",
+          "icon": "database"
+        },
+        {
+          "heading": "Precision",
+          "body": "Irrelevant context does not just cost tokens: it can dilute answer quality, the same way a vague prompt does.",
+          "icon": "target"
+        }
+      ],
+      "notes": "Learners often ask why RAG is needed when Claude can read so much at once. Give the three reasons from the guide: cost, scale and precision. Then pose the check-your-understanding question: with 10,000 contracts, which of the three steps would break first if skipped, and which would degrade silently until someone gets a wrong answer? Spend about 4 minutes."
+    },
+    {
+      "type": "stats",
+      "kicker": "PART 1 · CONTEXTUAL RETRIEVAL, SEPT 2024",
+      "title": "Retrieval Failure Rate, Layer by Layer",
+      "stats": [
+        {
+          "value": "5.7%",
+          "label": "Traditional chunking + embeddings alone"
+        },
+        {
+          "value": "3.7%",
+          "label": "Contextual embeddings (35% reduction)"
+        },
+        {
+          "value": "2.9%",
+          "label": "Plus contextual BM25 (49% reduction)"
+        },
+        {
+          "value": "1.9%",
+          "label": "Plus reranking (67% reduction from baseline)"
+        }
+      ],
+      "callout": "The module follows the same order: chunking, embeddings, BM25, combining them, reranking.",
+      "notes": "These figures come from Anthropic's Contextual Retrieval research published in September 2024, measured on a real benchmark. Stress that each lab today is one layer of this published result. Spend about 3 minutes."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 2",
+      "title": "Text Chunking Strategies",
+      "subtitle": "Split documents into focused, self-describing pieces",
+      "icon": "layers",
+      "notes": "Chunking runs from 0:20 to 0:55. Core Lab 2.1 is by hand; stretch Lab 2.2 uses Claude to write a context header for a chunk."
+    },
+    {
+      "type": "compare",
+      "kicker": "PART 2 · CHUNKING",
+      "title": "Naive vs Contextual Chunking",
+      "left": {
+        "heading": "Naive chunking",
+        "body": "Cut every N characters. Fast, but it can slice a contract mid-sentence, like ripping pages out of a book at random. A chunk that just says \"$63,000/year\" is useless on its own.",
+        "footnote": "Read alone, a naive chunk may not even say which vendor it is about."
+      },
+      "right": {
+        "heading": "Boundary-aware + context",
+        "body": "Cut on natural boundaries (paragraphs, clauses, sections), then prepend a short LLM-generated summary of where the chunk sits: \"This is the annual value from the Nimbus Cloud Services contract: $63,000/year\".",
+        "footnote": "The contextualized chunk, not the bare fragment, is what gets embedded and indexed."
+      },
+      "notes": "Contrast the two approaches using the guide's own example. Contextual chunking is Anthropic's technique from the reading: before indexing, prepend a short summary that situates the chunk in the whole document. Spend about 4 minutes."
+    },
+    {
+      "type": "code",
+      "kicker": "LAB 2.2 · STRETCH",
+      "title": "Ask Claude to Contextualize a Chunk",
+      "language": "python",
+      "code": "response = client.messages.create(\n    model=\"claude-sonnet-5-5\",\n    max_tokens=100,\n    messages=[{\n        \"role\": \"user\",\n        \"content\": (\n            f\"Full document:\\n{full_contract}\\n\\n\"\n            f\"Chunk to contextualize:\\n{bare_chunk}\\n\\n\"\n            \"Write a one-sentence context (50-100 tokens) that situates \"\n            \"this chunk within the document. Prepend it to the chunk. \"\n            \"Output only the final contextualized chunk, nothing else.\"\n        ),\n    }],\n)",
+      "caption": "From contextual_chunk.py: Claude sees the full contract plus one bare chunk and returns the chunk with a context sentence prepended.",
+      "notes": "Walk through the prompt: the full document, the bare renewal-terms chunk, and the instruction to write a one-sentence context and prepend it. The script prints the first text block of the response. Point out that this contextualized version is what a real pipeline embeds. Spend about 3 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 2.1 + 2.2",
+      "title": "Chunk One Contract, Then Add Context",
+      "objective": "See why a bare chunk fails retrieval, then fix it with a Claude-generated context header",
+      "minutes": 25,
+      "steps": [
+        "Core (10 min): take the Nimbus Cloud Services contract text",
+        "Chunk it naively into 3 roughly equal pieces by character count",
+        "Chunk it again by field: vendor/reference, renewal terms, value/contact",
+        "Find a naive chunk that, read alone, does not say which vendor it is about",
+        "Stretch (15 min): save and run contextual_chunk.py; compare bare vs contextualized chunk"
+      ],
+      "debrief": "The vendor-less naive chunk is exactly the failure mode contextual chunking exists to fix.",
+      "notes": "Give 10 minutes for the core hand exercise and 15 for the stretch script. Stretch learners need the same Console and API setup as Modules 3 and 4. Debrief by asking someone to read out a naive chunk that has lost its vendor."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 3",
+      "title": "Embeddings & Vector Search",
+      "subtitle": "Rank chunks by meaning, not shared words",
+      "icon": "brain",
+      "notes": "This part runs from 0:55 to 1:30, before the break. Stretch Lab 3.2 needs a Voyage AI key: pip install voyageai rank_bm25 numpy and set VOYAGE_API_KEY."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 3 · EMBEDDINGS",
+      "title": "How Vector Search Works",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Embedding",
+          "body": "A vector of numbers for a piece of text; similar meanings land close together even with no shared words.",
+          "icon": "brain"
+        },
+        {
+          "heading": "Voyage AI",
+          "body": "Anthropic has no embedding model of its own. Voyage AI is the recommended provider: a second account and key.",
+          "icon": "key"
+        },
+        {
+          "heading": "Cosine similarity",
+          "body": "Measures how close two vectors are: the standard way to rank which documents best match a query.",
+          "icon": "gauge"
+        },
+        {
+          "heading": "Index once, query often",
+          "body": "Embed every chunk ahead of time. At query time embed only the query and compare it to each stored vector.",
+          "icon": "database"
+        }
+      ],
+      "notes": "Cover the four ideas. Note that Voyage AI is a separate company, acquired by MongoDB, not Anthropic, so learners need a second account and API key, the same pattern as the claude.ai and Console split from Module 3. Spend about 5 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 3.1 + 3.2",
+      "title": "Predict, Then Rank with Real Embeddings",
+      "objective": "Predict which contract a semantic query should find, then confirm it with cosine similarity",
+      "minutes": 26,
+      "steps": [
+        "Core (8 min): read the query \"Which vendor helps keep our systems safe from attackers?\"",
+        "From the 5 contract descriptions, predict which one a good semantic search should return",
+        "Stretch (18 min): save embed_search.py, embed the 5 descriptions with voyage-4",
+        "Embed the query with input_type=\"query\" and rank by cosine similarity",
+        "If voyage-4 is not recognised, check dashboard.voyageai.com for the current model"
+      ],
+      "debrief": "Did BrightPath Security Solutions come top, though \"attackers\" and \"safe\" never appear in its text?",
+      "notes": "Ask learners to hold on to their Lab 3.1 prediction because Lab 4.1 will show what keyword search does with the same query. Documents are embedded with input_type document and the query with input_type query. Model names in this space change quickly, so have learners check the Voyage dashboard if voyage-4 errors."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 4",
+      "title": "BM25 & Hybrid Retrieval",
+      "subtitle": "Exact terms and meaning: you need both",
+      "icon": "split",
+      "notes": "After the break, 1:45 to 2:15. Core Lab 4.1 is a prediction; stretch Lab 4.2 runs BM25 with rank_bm25."
+    },
+    {
+      "type": "table",
+      "kicker": "PART 4 · LEXICAL VS SEMANTIC",
+      "title": "Two Queries, Three Approaches",
+      "headers": [
+        "Approach",
+        "Query A: NCS-2025-0142",
+        "Query B: paraphrase"
+      ],
+      "rows": [
+        [
+          "BM25 (keywords)",
+          "Nimbus first, ~2.2 vs ~0.18-0.19",
+          "All zeros: no signal at all"
+        ],
+        [
+          "Embeddings (meaning)",
+          "Can blur exact identifiers",
+          "Catches meaning: BrightPath"
+        ],
+        [
+          "Hybrid (RRF fusion)",
+          "Catches it",
+          "Catches it"
+        ]
+      ],
+      "notes": "BM25 scores documents by exact word matches, weighting rare words more. It nails exact identifiers like contract numbers but has nothing to work with when there is zero word overlap, which is a starker failure than a wrong answer. Embeddings are the opposite tool. Hybrid retrieval, running both and combining, is what Anthropic's research showed works best in production. Spend about 4 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 4.1 + 4.2",
+      "title": "Predict, Then Run BM25 for Real",
+      "objective": "Show where keyword search wins and where it gives no signal at all",
+      "minutes": 23,
+      "steps": [
+        "Core (8 min): Query A is \"NCS-2025-0142\", Nimbus's contract reference",
+        "Query B is the Lab 3.1 paraphrase about keeping systems safe from attackers",
+        "Predict which query BM25 handles well and which it fails on completely",
+        "Stretch (15 min): save and run bm25_search.py with BM25Okapi",
+        "Check: Query A ranks Nimbus first (~2.2); Query B returns all zeros"
+      ],
+      "debrief": "BM25 had no signal for Query B. That is exactly the gap Lab 3.2's embeddings filled.",
+      "notes": "The script tokenizes with a regex that keeps letters and digits and strips punctuation, so the contract reference still matches. Use the verified result in the guide to check learners' output: Query A gives Nimbus about 2.2 and the rest about 0.18 to 0.19; Query B gives all zeros with no differentiation."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 5",
+      "title": "Multi-Index RAG Pipelines",
+      "subtitle": "Two indexes, one fused ranking, one grounded answer",
+      "icon": "network",
+      "notes": "2:15 to 2:45. Lab 5.1 is a stretch lab that combines Labs 3.2 and 4.2 with RRF and sends the winner to Claude."
+    },
+    {
+      "type": "flow",
+      "kicker": "PART 5 · PRODUCTION PIPELINE",
+      "title": "From Two Indexes to a Grounded Answer",
+      "steps": [
+        {
+          "label": "Retrieve top-N",
+          "text": "Query the vector index and the lexical (BM25) index",
+          "icon": "search"
+        },
+        {
+          "label": "Fuse with RRF",
+          "text": "Combine by rank position, not raw scores",
+          "icon": "split"
+        },
+        {
+          "label": "Rerank (optional)",
+          "text": "Re-order the fused top results",
+          "icon": "repeat"
+        },
+        {
+          "label": "Top-K to Claude",
+          "text": "Pass the final chunks to Claude as context",
+          "icon": "layers"
+        },
+        {
+          "label": "Grounded answer",
+          "text": "Claude generates the answer from that context",
+          "icon": "check"
+        }
+      ],
+      "callout": "Cosine similarity and BM25 scores are not on the same scale, so RRF merges by rank position instead.",
+      "notes": "A production system rarely relies on one index. Explain why raw scores cannot be compared and why Reciprocal Rank Fusion uses rank positions. The last step closes the loop back to Generation from the Part 1 reading. Spend about 4 minutes."
+    },
+    {
+      "type": "code",
+      "kicker": "PART 5 · RECIPROCAL RANK FUSION",
+      "title": "RRF in Six Lines",
+      "language": "python",
+      "code": "def reciprocal_rank_fusion(rankings, k=60):\n    scores = {}\n    for ranking in rankings:\n        for rank, doc in enumerate(ranking, start=1):\n            scores[doc] = scores.get(doc, 0) + 1 / (k + rank)\n    return sorted(scores.items(), key=lambda x: -x[1])\n\nfused = reciprocal_rank_fusion([bm25_ranking, embed_ranking])",
+      "caption": "From hybrid_rag.py: each list adds 1/(k + rank) for every document, so documents ranked high in either list rise to the top.",
+      "notes": "Trace one example by hand: a document ranked first in one list gets 1/61, second gets 1/62, and the two contributions add up. The same function, with k=60, is in lab05_hybrid_search.py in the Python labs. Spend about 3 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 5.1 · STRETCH",
+      "title": "Fuse BM25 + Embeddings, Then Ask Claude",
+      "objective": "Build the full Retrieve, Augment, Generate loop with RRF and a grounded Claude answer",
+      "minutes": 25,
+      "steps": [
+        "Save hybrid_rag.py: BM25 ranking, Voyage embedding ranking, then RRF with k=60",
+        "Pass the top fused contract to claude-sonnet-5-5 as context",
+        "Instruct it to answer using only the context provided",
+        "Run it and read the fused ranking first, then Claude's answer",
+        "Rerun with \"NCS-2025-0142\" as the query and compare the fused ranking"
+      ],
+      "debrief": "RRF does not invent signal: it combines only what each method actually contributed.",
+      "notes": "For the paraphrase query BM25 returns all zeros, so the guide expects the fused ranking to track the embeddings ranking closely. Debrief question: for a query with heavy exact-term overlap, how would the fused ranking differ, and in which direction? Lab 5.1 is listed as an assessment for the hybrid retrieval objective."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 6 · MEASURING RETRIEVAL",
+      "title": "Grounded Answers You Can Check",
+      "tone": "teal",
+      "cards": [
+        {
+          "heading": "Recall@3",
+          "body": "Did the top 3 retrieved chunks include the vendor each eval question needs?",
+          "icon": "target"
+        },
+        {
+          "heading": "Answerable from text",
+          "body": "Does the retrieved chunk itself say which vendor it is about? Without headers this drops to 0/6.",
+          "icon": "document"
+        },
+        {
+          "heading": "Citations",
+          "body": "Every claim in the answer should trace back to a retrieved chunk.",
+          "icon": "check"
+        },
+        {
+          "heading": "Unanswerable questions",
+          "body": "Add a question the documents cannot answer and decide what the system should do.",
+          "icon": "warning"
+        }
+      ],
+      "notes": "Lab 6.1 moves from one-line summaries to the real contract .docx files from Session 2. Introduce the two eval numbers the script prints, recall@3 and answerable from chunk text, and explain that retrieval can still hit while answerable drops when chunks lose their context headers. Spend about 4 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 6.1",
+      "title": "End-to-End RAG on the Real Contract Files",
+      "objective": "Measure retrieval on your own data, then produce a grounded answer with citations",
+      "minutes": 35,
+      "steps": [
+        "Run python lab05_rag_end_to_end.py --eval and note recall@3 and answerable",
+        "Set CONTEXT_HEADERS = False and rerun: retrieval still hits, answerable drops to 0/6",
+        "Set VOYAGE_API_KEY and rerun for hybrid retrieval (BM25 + embeddings with RRF)",
+        "Run --ask \"Which contracts must be cancelled before September?\" and read the citations",
+        "Add two questions to EVAL_SET, including one the documents cannot answer"
+      ],
+      "debrief": "Is every claim traceable to a chunk? What should the system do with the unanswerable question?",
+      "notes": "This is the assessed lab: a grounded answer with citations and a retrieval eval the learner can explain. The eval runs with no key; --ask runs live or offline with --mock. Leave the last 30 minutes of the module, from 3:30, for eval results and debrief."
+    },
+    {
+      "type": "rows",
+      "kicker": "KEY TAKEAWAYS",
+      "title": "RAG Cheat Sheet",
+      "rows": [
+        {
+          "label": "Chunk with context",
+          "text": "Split on natural boundaries and prepend a header saying where each chunk comes from",
+          "icon": "layers"
+        },
+        {
+          "label": "Embeddings",
+          "text": "Catch meaning and paraphrase; Voyage AI is the recommended provider",
+          "icon": "brain"
+        },
+        {
+          "label": "BM25",
+          "text": "Catches exact terms like contract numbers; gives no signal with zero word overlap",
+          "icon": "search"
+        },
+        {
+          "label": "Hybrid + RRF",
+          "text": "Run both indexes and fuse by rank position, then pass the top chunks to Claude",
+          "icon": "split"
+        },
+        {
+          "label": "Measure it",
+          "text": "Track recall@k and answerability, and check that every claim has a citation",
+          "icon": "gauge"
+        }
+      ],
+      "notes": "Recap the module in five lines and link each line back to its lab. Ask learners which layer they would add first to a retrieval system at their own organisation. Spend about 3 minutes."
+    },
+    {
+      "type": "closing",
+      "title": "Retrieve, Then Prove It",
+      "text": "Never ship a RAG system without a retrieval eval: measure recall and answerability, and make every answer cite its chunks.",
+      "next": "Next: Module 6 · Model Context Protocol",
+      "notes": "Close with the single commitment: measure retrieval before trusting answers. Point learners to the Python lab05 files to rerun at home with --mock. Preview Module 6 on the Model Context Protocol."
+    }
+  ]
+}

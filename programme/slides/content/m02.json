@@ -1,0 +1,519 @@
+{
+  "module": 2,
+  "deckTitle": "CLAUDE PLATFORM MASTERY",
+  "deckSubtitle": "Chat, Cowork, Code, Projects, Skills & Research",
+  "audience": "MODULE 2  ·  FOR EVERYONE ON THE PROGRAMME",
+  "coverIcons": [
+    {
+      "label": "Chat",
+      "icon": "message"
+    },
+    {
+      "label": "Cowork",
+      "icon": "folder"
+    },
+    {
+      "label": "Code",
+      "icon": "code"
+    },
+    {
+      "label": "Research",
+      "icon": "search"
+    }
+  ],
+  "footer": "Claude Platform Mastery",
+  "slides": [
+    {
+      "type": "objectives",
+      "title": "What You Will Be Able to Do",
+      "items": [
+        "Choose between Chat, Cowork and Code for a task and justify the choice",
+        "Set up a Project with knowledge and instructions, and produce and iterate an Artifact",
+        "Trigger and explain a Skill",
+        "Use enterprise search and Research mode, and steer research towards trusted sources",
+        "Configure standing context: global instructions, Cowork projects and plugins",
+        "Supervise a browser or Office task and decide where a human must check the result"
+      ],
+      "notes": "Open with the 'first day' story: at 9am Claude is a text box, by 5pm it is working across your files, tools, browser and Office apps. Read the six objectives and say each part of today is one capability upgrade in that story. Point out that the core labs are assessed by trainer sign-off. Spend about 3 minutes here."
+    },
+    {
+      "type": "agenda",
+      "title": "Today's Route Through the Platform",
+      "items": [
+        {
+          "label": "First\nConversations",
+          "icon": "message"
+        },
+        {
+          "label": "Chat, Cowork\n& Code",
+          "icon": "monitor"
+        },
+        {
+          "label": "Projects, Artifacts\n& Skills",
+          "icon": "folder"
+        },
+        {
+          "label": "Enterprise Search\n& Research",
+          "icon": "search"
+        },
+        {
+          "label": "Cowork Standing\nContext",
+          "icon": "settings"
+        },
+        {
+          "label": "Chrome &\nMicrosoft 365",
+          "icon": "globe"
+        }
+      ],
+      "callout": "5 hours · 12 core labs and 6 stretch labs · Assessed by trainer sign-off of the core labs",
+      "notes": "Walk through the six parts and their start times: 0:00, 0:30, 1:10, a break at 2:00, then 2:15, 2:50 and 3:30, with practice on a learner's own task and a debrief from 4:10. Explain that everyone does the Core labs first and fast finishers move on to Stretch labs instead of waiting. Stretch labs are optional, not a second required pass. Spend about 2 minutes."
+    },
+    {
+      "type": "table",
+      "kicker": "BEFORE YOU START",
+      "title": "Check Access 48 Hours Before Class",
+      "headers": [
+        "Feature",
+        "Plan",
+        "Status to verify"
+      ],
+      "rows": [
+        [
+          "Cowork (desktop)",
+          "Pro, Max, Team, Enterprise",
+          "Available on the desktop app"
+        ],
+        [
+          "Code tab (desktop)",
+          "Pro, Max, Team, Enterprise",
+          "Still rolling out, may not appear for everyone"
+        ],
+        [
+          "Projects, Artifacts, Skills",
+          "Free and above",
+          "Generally available; admin may need to enable Skills"
+        ],
+        [
+          "Enterprise Search",
+          "Team, Enterprise",
+          "An org Owner must complete setup first"
+        ],
+        [
+          "Research mode",
+          "Pro, Max, Team, Enterprise",
+          "Needs web search turned on"
+        ],
+        [
+          "Claude in Chrome",
+          "Pro, Max, Team, Enterprise",
+          "Beta, Chrome and Chromium browsers only"
+        ]
+      ],
+      "notes": "Plan gating is the biggest risk to this session, so run this checklist 48 hours before class and again on the morning. Also check Cowork on web and mobile (beta), Cowork plugins (owners can restrict them) and the Microsoft 365 add-ins (Outlook still in beta, Office agents setting for cross-app work). Tell learners up front that a missing tab is expected, not their mistake: they flag it and move to the next lab. Anything not available becomes a trainer-led demo. Spend about 3 minutes."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 1 · FIRST CONVERSATIONS",
+      "title": "What Makes a First Conversation Go Well",
+      "tone": "teal",
+      "cards": [
+        {
+          "heading": "Describe the outcome",
+          "body": "Say what you want to get, not just the topic. Goal, Context, Constraints and Format still apply.",
+          "icon": "target"
+        },
+        {
+          "heading": "Iterate, do not restart",
+          "body": "If the answer is close, tell Claude exactly what to change. No need to re-explain the whole task.",
+          "icon": "repeat"
+        },
+        {
+          "heading": "Give real material",
+          "body": "Paste the actual email, error or draft. Concrete context beats a description of context.",
+          "icon": "document"
+        },
+        {
+          "heading": "Upload files",
+          "body": "Claude reads documents, spreadsheets, images and PDFs you upload, so answers rest on your real data.",
+          "icon": "folder"
+        }
+      ],
+      "callout": "What is new today is where you can point Claude, not how you talk to it.",
+      "notes": "Claude keeps the full context of the current conversation, but a new chat starts fresh unless you use a Project or the memory and chat search feature. Link each card back to Module 1: describing the outcome is Description, and the callout is the bridge sentence to read verbatim. Keep it short, about 5 minutes, because the labs carry this part."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 1.1 TO 1.3",
+      "title": "First Conversations and Uploads",
+      "objective": "Iterate a real answer over three messages, then compare a file-grounded answer with a generic one.",
+      "minutes": 18,
+      "steps": [
+        "Lab 1.1: ask for a factual status update on a project two weeks late because of a vendor delay.",
+        "Iterate twice: make it concise with a revised delivery date, then make the tone more confident.",
+        "Lab 1.2: upload IT_Expenses_Sample.xlsx and ask which three expense categories grew fastest.",
+        "Ask the same question without the file and compare the grounded answer with the generic guess.",
+        "Stretch, Lab 1.3: in a new chat, ask Claude to pull up an earlier chat and add a rollback section."
+      ],
+      "debrief": "Did you start with a full Goal, Context, Constraints, Format prompt, or refine a plain question?",
+      "notes": "Lab 1.1 takes 10 minutes and Lab 1.2 takes 8; Lab 1.3 is a 7-minute stretch. Learners can use their own real task or the example prompts in the guide. In Lab 1.3, if Claude finds the wrong chat, they should be more specific about which conversation they mean. In the debrief, accept both styles of first message as valid and ask which felt more natural."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 2",
+      "title": "Claude Desktop: Chat, Cowork, Code",
+      "subtitle": "One app, three modes, and how to route a task",
+      "icon": "monitor",
+      "notes": "This part runs from 0:30 to 1:10. Say that choosing between Chat and Cowork is Delegation from Module 1, applied to tools. The most common inefficiency for new users is defaulting to Chat for everything."
+    },
+    {
+      "type": "table",
+      "kicker": "PART 2 · CHOOSING A MODE",
+      "title": "Which Mode, When?",
+      "headers": [
+        "",
+        "Chat",
+        "Cowork",
+        "Code"
+      ],
+      "rows": [
+        [
+          "Best for",
+          "Quick exchanges, drafting, learning through dialogue",
+          "Research, analysis, file organization, deliverables",
+          "Writing, testing and deploying software"
+        ],
+        [
+          "Runs where",
+          "In the conversation",
+          "Contained workspace on your machine",
+          "Directly in your project or repo"
+        ],
+        [
+          "Engine",
+          "Optimized for fast back-and-forth",
+          "Claude Code engine, sustains longer tasks",
+          "Claude Code engine, sustains longer tasks"
+        ],
+        [
+          "Extras",
+          "Quick entry, screenshots, dictation (Mac)",
+          "Folder access, scheduled tasks, plugins",
+          "Ask, Code and Plan modes; Local or Remote"
+        ]
+      ],
+      "notes": "The desktop app has three tabs: Chat, Cowork and Code. On the latest versions Chat and Cowork share one sidebar and you switch between them from the message box, while Code keeps its own area. Where Chat answers a question, Cowork does a job: it reads a folder you share, saves finished work back, can run scheduled tasks, and cannot reach outside the folders you share. Cowork is a research preview, so expect it to change. Spend about 8 minutes."
+    },
+    {
+      "type": "rows",
+      "kicker": "PART 2 · THE CODE TAB",
+      "title": "Code Tab: Control How Much Claude Does Alone",
+      "rows": [
+        {
+          "label": "Ask mode",
+          "text": "Proposes every change and waits for your approval. Lab 2.3 uses this mode.",
+          "icon": "check"
+        },
+        {
+          "label": "Code mode",
+          "text": "Applies file changes automatically, but checks before running terminal commands.",
+          "icon": "code"
+        },
+        {
+          "label": "Plan mode",
+          "text": "Lays out the full approach before touching anything, with a viewer to review the plan.",
+          "icon": "route"
+        },
+        {
+          "label": "Local",
+          "text": "Works on a folder on your machine, including running a dev server you can preview.",
+          "icon": "monitor"
+        },
+        {
+          "label": "Remote",
+          "text": "Works in a cloud environment linked to a GitHub repo; sessions continue if you close the app.",
+          "icon": "cloud"
+        }
+      ],
+      "notes": "Present the three modes as a dial for how much Claude does unsupervised. Clear up the naming confusion: Claude Code is Anthropic's tool and Visual Studio Code is a separate Microsoft product, and the lab needs only the Code tab in Claude Desktop. The Code tab needs a paid plan and is still rolling out, so check access before promising hands-on. Spend about 5 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 2.1 TO 2.3",
+      "title": "Route the Task, Then Run It",
+      "objective": "Pick Chat, Cowork or Code for four tasks, justify each, then test the choice on real files.",
+      "minutes": 22,
+      "steps": [
+        "Lab 2.1 (pairs): for each of the four task cards, choose Chat, Cowork or Code and write one sentence why.",
+        "Save the five sample contract files into a folder named Contracts on your computer.",
+        "Lab 2.2: ask Chat which contracts auto-renew within 60 days of August 1, 2026. Notice it asks you to paste.",
+        "Run the same request in Cowork on the folder. Check: only one contract auto-renews in that window.",
+        "Stretch, Lab 2.3: in the Code tab (Local, Ask mode), fix the failing test, review the diff, then run pytest -v."
+      ],
+      "debrief": "Which task, run in the wrong mode, would have wasted the most time?",
+      "notes": "Lab 2.1 takes 12 minutes in pairs and Lab 2.2 takes 10; Lab 2.3 is a 15-minute stretch. For the 90-day expiry task in Lab 2.1, the answer is 3 of the 5 contracts. In Lab 2.2, Chat cannot read the folder and that is the point; ask what Cowork did that Chat could not, such as reading the folder, saving a summary file or showing a plan. In Lab 2.3, Windows users may need Git for Windows, and they must verify the fix themselves with pytest -v rather than trust a 'fixed' message."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 3",
+      "title": "Projects, Artifacts & Skills",
+      "subtitle": "Persistent context, side-by-side output, reusable workflows",
+      "icon": "layers",
+      "notes": "This part runs from 1:10 to 2:00, followed by the break. Do the one-time setup check before Labs 3.2 and 3.3, because a disabled setting is the most common reason those labs seem broken."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 3 · THREE BUILDING BLOCKS",
+      "title": "Project, Artifact, Skill",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Project",
+          "body": "A dedicated space with instructions and files, so every chat inside it already knows your context. Settings are global; a Project is scoped to one area of work.",
+          "icon": "folder"
+        },
+        {
+          "heading": "Artifact",
+          "body": "Substantial output such as code, a document, a diagram or an interactive tool opens in its own panel. Ask for a change and Claude updates it in place.",
+          "icon": "document"
+        },
+        {
+          "heading": "Skill",
+          "body": "Packaged instructions, optionally with scripts, loaded only when relevant. Built-in Skills cover Excel, Word, PowerPoint and PDF; custom Skills hold your conventions.",
+          "icon": "puzzle"
+        }
+      ],
+      "callout": "Setup check: Settings > Capabilities > \"Code execution and file creation\" must be ON, or Artifacts and Skills will not work.",
+      "notes": "Projects solve the cold-start problem of re-explaining your context in every new chat. Artifacts give IT staff a larger, reviewable code window than chat text. Skills use progressive disclosure, loading only when relevant, and Team or Enterprise admins can provision them organization-wide; if a team repeats a task with the same conventions, that is a Skill candidate. On Team and Enterprise, the admin sets the capability toggle in Organization settings. Spend about 8 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 3.1",
+      "title": "Build Your Project",
+      "objective": "Create a Project with instructions and a file, then confirm answers reflect your own context.",
+      "minutes": 15,
+      "steps": [
+        "Sidebar > Projects > + New project. Name it Q3 Infrastructure Review and add a one-line description.",
+        "On a Team or Enterprise plan, choose Keep it private, then click Create project.",
+        "Set project instructions: assume non-technical stakeholders, avoid jargon, add a one-line \"so what\".",
+        "Add IT_Expenses_Sample.xlsx or a real file using the + in the project knowledge panel.",
+        "Start a new chat in the Project and ask for the two biggest infrastructure risks this quarter."
+      ],
+      "debrief": "Generic answer? The fix is almost always your instructions or an unfinished upload, not Claude.",
+      "notes": "In a browser, learners can go straight to claude.ai/projects. Files are processed in the background and do not need re-uploading in later chats in the same Project. Treat a generic answer as the first Discernment check of the day; it is usually a vague instruction rather than Claude not working."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 3.2 AND 3.3",
+      "title": "Iterate an Artifact, Trigger a Skill",
+      "objective": "Watch an Artifact update in place, then see a built-in Skill load without being named.",
+      "minutes": 12,
+      "steps": [
+        "Lab 3.2: ask for an interactive monthly cloud hosting cost calculator and watch the Artifact panel open.",
+        "In the same chat, add an on-demand vs. reserved toggle. The same panel updates to a new version.",
+        "Find copy, download and publish in the lower-right corner of the Artifact window.",
+        "Stretch, Lab 3.3: upload the project timeline and ask for a polished PowerPoint, one slide per phase.",
+        "Optional: summarize the five contracts, upload contract-review.skill, ask again and compare the structure."
+      ],
+      "debrief": "Which phrase in your request triggered the Skill: PowerPoint, polished, or one slide per phase?",
+      "notes": "Lab 3.2 is 12 minutes; Lab 3.3 is a 12-minute stretch. Stress that iterating keeps one panel with a new version instead of opening a second one. For Lab 3.3, learners confirm Skills under Customize > Skills, where the built-in examples are on by default, and they never need to say 'use the PowerPoint skill'. In the custom Skill step, the point is that the same question gives a consistently structured answer once the Skill is loaded."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 4",
+      "title": "Enterprise Search & Research",
+      "subtitle": "Search what your org knows, or go and find out",
+      "icon": "search",
+      "notes": "This part runs from 2:15 to 2:50, after the break. The practical rule is already-known versus needs-discovery."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 4 · CONNECTED KNOWLEDGE",
+      "title": "Two Ways to Find an Answer",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Connectors",
+          "body": "Link Claude to tools such as Google Drive, Slack or Jira. Desktop connectors reach local tools; remote connectors reach cloud services from any surface.",
+          "icon": "plug"
+        },
+        {
+          "heading": "Enterprise Search",
+          "body": "A pre-configured \"Ask [Your Org]\" project for Team and Enterprise. An org Owner connects documents, chat and ideally email; you ask one question across all of them.",
+          "icon": "building"
+        },
+        {
+          "heading": "Research mode",
+          "body": "For open-ended questions that need multiple searches building on each other, across the web and connected tools. Needs web search on and uses more of your usage.",
+          "icon": "search"
+        }
+      ],
+      "callout": "Rule of thumb: if the answer already lives in your org's tools, use Enterprise Search. If it needs discovery, use Research.",
+      "notes": "Connectors are the plumbing under both features. Enterprise Search setup is admin-driven and cannot be done live in a few minutes, so it must be finished before class. Research is switched on from the chat interface and can be steered, for example 'pull relevant context from' a named source. Warn that Research uses more of the usage allocation, so do not run it on every question by habit. Spend about 8 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 4.1 TO 4.3",
+      "title": "Ask Your Org, Then Research the World",
+      "objective": "Query company knowledge across tools, run a Research query, and verify one citation.",
+      "minutes": 22,
+      "steps": [
+        "Lab 4.1: in Ask [Your Org], ask how to request a vendor security review and who approved the last one.",
+        "Check the answer uses more than one source and each claim traces back. Not set up? Watch the demo.",
+        "Lab 4.2: confirm web search is on, turn on Research, and ask about securing multi-tenant Kubernetes.",
+        "Watch what it checks along the way, then open one citation and confirm it says what Claude claims.",
+        "Stretch, Lab 4.3: steer it to the official Kubernetes documentation, not only third-party blog posts."
+      ],
+      "debrief": "Would Enterprise Search have answered faster if the information already lived in your org's tools?",
+      "notes": "Lab 4.1 takes 10 minutes and Lab 4.2 takes 12; Lab 4.3 is an 8-minute stretch. If Enterprise Search is not set up, demo Lab 4.1 live and move learners on to Lab 4.2. Checking a citation is the same verification habit as Module 1's Discernment, applied to a built-in research tool. In Lab 4.3, point out how much one targeted nudge improves the answer."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 5",
+      "title": "Cowork: Standing Context & Plugins",
+      "subtitle": "So Cowork does not start from zero every session",
+      "icon": "settings",
+      "notes": "This part runs from 2:50 to 3:30. Two layers of standing context are easy to confuse: global instructions and Cowork Projects."
+    },
+    {
+      "type": "rows",
+      "kicker": "PART 5 · STANDING CONTEXT",
+      "title": "Give Cowork Context That Lasts",
+      "rows": [
+        {
+          "label": "Global instructions",
+          "text": "Set once in Settings > Cowork. Applies to every Cowork session: role, tone, output format.",
+          "icon": "settings"
+        },
+        {
+          "label": "Cowork Projects",
+          "text": "Folder, instructions and memory for one area of work. Desktop-only, stored locally, not shareable.",
+          "icon": "folder"
+        },
+        {
+          "label": "Plugins",
+          "text": "Bundle skills, connectors and sub-agents for a role. Org owners can curate a plugin marketplace.",
+          "icon": "package"
+        },
+        {
+          "label": "Team sharing",
+          "text": "Share outputs you have verified yourself. Project folders, instructions and memory stay local.",
+          "icon": "users"
+        }
+      ],
+      "notes": "Memory in a Cowork Project means Claude remembers past tasks within that Project, which fixes 'Cowork forgot everything from last time'. Cowork Projects have no cloud sync and cannot currently be shared with teammates, and Cowork history is stored locally. A plugin turns generic Cowork into Cowork configured for your team. Before sharing anything Cowork produced, ask the Deployment Diligence question from Module 1: have you verified it yourself? Spend about 8 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 5.1 TO 5.3",
+      "title": "Set Up Your Standing Context",
+      "objective": "Write global instructions, build a Cowork Project on the contracts, and test its memory.",
+      "minutes": 22,
+      "steps": [
+        "Lab 5.1: in Settings > Cowork > Global instructions, state your role, tone and a summary-first rule.",
+        "Lab 5.2: create a Cowork Project on the Contracts folder; assume today's date is August 1, 2026.",
+        "Ask which contracts need cancellation notice within 30 days. Check: exactly two of the five.",
+        "Later, ask for a cancellation email for each one flagged. Does it recall the list unprompted?",
+        "Stretch, Lab 5.3: install a plugin for your role, run a search task, then compare without it."
+      ],
+      "debrief": "What context did you repeat constantly before today that a Project or global instructions now hold?",
+      "notes": "Lab 5.1 takes 10 minutes and Lab 5.2 takes 12; Lab 5.3 is an 8-minute stretch. After Lab 5.1, learners run a quick task to see whether the output reflects their instructions. In Lab 5.2, the follow-up referencing the earlier list without re-explanation is memory working. Plugins only appear if the organization allows them."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 6",
+      "title": "Claude in Chrome & Microsoft 365",
+      "subtitle": "Supervising an agent that takes real actions",
+      "icon": "shield",
+      "notes": "This part runs from 3:30 to 4:10 and is the safety-critical part of the day, so do not rush it. Approving what Claude does in a browser is Discernment and Diligence applied somewhere new."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART 6 · AGENTS THAT ACT",
+      "title": "Work in the Browser and in Office",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Claude in Chrome",
+          "body": "Reads, clicks and navigates sites from a side panel. Save a working prompt as a shortcut, even scheduled.",
+          "icon": "globe"
+        },
+        {
+          "heading": "Chrome safety rules",
+          "body": "Beta. Avoid payments, passwords and sensitive data. Use a separate profile. Review before you approve.",
+          "icon": "warning"
+        },
+        {
+          "heading": "Microsoft 365 add-ins",
+          "body": "Word: tracked changes. Excel: real formulas. PowerPoint: your template. Outlook (beta): you click send.",
+          "icon": "document"
+        },
+        {
+          "heading": "Cross-app work",
+          "body": "Build a slide from an open Excel workbook, no copy-paste. Activate each add-in at least once first.",
+          "icon": "split"
+        }
+      ],
+      "callout": "Discernment becomes reviewing an action before you approve it. Diligence means owning what the agent did under your login.",
+      "notes": "Claude in Chrome has classifiers screening for prompt injection, but Anthropic says it is still a research preview with real risk. You can pre-approve routine actions for trusted workflows, and Claude still stops before irreversible ones such as completing a purchase. In Excel, Claude tracks every cell it changes; in PowerPoint it produces native, editable charts. For Team and Enterprise, an org owner may need to enable the cross-app Office agents setting. Spend about 8 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LABS 6.1 TO 6.3",
+      "title": "Supervised Browser Task and One Office Edit",
+      "objective": "Run a low-stakes browser task under supervision and check one Office edit properly.",
+      "minutes": 22,
+      "steps": [
+        "Lab 6.1: confirm Claude in Chrome is approved, then pull standard-tier pricing from three competitor pages.",
+        "Read every proposed action before approving it. Save the prompt as a shortcut once it works.",
+        "Lab 6.2: in Word, Excel or PowerPoint, make one small edit, such as an Excel 90-day end-date flag.",
+        "Check properly: read the tracked change in Word; inspect the formula in Excel, not just the value.",
+        "Stretch, Lab 6.3: pull Q3 revenue by region from Excel into a new \"Regional Performance\" slide."
+      ],
+      "debrief": "Was there a moment you almost approved something without really reading it?",
+      "notes": "Lab 6.1 takes 12 minutes and Lab 6.2 takes 10; Lab 6.3 is an 8-minute stretch. Reading actions before approving is the whole point of Lab 6.1. In Lab 6.3, learners confirm the slide appeared without any manual copy and paste. In the debrief, ask for honest answers and link them to the automation-bias lesson from Module 1, then ask whether tracked changes and visible formulas increased trust."
+    },
+    {
+      "type": "table",
+      "kicker": "KEY TAKEAWAYS",
+      "title": "Quick Reference: Which Tool, When",
+      "headers": [
+        "You want to",
+        "Reach for"
+      ],
+      "rows": [
+        [
+          "Ask a quick question or draft something short",
+          "Chat"
+        ],
+        [
+          "Produce a finished deliverable or run work on a schedule",
+          "Cowork"
+        ],
+        [
+          "Write, test or deploy code in a real project",
+          "Code"
+        ],
+        [
+          "Keep context, review output, standardize a workflow",
+          "Project, Artifact, Skill"
+        ],
+        [
+          "Search what your company knows, or investigate the web",
+          "Enterprise Search, Research mode"
+        ],
+        [
+          "Act in your browser or inside Word, Excel, PowerPoint",
+          "Claude in Chrome, Microsoft 365"
+        ]
+      ],
+      "notes": "Use this as the recap and leave it on screen during the practice block from 4:10, where learners apply one tool to a task of their own. Add the rows not shown: global instructions or a Cowork Project for permanent context, and a plugin to configure Cowork for a role. Remind them to approve every action in Claude in Chrome."
+    },
+    {
+      "type": "closing",
+      "title": "One Tool This Week",
+      "text": "Pick one of these tools and use it on real work this week. Not all of them, just one: that is the one that sticks.",
+      "next": "Next: Module 3 · Prompt Engineering & Evaluation",
+      "notes": "End with the story payoff, not a feature recap: this morning Claude was a text box, now it reads your files, searches company tools, runs scheduled work and edits documents where you already work. None of it required becoming technical, only knowing which tool to reach for. Ask each learner to name the one tool they will use this week, then close the debrief."
+    }
+  ]
+}

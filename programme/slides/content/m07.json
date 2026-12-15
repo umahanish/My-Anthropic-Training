@@ -1,0 +1,467 @@
+{
+  "module": 7,
+  "deckTitle": "CLAUDE CODE & TOOLCHAINS",
+  "deckSubtitle": "Agent loop, plan mode, CLAUDE.md, skills, MCP, hooks & SDK",
+  "audience": "MODULE 7  ·  FOR DEVELOPERS, SYSADMINS & ARCHITECTS",
+  "coverIcons": [
+    {
+      "label": "Agent loop",
+      "icon": "repeat"
+    },
+    {
+      "label": "Plan mode",
+      "icon": "route"
+    },
+    {
+      "label": "Hooks",
+      "icon": "shield"
+    },
+    {
+      "label": "MCP & SDK",
+      "icon": "plug"
+    }
+  ],
+  "footer": "Claude Code & Toolchains",
+  "slides": [
+    {
+      "type": "objectives",
+      "title": "What You Will Be Able to Do",
+      "items": [
+        "Use the explore, plan, code, commit workflow on a real codebase and undo safely",
+        "Write and maintain CLAUDE.md and path-scoped rules, and manage context",
+        "Build a subagent, a skill and a hook, and connect an MCP server",
+        "Tell advisory controls from enforced ones and choose the right one",
+        "Automate with the Agent SDK and GitHub Actions"
+      ],
+      "notes": "Read the five outcomes aloud and tell learners each one is assessed by a lab: Labs 1 and 2 for the workflow, 3.1, 3.2 and 8.1 for memory and rules, 4.1 to 6.1 for extensions, 8.2 for advisory versus enforced, and the stretch Labs 6.2 and 6.3 for automation. Reading simple Python and using a terminal is enough; no prior Claude Code experience is assumed. Spend about one minute here."
+    },
+    {
+      "type": "agenda",
+      "title": "Today's Learning Path",
+      "items": [
+        {
+          "label": "A. Concepts\n30 min",
+          "icon": "brain"
+        },
+        {
+          "label": "B. Labs 0 to 6\n3 hours",
+          "icon": "lab"
+        },
+        {
+          "label": "C. Labs 7 to 9\n1.5 hours",
+          "icon": "hammer"
+        },
+        {
+          "label": "D. Capstone\n60 to 90 min",
+          "icon": "rocket"
+        }
+      ],
+      "callout": "One full day, about 6 hours. After each lab, python check_lab.py N gives PASS or tells you what to fix",
+      "notes": "Walk through the four parts: concepts with diagrams and a quiz, Labs 0 to 6 one tool at a time, Labs 7 to 9 combining the tools, then a capstone on your own repository. Every lab runs in the learner's own copy of a small contract-register project with one deliberate bug. The half-day version is Part A, Labs 0 to 3, Lab 6.1 with 8.2, and Lab 9 as homework. Make sure everyone has run Lab 0 and claude --version before you start: fix logins now, not mid-lab."
+    },
+    {
+      "type": "section",
+      "kicker": "PART A",
+      "title": "Concepts: How the Agent Works",
+      "subtitle": "Agent loop, permission modes, context, the .claude/ toolkit",
+      "icon": "brain",
+      "notes": "Part A takes about 30 minutes plus a 10-minute quiz. Open with the 5-minute live demo from the trainer guide: run report.py on 2026-08-01, point at Helix Backup Co, ask Claude in manual mode to fix it and prove it, narrate the loop, then /rewind so students can find the bug themselves."
+    },
+    {
+      "type": "compare",
+      "kicker": "PART A · CHAT VERSUS AGENT",
+      "title": "Same Model, Different Job",
+      "left": {
+        "heading": "Chat window",
+        "body": "You copy code in, Claude answers, you paste it back and you run the tests yourself. Like a colleague on the phone.",
+        "footnote": "How you worked in Modules 1 to 3"
+      },
+      "right": {
+        "heading": "Claude Code",
+        "body": "You state the goal. Claude reads the files, edits them and runs the tests inside your project, and you review the diff. The same colleague at your keyboard, asking before anything risky.",
+        "footnote": "A separate install from claude.ai and the Console"
+      },
+      "notes": "Contrast the copy-paste chat workflow with an agent that sits inside the project. Stress that the model is the same; what changes is that Claude does the reading, editing and testing while the learner watches and decides. Use the IT analogy: phone call versus sitting at your keyboard. About two minutes."
+    },
+    {
+      "type": "flow",
+      "kicker": "PART A · THE AGENT LOOP",
+      "title": "Gather Context, Act, Verify, Repeat",
+      "steps": [
+        {
+          "label": "Gather context",
+          "text": "Finds and reads the files that matter: Read, Grep, Glob, Explore",
+          "icon": "search"
+        },
+        {
+          "label": "Take action",
+          "text": "Changes files or runs commands: Edit, Write, Bash or PowerShell",
+          "icon": "wrench"
+        },
+        {
+          "label": "Verify",
+          "text": "Runs the check and reads the result, such as python -m pytest -q",
+          "icon": "check"
+        },
+        {
+          "label": "Repeat",
+          "text": "Loops until the job is done, asking you before risky steps",
+          "icon": "repeat"
+        }
+      ],
+      "callout": "The most useful thing you can give Claude is a check it can run. Without one, you become the test suite.",
+      "notes": "Every request runs this loop until the job is done. Point out the tool names learners will see in the transcript; on Windows without Git for Windows, Claude Code uses PowerShell instead of Bash. Ask the quiz question early: when Claude says all tests pass, what should you ask for? The evidence, meaning the command it ran and its output. About three minutes."
+    },
+    {
+      "type": "table",
+      "kicker": "PART A · WHO IS IN CONTROL",
+      "title": "Permission Modes: How Much Claude May Do",
+      "headers": [
+        "Mode",
+        "Claude asks before",
+        "Use for"
+      ],
+      "rows": [
+        [
+          "plan",
+          "It can't change anything until you approve",
+          "Unfamiliar code, big changes"
+        ],
+        [
+          "manual (default)",
+          "Every edit and command",
+          "Learning, sensitive repos"
+        ],
+        [
+          "acceptEdits",
+          "Most commands; edits and simple file commands go ahead",
+          "Trusted refactors you review with /diff"
+        ],
+        [
+          "auto",
+          "Nothing; a safety check approves or blocks",
+          "Everyday work, where available"
+        ],
+        [
+          "dontAsk",
+          "Nothing; anything not pre-allowed is refused",
+          "Scripts and CI"
+        ],
+        [
+          "bypassPermissions",
+          "Nothing at all",
+          "Throwaway containers only"
+        ]
+      ],
+      "notes": "In a terminal, current versions start in auto mode where it is available, so learners won't see many approvals; the labs therefore start with claude --permission-mode manual. Shift+Tab cycles modes, Esc interrupts Claude at any time, and /rewind or Esc twice on an empty prompt undoes Claude's file edits. Deny rules in settings.json block in every mode. Decide in advance whether your class may use auto mode. About three minutes."
+    },
+    {
+      "type": "cards",
+      "kicker": "PART A · CONTEXT",
+      "title": "Context Is the Resource You Manage",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "/context",
+          "body": "Shows the usage grid and what is loaded. Use it when Claude seems to be forgetting things.",
+          "icon": "gauge"
+        },
+        {
+          "heading": "/compact [focus]",
+          "body": "Summarises the conversation to free space. Use it on a long task that stays on the same topic.",
+          "icon": "layers"
+        },
+        {
+          "heading": "/clear",
+          "body": "Starts a fresh conversation. Use it for a new, unrelated task, and between labs.",
+          "icon": "repeat"
+        },
+        {
+          "heading": "Subagent",
+          "body": "Does the reading in its own context and hands back only a summary. Use it for big searches and reviews.",
+          "icon": "bot"
+        }
+      ],
+      "callout": "Everything goes in the context window: CLAUDE.md, the tool and skill list, every file read and every command output.",
+      "notes": "Explain the context window as Claude's working memory for a session; when it fills up, older detail gets summarised. The pie chart in the concepts page is illustrative: conversation and tool output usually dominate. Quiz link: /compact keeps going with a summary, /clear starts over, and a subagent that reads 30 files returns only its final summary. About three minutes."
+    },
+    {
+      "type": "table",
+      "kicker": "PART A · THE .claude/ TOOLKIT",
+      "title": "What Goes Where",
+      "headers": [
+        "You want",
+        "Put it in",
+        "Loaded"
+      ],
+      "rows": [
+        [
+          "Facts for every session",
+          "CLAUDE.md (under 200 lines)",
+          "Session start"
+        ],
+        [
+          "Rules for some files only",
+          ".claude/rules/x.md with paths:",
+          "When Claude touches a match"
+        ],
+        [
+          "A procedure or know-how",
+          ".claude/skills/x/SKILL.md",
+          "When relevant, or /x"
+        ],
+        [
+          "A specialist with its own context",
+          ".claude/agents/x.md",
+          "When delegated"
+        ],
+        [
+          "Tools from another system",
+          ".mcp.json (claude mcp add --scope project)",
+          "Session start, after approval"
+        ],
+        [
+          "Something that must or must never happen",
+          "Hook or permission rule in .claude/settings.json",
+          "Always: enforced"
+        ]
+      ],
+      "notes": "This is the map for the rest of the day: each row is built in a lab. A command only you start is a skill with disable-model-invocation: true, built in Lab 7. Ask the quiz question: where would a 40-line vendor contract checklist you only need now and then go? A skill, because CLAUDE.md loads every session and costs context every time. About three minutes."
+    },
+    {
+      "type": "compare",
+      "kicker": "PART A · THE MOST IMPORTANT IDEA",
+      "title": "Advisory Versus Enforced Controls",
+      "left": {
+        "heading": "Advisory: read by model",
+        "body": "CLAUDE.md, rules and skills are read by the model. It nearly always follows them, but nothing guarantees it. Use them for preferences and judgement calls.",
+        "footnote": "CLAUDE.md says never edit the test files, and Claude edits one anyway"
+      },
+      "right": {
+        "heading": "Enforced: run by harness",
+        "body": "Hooks and permission rules are run by Claude Code itself, every time. A PreToolUse hook that exits with code 2 blocks the tool call and tells Claude why. Use them for anything that must never, or always, happen.",
+        "footnote": "Add tests, CI and server-side branch protection for real guarantees"
+      },
+      "notes": "Spend time here: this distinction runs through Labs 6 and 8 and the capstone. Walk the sequence diagram: Claude asks to edit a test file, the harness sends the PreToolUse event to protect_tests.py, the script exits 2 with a reason, the call is blocked, and Claude fixes the code instead. Then run quiz A with hands up per question. About four minutes plus the quiz."
+    },
+    {
+      "type": "section",
+      "kicker": "PART B",
+      "title": "Labs 0 to 6: One Tool at a Time",
+      "subtitle": "Setup, plan mode, CLAUDE.md, subagents, skills, MCP, hooks",
+      "icon": "lab",
+      "notes": "Part B is about three hours of hands-on work. Every lab ends with a checkpoint: python check_lab.py N from the course folder, with --path if the lab project lives elsewhere. Core labs are for everyone; stretch labs are for fast finishers."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 0 AND LAB 1",
+      "title": "Set Up, First Prompt, Undo",
+      "objective": "Install Claude Code, fix the planted day-count bug with approvals, then undo the fix with /rewind",
+      "minutes": 35,
+      "steps": [
+        "Run python setup_lab.py, install requirements, then python -m pytest -q: expect 1 failed, 4 passed",
+        "Install with the claude.ai script (or WinGet or Homebrew), check claude --version, log in, run /status",
+        "Start claude --permission-mode manual and ask why report.py flags Helix Backup Co on 2026-08-01",
+        "Ask it to fix the bug and run the tests, read each prompt, approve: expect 5 passed; check_lab.py 1",
+        "Run /rewind (or Esc twice), restore code: the bug is back with 1 failed, 4 passed, ready for Lab 2"
+      ],
+      "debrief": "Rewind only undoes edits made with Claude's file tools. Shell-command changes and your own edits need Git.",
+      "notes": "Lab 0 is 10 minutes and Lab 1 is 25. The key moment is Lab 1.2 step 4: let learners see Claude ask before it edits and before it runs the tests. The expected diff removes the minus one from days_until. If a learner says it never asked them anything, the session started in auto mode. Homebrew and WinGet installs don't update themselves; claude doctor checks the install."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 2",
+      "title": "Explore, Plan, Code, Commit",
+      "objective": "Fix the bug again in plan mode: read-only exploration, a plan you edit, then a commit",
+      "minutes": 25,
+      "steps": [
+        "Start in manual mode, then Shift+Tab until the status bar shows plan mode on (or start with /plan)",
+        "Explore: ask Claude to read the code and the test and explain why one test fails, changing nothing",
+        "Plan: ask for the exact line change and its effects; press Ctrl+G and add a line to the plan",
+        "Implement with manual edit approval: expect 5 passed and a report listing 2 contracts",
+        "Commit with a descriptive message and run check_lab.py 2. Stretch 2.2: iterate on a plan, don't build it"
+      ],
+      "debrief": "Shift+Tab at the plan approval prompt approves the plan. Press Esc first to leave plan mode without approving.",
+      "notes": "Plan mode keeps Claude read-only until you approve a written plan, which stops it solving the wrong problem. Use it when scope is unclear, several files change or you don't know the code; skip it for a one-line fix. After the fix the report shows Nimbus at 30 days and Orbit at 45 days. If Lab 2 has nothing to fix, the learner skipped the rewind: python setup_lab.py --force, then redo Lab 1.2."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 3",
+      "title": "CLAUDE.md, Context and Code Review",
+      "objective": "Generate a CLAUDE.md, add facts Claude can't discover, then watch context use and review a diff",
+      "minutes": 25,
+      "steps": [
+        "Run /init, then add a Workflow section: always run python -m pytest -q, and the notice-day rule",
+        "Run /context all and find CLAUDE.md under Memory files; /memory opens it for editing later",
+        "Run /context, ask for type hints and docstrings in report.py, then /diff and /code-review",
+        "Run /compact Focus on the report.py changes, then /context: usage drops, CLAUDE.md is still listed",
+        "Commit, run check_lab.py 3, then /clear before the next lab"
+      ],
+      "debrief": "Keep CLAUDE.md under 200 lines. A reviewer that always finds something is a reviewer you can't trust.",
+      "notes": "CLAUDE.md is project memory read at the start of every session; longer files cost context and are followed less reliably. /code-review runs a fresh reviewer that hasn't seen the conversation; /review is the same command, high looks harder and --fix applies findings. Show /context on the projector. CLAUDE.md survives compaction because it is re-read from disk."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 4 AND LAB 5",
+      "title": "Subagents, Skills and MCP Servers",
+      "objective": "Add a read-only reviewer subagent, a contract-review skill and your Module 6 MCP server",
+      "minutes": 45,
+      "steps": [
+        "Ask Claude to write .claude/agents/code-reviewer.md: tools Read, Grep, Glob, Bash; model sonnet",
+        "Restart claude, ask the code-reviewer subagent to review contract_alerts.py; run check_lab.py 4",
+        "Create .claude/skills/contract-review/SKILL.md, check /skills, try /contract-review and a plain prompt",
+        "claude mcp add --scope project contracts -- <venv python> <full path to contract_server.py>",
+        "Start claude, approve the project server, check /mcp, ask for the Nimbus Cloud Services status",
+        "Approve the mcp__contracts__check_contract_status call, then run check_lab.py 5"
+      ],
+      "debrief": "The description field is how Claude decides when to delegate or pick a skill, so make it say when.",
+      "notes": "Lab 4 is 20 minutes and Lab 5 is 25. A subagent reads in its own context and returns a summary; the /agents command now only reminds you to ask Claude to write the file. New agents load at session start, so restart claude. Lab 5.2 needs the Module 6 venv with FastMCP; pair learners who don't have it. Project servers need approval once because anyone can commit a .mcp.json; a failed server is usually the wrong Python or a relative path."
+    },
+    {
+      "type": "code",
+      "kicker": "LAB 6.1 · HOOKS",
+      "title": "A PreToolUse Hook That Blocks an Edit",
+      "language": "python",
+      "code": "import json\nimport sys\n\nPROTECTED = \"tests/test_contract_alerts.py\"\n\nevent = json.load(sys.stdin)\nfile_path = event.get(\"tool_input\", {}).get(\"file_path\", \"\")\nfile_path = file_path.replace(\"\\\\\", \"/\")  # Windows paths use \\\n\nif file_path.endswith(PROTECTED):\n    print(\"Blocked: don't edit the test file. Fix the bug in \"\n          \"contract_alerts.py instead.\", file=sys.stderr)\n    sys.exit(2)\nsys.exit(0)",
+      "caption": "Exit 0 lets the call go ahead. Exit 2 blocks it and shows stderr to Claude. Any other code is a non-blocking error.",
+      "notes": "This is .claude/hooks/protect_tests.py, lightly wrapped to fit the slide. Python works on Windows, macOS and Linux and needs no jq. The script reads the event as JSON on stdin and checks tool_input.file_path. Point at the backslash replacement: without it the hook blocks on a Mac but not on Windows, and check_lab.py 6 tests exactly that. About two minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 6.1",
+      "title": "Block Edits to the Test File",
+      "objective": "Turn a request not to edit the tests into a rule that Claude Code enforces on every call",
+      "minutes": 15,
+      "steps": [
+        "Save the hook script as .claude/hooks/protect_tests.py",
+        "In .claude/settings.json add a PreToolUse hook: matcher Edit|Write, command python, script path in args",
+        "Pipe a fake event into the script before you trust it: expect the Blocked message and exit 2",
+        "Run claude doctor (no Invalid settings), start claude and check /hooks lists your hook",
+        "Ask Claude to change the expected value in test_days_until_basic to 9: the edit is blocked",
+        "Run check_lab.py 6: it also feeds the hook a Windows-style path"
+      ],
+      "debrief": "Hook never fires? Check /hooks, restart claude after editing settings, and use claude --debug for a log.",
+      "notes": "Teach this together with Lab 8.2 after lunch, framed as asked versus stopped. With args, Claude Code runs python directly with no shell, so spaces in the path are safe; use py, python3 or a full path if python isn't on PATH. When blocked, Claude shows the reason and offers to fix contract_alerts.py instead."
+    },
+    {
+      "type": "code",
+      "kicker": "LAB 6.2 AND 6.3 · STRETCH",
+      "title": "The Same Agent Loop From Python",
+      "language": "python",
+      "code": "from claude_agent_sdk import ClaudeAgentOptions, query\n\noptions = ClaudeAgentOptions(\n    cwd=str(lab),\n    allowed_tools=[\"Read\", \"Edit\", \"Glob\", \"Grep\", \"Bash\"],\n    permission_mode=\"acceptEdits\",   # file edits are approved without asking\n    max_turns=max_turns,\n    max_budget_usd=budget,\n)\n\nasync for message in query(prompt=PROMPT, options=options):\n    line = describe(message)\n    if line:\n        print(line)",
+      "caption": "sdk_demo.py: --dry-run needs no API key; a real run is capped at 15 turns and US$0.50. Lab 6.3 adds @claude on GitHub PRs.",
+      "notes": "Trimmed from sdk_demo.py. Install claude-agent-sdk and set ANTHROPIC_API_KEY; the SDK does not read .env files. Run it against a fresh copy made with setup_lab.py --dest ~/sdk-lab and expect [tool] Read, Edit and Bash lines, then a Done line with turns and cost. Lab 6.3 needs a GitHub repository the learner administers: run /install-github-app, open a pull request and comment @claude summarize this diff. Ask where they would use this at work."
+    },
+    {
+      "type": "section",
+      "kicker": "PART C",
+      "title": "Projects: Combine the Tools",
+      "subtitle": "Labs 7 to 9: /fix-bug, rules and deny rules, spec to TDD",
+      "icon": "hammer",
+      "notes": "Part C is about 1.5 hours. Fast finishers do Labs 7 and 9; others pick Lab 9. Lab 8 pairs naturally with the hooks lab."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 7 · PROJECT",
+      "title": "Build Your Own /fix-bug Command",
+      "objective": "Turn a test-first bug-fix procedure into a skill only you can start, taking $ARGUMENTS",
+      "minutes": 25,
+      "steps": [
+        "Create .claude/skills/fix-bug/SKILL.md with argument-hint and disable-model-invocation: true",
+        "Body: find the cause, write a failing test, make the smallest fix, run pytest until green, commit",
+        "Plant a bug: in contracts.py read notice_days from annual_cost; the report now lists all six",
+        "Run /fix-bug with the symptom: expect a new failing test, a one-line fix, passed output, a commit",
+        "Run /context, then /compact Focus on the bug fix, drop the exploration, then /context; check_lab.py 7"
+      ],
+      "debrief": "Custom commands are skills. Old .claude/commands files still work, but use skills for new work.",
+      "notes": "disable-model-invocation: true means only the user can start the skill by typing /fix-bug, and $ARGUMENTS becomes whatever follows the name. The symptom to pass is that the report lists all six contracts on 2026-08-01 when only Nimbus and Orbit are inside their notice window. If a new skill isn't found, /reload-skills picks it up. Ask what survived the compaction."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 8",
+      "title": "Rules and Enforced Policy",
+      "objective": "Scope a rule to test files only, then compare a CLAUDE.md line with a deny rule",
+      "minutes": 20,
+      "steps": [
+        "Create .claude/rules/testing.md with paths: **/test_*.py and three rules for writing tests",
+        "Run /clear and /context all: the rule is not loaded; ask for a new test, check again: now it is",
+        "Add Never run git push. to CLAUDE.md, and a deny rule for Bash(git push *) in settings.json",
+        "Restart claude and ask it to push: Claude Code refuses before the command runs",
+        "Run check_lab.py 8, then debrief in pairs"
+      ],
+      "debrief": "The CLAUDE.md line asked; the deny rule stopped it. But git -C . push origin main slips past that pattern.",
+      "notes": "The **/ prefix matters because the tests live in tests/ and a bare pattern is relative to the project root; a rule that never loads usually has that mistake. The lab repo has no remote, so nothing could be pushed anyway. Use the debrief: a deny rule on a shell command is a strong speed bump, not a wall. Real guarantees need a PreToolUse hook that inspects the command, the sandbox and server-side branch protection."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 9 · PROJECT",
+      "title": "Spec, Then TDD, Then Review",
+      "objective": "Build an expiring-contracts function from an interview-written SPEC.md, tests first, then review",
+      "minutes": 40,
+      "steps": [
+        "Ask Claude to interview you with the AskUserQuestion tool about edge cases, then write SPEC.md",
+        "Run /clear, or exit and restart claude, for a fresh session",
+        "Read SPEC.md, write failing tests for every behaviour, show them failing, implement until they pass",
+        "Ask a subagent to review the diff against SPEC.md: correctness gaps only, skip style",
+        "Commit (and open a PR if you have a remote); run check_lab.py 9, then check_lab.py all"
+      ],
+      "debrief": "Compare with one vague chat prompt on day one: at which of the five steps would it have gone wrong?",
+      "notes": "Expect interview questions such as whether a contract ending today counts, how results are sorted and what a negative N means. Skip style matters because a reviewer asked for problems always finds some. A worked example of the files from Labs 3 to 9 is in the solution folder; encourage learners to try first. A student at 9 of 9 on check_lab.py all has done every lab."
+    },
+    {
+      "type": "lab",
+      "kicker": "PART D · CAPSTONE",
+      "title": "Set Up Claude Code for Your Own Repo",
+      "objective": "Set up a repo so a new colleague gets good, safe results tomorrow, and prove one enforced control",
+      "steps": [
+        "Learn the repo in plan mode and note what Claude gets wrong: that is what CLAUDE.md must say",
+        "Run /init, cut CLAUDE.md to under 200 lines, and add one path-scoped rule",
+        "Add one skill the team would use weekly and one read-only subagent",
+        "Add a hook and deny rules; test a block and an allow case, including a Windows-style path",
+        "Write CAPSTONE.md, run check_capstone.py (expect 5/5 must-haves), then a 5-minute demo"
+      ],
+      "debrief": "Rubric: 20 points across five areas; 14 or more is a pass. Use a copy or branch with no real secrets.",
+      "notes": "The capstone runs 60 to 90 minutes in pairs, or as homework. The five rubric areas are CLAUDE.md and rules, skill, subagent, enforcement and judgement, each scored 0, 2 or 4. If learners can't use work code, they can use the lab repo or Python-Labs-2026. Close with the discussion: who should review changes to a shared settings.json or .mcp.json, given they run code and grant tools on every developer's machine?"
+    },
+    {
+      "type": "rows",
+      "kicker": "CHEAT SHEET",
+      "title": "Habits That Pay Off",
+      "rows": [
+        {
+          "label": "Give it a check",
+          "text": "A test, a command or expected output, so Claude can verify its own work",
+          "icon": "check"
+        },
+        {
+          "label": "Plan when unsure",
+          "text": "Plan mode for unclear scope or several files; skip it for a one-line fix",
+          "icon": "route"
+        },
+        {
+          "label": "Clear and delegate",
+          "text": "/clear between unrelated tasks; use subagents for big searches",
+          "icon": "layers"
+        },
+        {
+          "label": "Asked versus stopped",
+          "text": "Advisory (CLAUDE.md, rules) asks. Enforced (hooks, deny rules, branch protection) stops.",
+          "icon": "shield"
+        },
+        {
+          "label": "Review the diff",
+          "text": "Claude's work is a draft until you've read it; check /diff before you commit",
+          "icon": "eye"
+        }
+      ],
+      "notes": "Point learners to the one-page Claude_Code_Cheat_Sheet.md for commands, keys and the hook example. Use the remaining time for the discussion questions in the trainer guide, for example which tasks your team would run in plan mode, which in auto mode, and which never in bypass mode. About five minutes."
+    },
+    {
+      "type": "closing",
+      "title": "Asked Is Not Stopped",
+      "text": "Put preferences in CLAUDE.md and rules; put anything that must never happen in a hook, a deny rule or a server-side control.",
+      "next": "Next: Module 8 · Agentic Systems & Workflow Architecture",
+      "notes": "Ask each learner to name one control they will add to their own team's repository and whether it is advisory or enforced. Remind them that what they share through Git, such as settings.json and .mcp.json, runs on every developer's machine and needs review. Close in about two minutes."
+    }
+  ]
+}

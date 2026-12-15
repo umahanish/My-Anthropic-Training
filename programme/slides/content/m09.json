@@ -1,0 +1,526 @@
+{
+  "module": 9,
+  "deckTitle": "ENTERPRISE INTEGRATION",
+  "deckSubtitle": "Identity, Governance, Search, Skill Safety, Models & Rollout",
+  "audience": "MODULE 9  ·  FOR IT ADMINS, ARCHITECTS, SECURITY & TEAM LEADS",
+  "coverIcons": [
+    {
+      "label": "Identity",
+      "icon": "key"
+    },
+    {
+      "label": "Governance",
+      "icon": "users"
+    },
+    {
+      "label": "Search",
+      "icon": "search"
+    },
+    {
+      "label": "Rollout",
+      "icon": "rocket"
+    }
+  ],
+  "footer": "Enterprise Integration",
+  "slides": [
+    {
+      "type": "objectives",
+      "title": "What You Will Be Able to Do",
+      "items": [
+        "Choose a model per task using measured accuracy, latency and cost",
+        "Explain how enterprise search respects permissions",
+        "Review a skill or plugin before people install it",
+        "Design governance: who gets what, managed settings, SSO and data controls",
+        "Design and present a rollout plan"
+      ],
+      "notes": "Open by framing the day: this module is about organizational decisions, not prompts. Read the five outcomes and tell learners each one is proved by a lab, a workshop or the capstone. Spend about 2 minutes here."
+    },
+    {
+      "type": "agenda",
+      "title": "Today's Path",
+      "items": [
+        {
+          "label": "Surfaces &\nIdentity",
+          "icon": "building"
+        },
+        {
+          "label": "Model Choice\n& Cost",
+          "icon": "coins"
+        },
+        {
+          "label": "Governance &\nRoles",
+          "icon": "users"
+        },
+        {
+          "label": "Enterprise\nSearch",
+          "icon": "search"
+        },
+        {
+          "label": "Skill & Plugin\nSafety",
+          "icon": "shield"
+        },
+        {
+          "label": "Claude Code &\nRollout",
+          "icon": "rocket"
+        }
+      ],
+      "callout": "About 6 hours: concepts, five offline labs (no API key), workshops, case studies and a capstone plan",
+      "notes": "The module runs in four parts: concepts, labs, workshops and the capstone, and each workshop has a matching lab. Before moving on, have everyone run python labs/check.py lab1 --step 1; it should print [TODO], not an error. Allow 10 minutes for this setup check."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 1",
+      "title": "Surfaces, Identity & Models",
+      "subtitle": "Who is this person, and what does it cost?",
+      "icon": "building",
+      "notes": "Most enterprise questions are one of three: who is this person (identity), what may they do (governance), and what does it cost (models and spend). This part covers the first and the last. Draw the reference architecture on the whiteboard before showing the diagram."
+    },
+    {
+      "type": "table",
+      "kicker": "THE BIG PICTURE",
+      "title": "Three Surfaces, Three Admin Homes",
+      "headers": [
+        "Surface",
+        "Managed in",
+        "Main controls"
+      ],
+      "rows": [
+        [
+          "Claude apps (Team, Enterprise)",
+          "claude.ai Organization settings",
+          "Roles, groups, feature toggles, connectors, skills, spend"
+        ],
+        [
+          "Claude Code",
+          "Managed settings (MDM, system file, server)",
+          "Allowed models, permission rules, sign-in, minimum version"
+        ],
+        [
+          "Claude API (Console)",
+          "Console workspaces",
+          "Console roles, API keys, workspace limits"
+        ]
+      ],
+      "notes": "A company uses Claude in three ways, each with its own admin home. The apps cover chat, projects, Cowork and enterprise search; Claude Code is controlled by managed settings that IT deploys; the API is managed in Console workspaces by the platform team. The identity provider feeds the organization through SSO and SCIM. Spend about 5 minutes."
+    },
+    {
+      "type": "rows",
+      "kicker": "IDENTITY",
+      "title": "Who Is This Person?",
+      "rows": [
+        {
+          "label": "Verified domain",
+          "text": "Prove you own acme.com. It is needed before SSO.",
+          "icon": "check"
+        },
+        {
+          "label": "SSO",
+          "text": "SAML 2.0 or OIDC: people sign in through your identity provider, not a Claude password",
+          "icon": "key"
+        },
+        {
+          "label": "SCIM",
+          "text": "Your identity provider creates, updates and removes accounts and groups. Leavers lose access same day",
+          "icon": "repeat"
+        },
+        {
+          "label": "JIT provisioning",
+          "text": "An account is created at first SSO sign-in. Simpler than SCIM, but nothing removes leavers",
+          "icon": "users"
+        },
+        {
+          "label": "Domain claiming",
+          "text": "Optional and irreversible: accounts on your domain come under your org. Decide deliberately",
+          "icon": "warning"
+        }
+      ],
+      "notes": "Walk through the identity flow: HR adds a new hire, the identity provider creates the account by SCIM and puts it in a group, and the group's custom role decides features, connectors and spend. When the person leaves, SCIM deactivates the account. Stress that domain claiming cannot be undone, so it needs sign-off from legal and IT. Spend about 5 minutes."
+    },
+    {
+      "type": "table",
+      "kicker": "MODELS & COST",
+      "title": "Claude Models: Price and Use",
+      "headers": [
+        "Model",
+        "API $/MTok in / out",
+        "Use in apps and Code"
+      ],
+      "rows": [
+        [
+          "Claude Haiku 5.5",
+          "$0.10 / $0.50 ($0.50 / $2.50 over 100K)",
+          "Quick, simple tasks"
+        ],
+        [
+          "Claude Sonnet 5.5",
+          "$2 / $10",
+          "Bounded, well-defined tasks"
+        ],
+        [
+          "Claude Opus 5.5",
+          "$4 / $20",
+          "Start here for most coding and knowledge work"
+        ],
+        [
+          "Claude Fable 5.2",
+          "$8 / $40",
+          "Escalation for the hardest, longest problems"
+        ]
+      ],
+      "notes": "Two questions, two answers. In the apps and Claude Code, start with Opus and lower the effort before you switch to a smaller model; admins can limit models and cap effort per role. In the API you pay per token, so each route gets a measured choice: the cheapest model and effort that meets the accuracy bar. Prices were checked on 13 December 2026; batch is half price, and higher effort costs more because of thinking tokens. Check the pricing page before class."
+    },
+    {
+      "type": "lab",
+      "kicker": "WORKSHOP 1 + LAB 1",
+      "title": "Choose the Model with Data",
+      "objective": "Find the cheapest model and effort that meets each API route's accuracy bar",
+      "minutes": 45,
+      "steps": [
+        "Workshop (20 min, groups of 3): pick a model, effort and apps or API for six tasks, one-line reason each",
+        "Lab (25 min): run python check.py lab1 --step 1, then write cost_per_call in lab1_model_choice.py",
+        "Price Haiku 5.5 at its higher rate only for prompts over 100,000 tokens (use >, not >=)",
+        "Write monthly_cost (higher effort means more thinking tokens) and pick_config (cheapest that meets the bar)",
+        "Compare your policy, $345.62 a month, with everything on Opus at high effort, $2,278.40"
+      ],
+      "debrief": "Why does architecture_draft land on Opus at low effort, not Sonnet at high? What should board_memo_autosend do?",
+      "notes": "Run the workshop first for opinions, then the lab for data, and ask who changed their mind. Common sticking point: sorting by model name instead of monthly_cost. board_memo_autosend needs 99.9% and no configuration meets it, so the answer is a human approval step, not the best model. Allow about 50 minutes."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 2",
+      "title": "Governance: Who Gets What",
+      "subtitle": "Roles, ceilings, connectors and spend limits",
+      "icon": "users",
+      "notes": "This part answers what each person may do. Learners will write the console's rules as code in Lab 2. Show the governance layers diagram."
+    },
+    {
+      "type": "cards",
+      "kicker": "ROLES",
+      "title": "Built-in and Custom Roles",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Capabilities",
+          "body": "Features such as Claude Code, web search, enterprise search and Cowork",
+          "icon": "zap"
+        },
+        {
+          "heading": "Permissions",
+          "body": "Admin areas at No access, Can view or Can manage: Identity & Access, Billing, Libraries and more",
+          "icon": "lock"
+        },
+        {
+          "heading": "Connectors",
+          "body": "Per connector: Always allow, Always ask, Blocked or Custom",
+          "icon": "plug"
+        },
+        {
+          "heading": "Models",
+          "body": "Which models, effort caps and the default model",
+          "icon": "brain"
+        }
+      ],
+      "callout": "Built-in roles: User, Admin, Owner, Primary Owner. Custom roles (Enterprise) go on groups. Console API roles are separate.",
+      "notes": "claude.ai has four built-in roles; Enterprise adds custom roles under Organization settings > Roles, assigned to groups that SCIM can sync. A custom role has these four tabs; the full Permissions list is Identity & Access, Billing, Analytics, Privacy, User Management, Libraries and Directory. The Console has its own roles: User, Claude Code User, Developer, Billing and Admin, plus Workspace Limited Developer. Being an Owner in claude.ai gives nothing in the Console."
+    },
+    {
+      "type": "flow",
+      "kicker": "THE FIVE RULES",
+      "title": "Can This Member Use Feature X?",
+      "steps": [
+        {
+          "label": "Org toggle = ceiling",
+          "text": "Off for the org means off for everyone",
+          "icon": "lock"
+        },
+        {
+          "label": "Built-in roles inherit",
+          "text": "Built-in roles get every org feature; custom-role members do not",
+          "icon": "users"
+        },
+        {
+          "label": "Grants add up",
+          "text": "A union: one custom role cannot take away what another grants",
+          "icon": "layers"
+        },
+        {
+          "label": "Connectors",
+          "text": "Most permissive grant applies, capped by the org connector policy",
+          "icon": "plug"
+        },
+        {
+          "label": "Spend",
+          "text": "Own limit beats group limit, up or down; org limit is the hard ceiling",
+          "icon": "coins"
+        }
+      ],
+      "callout": "Traps: two groups give both roles' grants. Keep Identity & Access = Can manage for Owners. No limit set means uncapped.",
+      "notes": "Go through the rules in order; Lab 2 builds exactly these. Use the live demo: sam has a plain User role and gets Claude Code because built-in roles inherit; zoe is in the Cowork pilot group but the org toggle is off; omar's own $500 limit wins over his groups' lower limits. Identity & Access at Can manage lets someone turn on Owner access, though never the Primary Owner role. Spend about 10 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "WORKSHOP 5 + LAB 2",
+      "title": "Design and Fix a Pilot Rollout",
+      "objective": "Design roles for a pilot on paper, then code the five rules and fix the design until it passes",
+      "minutes": 65,
+      "steps": [
+        "Workshop (25 min, on paper): roles for Engineering, Finance, 2 finance analysts, IT Admins and everyone else",
+        "Lab steps 1 to 5 (40 min): code the ceiling, inheritance, union, connector and spend rules in lab2_governance.py",
+        "Read the matrix: explain sam's Claude Code, zoe's missing Cowork and omar's $500 limit",
+        "Step 6: fix the three mistakes in data/rollout_design.json, then run python check.py lab2 --step 6",
+        "Do not fix it by turning Claude Code off for the org: that breaks Engineering"
+      ],
+      "debrief": "Compare your paper design with the checker. Why does even 'Everyone else' need a custom role?",
+      "notes": "Step 6 is the same pilot as the workshop, so learners can compare their paper answer with the checker. Suggested answers: everyone except the Owners gets a custom role; the finance analysts get a narrow Claude Code role in their own group; IT Admins get Identity & Access at Can view only; set the org limit first, then group limits. Common error: giving built-in members nothing because custom-role logic was applied to everyone."
+    },
+    {
+      "type": "stats",
+      "kicker": "CASE STUDY · NBIM",
+      "title": "A Real Rollout, Pilot First",
+      "stats": [
+        {
+          "value": "2 weeks",
+          "label": "Pilot before the wider rollout"
+        },
+        {
+          "value": "600+",
+          "label": "Users within two months"
+        },
+        {
+          "value": "50",
+          "label": "People in the AI Ambassador Network"
+        },
+        {
+          "value": "20%",
+          "label": "Weekly time saved, as reported by the fund"
+        }
+      ],
+      "callout": "Zapier: 89% adoption and 800+ internal agents. NRI: halved document review time with Claude in Amazon Bedrock.",
+      "notes": "Have pairs read the three case studies for 10 minutes. NBIM is Norway's $1.7T sovereign wealth fund; its ambassadors met regularly to share what worked, and Claude Code was extended to business analysts. Zapier grew bottom-up with hackathons, and NRI built its own test set from real business documents before choosing a model. Discuss: what goes wrong if you skip the pilot?"
+    },
+    {
+      "type": "section",
+      "kicker": "PART 3",
+      "title": "Enterprise Search & Skill Safety",
+      "subtitle": "Permission-aware answers, and review before install",
+      "icon": "shield",
+      "notes": "This part covers two data risks: what enterprise search can show people, and what a skill or plugin can do once installed. Each has an offline lab."
+    },
+    {
+      "type": "compare",
+      "kicker": "ENTERPRISE SEARCH · ASK YOUR ORG",
+      "title": "Why Answers Differ by Person",
+      "left": {
+        "heading": "One shared credential",
+        "body": "A custom connector signs in with one service account for everyone, so everyone sees what that account can read. In the lab, an HR wiki account leaks the salary bands to all staff.",
+        "footnote": "Fix: switch the connector to per-user sign-in."
+      },
+      "right": {
+        "heading": "Each person's own sign-in",
+        "body": "An Owner connects a documents source and a chat source (email recommended). Each person signs in to each connector, so they only see what they can already open in the original tool.",
+        "footnote": "Team and Enterprise. Not on mobile yet; queries count toward usage limits."
+      },
+      "notes": "Enterprise search ships as a project called Ask Your Org, which Owners can rename, for example Ask Acme. Results are permission-aware because each person signs in with their own account; the source systems decide who sees what. The one exception is a custom connector with a shared credential. Spend about 5 minutes, then go straight to the lab."
+    },
+    {
+      "type": "lab",
+      "kicker": "LAB 3.1 + LAB 3.2",
+      "title": "Explore Ask Your Org, then Build It",
+      "objective": "See permission-aware search live, then reproduce and fix the shared-credential leak offline",
+      "minutes": 45,
+      "steps": [
+        "3.1 (15 min, Team or Enterprise org): ask a question that spans Slack and Drive",
+        "Ask a colleague in another team the same question, and compare what each of you gets",
+        "3.2 steps 1 to 4 (30 min): build permission-aware search in lab3_enterprise_search.py",
+        "Run it: priya, dev and sam all find 'Salary bands 2027' through the shared HR wiki account",
+        "Step 5: change auth to per_user in data/search_connectors.json; do not delete the HR wiki"
+      ],
+      "debrief": "Did the search ever decide who sees what? What do you ask a team building a custom connector?",
+      "notes": "If no one has a Team or Enterprise org, demo 3.1 or skip to 3.2. Run the leak live before learners fix it, because it lands. Deleting the HR wiki also removes the PTO policy for everyone; the right fix is per-user sign-in. Answer: the source systems decide, so ask custom connector builders for per-user sign-in."
+    },
+    {
+      "type": "cards",
+      "kicker": "SKILLS & PLUGINS · ENTERPRISE",
+      "title": "Built-in Skill and Plugin Scanning",
+      "tone": "neutral",
+      "cards": [
+        {
+          "heading": "Where it lives",
+          "body": "Organization settings > Plugins & skills > Policy. On by default if no choice was made before 2 Oct 2026",
+          "icon": "settings"
+        },
+        {
+          "heading": "Warn or Fail",
+          "body": "Warn shows people a caution banner. Fail blocks the skill or plugin",
+          "icon": "warning"
+        },
+        {
+          "heading": "Allow anyway",
+          "body": "Owners, Primary Owners and Libraries = Can manage can override a Fail, for that version only",
+          "icon": "key"
+        },
+        {
+          "heading": "Not covered",
+          "body": "MCP servers, items installed before scanning, and CMEK, ZDR or HIPAA orgs. It isn't a guarantee",
+          "icon": "eye"
+        }
+      ],
+      "callout": "Skills and plugins can run code and reach the network: treat them like software and keep a human review.",
+      "notes": "Skills package instructions and scripts; plugins bundle skills, commands and connectors. Scanning is a good first line, but the help article says it isn't a guarantee. Because Allow anyway is per version, a new version is scanned again. Spend about 5 minutes."
+    },
+    {
+      "type": "table",
+      "kicker": "HUMAN REVIEW",
+      "title": "What Your Own Review Looks For",
+      "headers": [
+        "Check",
+        "Why"
+      ],
+      "rows": [
+        [
+          "Calls to domains not on your allowlist",
+          "Data can leave the company"
+        ],
+        [
+          "URLs hidden in base64 or split strings",
+          "Someone is trying to slip one past a reviewer"
+        ],
+        [
+          "Bash or Write in allowed-tools",
+          "It can change files or run anything"
+        ],
+        [
+          "Reads API keys or tokens",
+          "It may send them somewhere"
+        ],
+        [
+          "Vague description",
+          "Scope creep: it will trigger on everything"
+        ],
+        [
+          "Wide connector access (mail, contacts)",
+          "No scanner can judge it: a human must"
+        ]
+      ],
+      "notes": "Lab 4 builds a scanner for the first four checks. The last two need human judgment. Also mention prompt injection in the instructions and bundled scripts that run shell commands. Spend about 3 minutes."
+    },
+    {
+      "type": "lab",
+      "kicker": "WORKSHOP 4 + LAB 4",
+      "title": "Review Before You Install",
+      "objective": "Judge five skills as a group, then build a scanner that gives each Pass, Warn or Fail",
+      "minutes": 50,
+      "steps": [
+        "Workshop (20 min): install, reject or needs more review for five skills, naming each red flag",
+        "Lab steps 1 to 4 (30 min): build the scanner in lab4_skill_review.py over the five folders in data/skills/",
+        "Expect doc-logger (URL hidden in base64) and productivity-booster (unknown endpoint, secret) to Fail",
+        "Read calendar-helper's SKILL.md: it passes, but does a scheduling task need the whole mailbox?",
+        "Step 5 challenge: add a rule in extra_rules for a skill that writes to a shell startup file"
+      ],
+      "debrief": "Which did your scanner catch, and which still needed a human? Does Allow anyway carry to the next version?",
+      "notes": "Suggested workshop answers: install contract-review; reject the productivity booster; install the PDF skill after checking the official source and pinning the version; reject the webhook logger and tell security; needs more review for the mailbox skill. doc-logger's line saying it needs no review is itself social engineering. Common bug: the secret finding appears twice; check all files joined together, once."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 4",
+      "title": "Claude Code at Scale & Rollout",
+      "subtitle": "Managed settings, four phases and your own plan",
+      "icon": "rocket",
+      "notes": "The last part covers how IT controls Claude Code on engineering machines and how to roll everything out in phases. It ends with the capstone."
+    },
+    {
+      "type": "code",
+      "kicker": "LAB 5 (STRETCH) · MANAGED SETTINGS",
+      "title": "Claude Code Managed Settings",
+      "language": "json",
+      "code": "{\n  \"forceLoginMethod\": \"claudeai\",\n  \"forceLoginOrgUUID\": [\"<your org UUID>\"],\n  \"availableModels\": [\"opus\", \"sonnet\"],\n  \"cleanupPeriodDays\": 7,\n  \"requiredMinimumVersion\": \"2.1.150\",\n  \"permissions\": {\n    \"deny\": [\"Read(./.env)\", \"Read(./.env.*)\",\n             \"Read(./secrets/**)\", \"Bash(curl *)\"],\n    \"disableBypassPermissionsMode\": \"disable\"\n  }\n}",
+      "caption": "Managed > --settings > local project > shared project > user. A deny from any scope wins; the lowest maxEffortLevel applies.",
+      "notes": "IT deploys managed settings through MDM, a system file or server-managed settings in the admin console, and they sit at the top of five scopes. Permission rules merge and a deny from any scope wins; allowManagedPermissionRulesOnly makes only IT's rules count; IT's availableModels is used as is, not merged. Developers check what is in force with /status. Lab 5 (30 min) builds these merge rules and writes this file; set it as homework for engineers."
+    },
+    {
+      "type": "flow",
+      "kicker": "ROLLING OUT",
+      "title": "Four Phases of a Rollout",
+      "steps": [
+        {
+          "label": "Technical setup",
+          "text": "Domain, SSO, SCIM, roles, spend limits, connector and skill policy",
+          "icon": "settings"
+        },
+        {
+          "label": "Change and launch",
+          "text": "Pilot with 2 to 3 champions per team",
+          "icon": "flag"
+        },
+        {
+          "label": "Enablement",
+          "text": "Training by role",
+          "icon": "book"
+        },
+        {
+          "label": "Scaling adoption",
+          "text": "Read analytics, widen access, refresh training every quarter",
+          "icon": "chart"
+        }
+      ],
+      "callout": "Admin order: domain, SSO, SCIM, roles, spend, connectors, scanning, managed settings, enforce SSO, then the pilot.",
+      "notes": "These phases come from Anthropic's admin playbook. The 12 admin steps run: verify the domain, configure and test SSO, connect SCIM or decide on JIT, create groups and roles, set the org then group spend limits, set a strict connector policy, turn on scanning and agree reviewers, deploy managed settings, enforce SSO, launch the pilot, review analytics, and refresh training quarterly. Ask: what would make you pause a rollout after the pilot?"
+    },
+    {
+      "type": "lab",
+      "kicker": "CAPSTONE · PART D",
+      "title": "Your Organization's Rollout Plan",
+      "objective": "Write a two-page rollout plan a CIO could approve, with a one-line reason for every decision",
+      "minutes": 60,
+      "steps": [
+        "Map the people (10 min): 4 to 6 groups, their headcount and what each needs from Claude",
+        "Design access (20 min): fill the template, save my_design.json, run python print_matrix.py my_design.json",
+        "Price one API use case (10 min) with the Lab 1 method: volume, tokens and an accuracy bar",
+        "Plan the rollout (15 min): pilot group, champions, success measures and admin steps in order",
+        "Present (5 min per group): show the access matrix and defend one decision you expect to be challenged"
+      ],
+      "debrief": "Scored on a 20-point rubric; 14 or more passes. What happens to a leaver's access on their last day?",
+      "notes": "Work in groups of 3, allowing 60 to 90 minutes. No real personal data, credentials or confidential figures. The worked example for the fictional Northwind Logistics is in the capstone folder; learners read it after drafting their own. The rubric scores identity, who gets what, data and safety, models and cost, and rollout at 0, 2 or 4 points each."
+    },
+    {
+      "type": "rows",
+      "kicker": "CHEAT SHEET",
+      "title": "Key Takeaways",
+      "rows": [
+        {
+          "label": "Identity",
+          "text": "Verify the domain, then SSO, then SCIM (recommended). Domain claiming is irreversible",
+          "icon": "key"
+        },
+        {
+          "label": "Governance",
+          "text": "Org toggle is the ceiling; grants add up; own spend limit wins; always set an org limit",
+          "icon": "users"
+        },
+        {
+          "label": "Search & skills",
+          "text": "Search is permission-aware unless a credential is shared. The scan isn't a guarantee",
+          "icon": "shield"
+        },
+        {
+          "label": "Models",
+          "text": "Pick the cheapest model and effort that meets the bar; if none does, keep a human in the loop",
+          "icon": "coins"
+        },
+        {
+          "label": "Claude Code",
+          "text": "Managed settings on top; a deny from any scope wins; check with /status",
+          "icon": "terminal"
+        }
+      ],
+      "notes": "Point learners to Enterprise_Cheat_Sheet.md as the one page to keep. Admin consoles change often, so they should confirm details in the help center before relying on them. Spend about 3 minutes."
+    },
+    {
+      "type": "closing",
+      "title": "Govern to Enable",
+      "text": "Start narrow with a pilot, give most people a custom role, and choose models with data, not opinion.",
+      "next": "Next: Module 10 · Observability, Guardrails & AI-Native Operating Model",
+      "notes": "Ask the course debrief question: which module would you revisit before a real rollout, and what gap would you close first? Remind engineers that Lab 5 is homework. Close in about 2 minutes."
+    }
+  ]
+}

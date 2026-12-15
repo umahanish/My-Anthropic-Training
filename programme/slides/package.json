@@ -1,0 +1,17 @@
+{
+  "name": "course-slide-decks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the trainer slide decks for the ten course modules from the JSON files in content/.",
+  "scripts": {
+    "build": "node build_decks.js"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "sharp": "^0.35.6"
+  }
+}
