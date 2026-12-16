@@ -1,6 +1,6 @@
 # Module 1 (part B): AI Fluency, the 4D Framework
 
-**Duration:** about 2.5 hours of labs (part of the 4-hour Module 1, with [GenAI Foundations](../GENAI-AI-ML/README.md))
+**Duration:** about 3 hours: 2 hours 15 minutes of labs, plus the cold open, debriefs and a break (part of the 4-hour Module 1, with [GenAI Foundations](../GENAI-AI-ML/README.md))
 **Audience:** everyone on the programme
 **Prerequisites:** a Claude account
 **Learner workbook (current):** [AI_Fluency_Lab_Workbook_Live_in_Claude_2026_Claude.md](AI_Fluency_Lab_Workbook_Live_in_Claude_2026_Claude.md)

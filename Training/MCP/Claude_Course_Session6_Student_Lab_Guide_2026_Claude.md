@@ -13,7 +13,7 @@
 |---|---|---|
 | **A. Concepts** | [`00_Start_Here_MCP_Concepts.md`](00_Start_Here_MCP_Concepts.md): MCP in plain language, with diagrams and a quiz | 30 min |
 | **B. Build** | [`build_your_own/`](build_your_own/README.md): write your own server in 6 steps, with a checker that tells you what to fix | 75 min |
-| **C. Test and connect** | **This guide**: the Inspector, resources and prompts, HTTP, testing by URL, Claude Code and connectors | 2.5 h |
+| **C. Test and connect** | **This guide**: the Inspector, resources and prompts, HTTP, testing by URL, Claude Code and connectors | 1.5 h of 🟢 labs, 2.5 h with every 🔵 lab |
 | **D. Apply** | [`capstone/`](capstone/README.md): an MCP server for your own IT work | 60-90 min |
 
 Keep [`MCP_Cheat_Sheet.md`](MCP_Cheat_Sheet.md) open while you work. Trainers: see [`TRAINER_GUIDE.md`](TRAINER_GUIDE.md).

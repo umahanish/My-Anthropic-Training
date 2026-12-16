@@ -60,7 +60,7 @@
           "icon": "shield"
         }
       ],
-      "callout": "About 6 hours. A: 30 min, B: 75 min, C: 2.5 h, D: 60 to 90 min. All labs run offline, no API key.",
+      "callout": "About 6 hours. A: 30 min, B: 75 min, C: 1.5 h core (2.5 h with stretch), D: 60 to 90 min. All labs run offline, no API key.",
       "notes": "Walk through the four parts in order, then the advanced Sections 7 and 8 for fast groups or a second day. Everything runs offline with no API key; only the optional Lab 7.2 --claude run and Claude.ai connectors need an account. Before starting, have everyone run python run_all_checks.py and fix setups now, not mid-lab. Allow about 15 minutes for the setup check."
     },
     {

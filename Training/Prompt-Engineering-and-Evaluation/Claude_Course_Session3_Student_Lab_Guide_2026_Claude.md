@@ -293,7 +293,7 @@ Before automating anything, do the grading by hand — this is what you're about
 3. Compare your grades with a partner's. Where you disagree is exactly the ambiguity a grader — human or automated — has to resolve.
 
 ### 🔵 Lab 6.2 (Stretch) — Code-Based Grading *(12 min)*
-1. Save this as `grade_code.py` — a deterministic grader that needs the JSON shape from Lab 4.2:
+1. Save this as `grade_code.py` — a deterministic grader that reads a `risk` field from a JSON result. The Lab 4.2 schema has no `risk` field, so to grade live output add `"risk": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]}` to its `properties` and `"risk"` to its `required` list (the same field `lab03_eval_harness.py` uses):
    ```python
    def grade(result: dict, expected_risk: str) -> str:
        """Exact-match grader: no interpretation, just comparison."""

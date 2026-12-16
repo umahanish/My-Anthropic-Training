@@ -6,7 +6,7 @@ This guide explains what an LLM is, how it relates to AI and machine learning, a
 
 **Labs:** your trainer will tell you when to do each lab. 🟢 Core labs need only Claude.ai and no code. 🔵 Stretch labs use small Python scripts and may need an API key. Your trainer will tell you when and how to get set up.
 
-**Timing (about 1.5 hours):**
+**Timing (about 1.5 hours of talk; each lab heading gives the lab's own time):**
 
 | Part | Topic | Time |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Remember my favourite colour is teal. (Then start a brand-new chat and ask:
 For each, write one sentence: which limit from the list above did you just observe?
 
 ---
-## Part 2 — Where LLMs fit: AI, ML, deep learning, GenAI *(15 min)*
+## Part 2 — Where LLMs fit: AI, ML, deep learning, GenAI
 
 Students often hear these terms used as if they mean the same thing. They are nested.
 
@@ -559,7 +559,7 @@ Share one answer with the room. You will revisit this map at the end of the cour
 
 ---
 
-## Part 10 — Modern GenAI concepts you will hear everywhere *(30 min)*
+## Part 10 — Modern GenAI concepts you will hear everywhere
 
 The first eight parts explain how an LLM answers a question. Real systems in 2026 go further: they reason, call tools, act in loops, and are tested continuously. This part gives you the vocabulary. Each idea is built out in later sessions.
 

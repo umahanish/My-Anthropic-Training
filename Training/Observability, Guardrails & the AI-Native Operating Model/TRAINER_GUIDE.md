@@ -32,7 +32,7 @@ its replacement.
 
 ## Suggested timings
 
-**Full day (about 7 hours of teaching):**
+**Full day (about 6 hours 15 minutes of teaching, 7 hours 10 minutes with the break and lunch):**
 
 | Time | Activity |
 |---|---|
@@ -47,8 +47,8 @@ its replacement.
 | 5:00 | Workshops from sections 4 to 6, pick two (40 min) |
 | 5:40 | Capstone (90 min, including readouts) |
 
-**Half day (about 3.5 hours):** concepts (20 min), Lab A (90 min), Lab C (45 min), and Lab B part B2 only
-(20 min). Set the capstone as homework, with the readouts at the start of the next session.
+**Half day (about 3 hours):** concepts (20 min), Lab A (90 min), Lab C (45 min), and Lab B part B2 only
+(20 min), which adds up to 2 hours 55 minutes before breaks. Set the capstone as homework, with the readouts at the start of the next session.
 
 Lab 7.3 (jailbreak red team) needs Ollama and 90 minutes. Use it as an optional deep dive or a second day.
 

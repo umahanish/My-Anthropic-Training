@@ -6,7 +6,7 @@ Follow the four parts in order:
 |---|---|---|
 | **A. Concepts** | [`00_Start_Here_MCP_Concepts.md`](00_Start_Here_MCP_Concepts.md): MCP in plain language, diagrams, quiz | 30 min |
 | **B. Build** | [`build_your_own/README.md`](build_your_own/README.md): write your own server in 6 checked steps | 75 min |
-| **C. Test and connect** | [`Claude_Course_Session6_Student_Lab_Guide_2026_Claude.md`](Claude_Course_Session6_Student_Lab_Guide_2026_Claude.md): Inspector, HTTP, testing by URL, Claude Code, connectors (Jupyter: [`MCP_Labs_Notebook.ipynb`](MCP_Labs_Notebook.ipynb)) | 2.5 h |
+| **C. Test and connect** | [`Claude_Course_Session6_Student_Lab_Guide_2026_Claude.md`](Claude_Course_Session6_Student_Lab_Guide_2026_Claude.md): Inspector, HTTP, testing by URL, Claude Code, connectors (Jupyter: [`MCP_Labs_Notebook.ipynb`](MCP_Labs_Notebook.ipynb)) | 1.5 h of 🟢 labs, 2.5 h with every 🔵 lab |
 | **D. Apply** | [`capstone/README.md`](capstone/README.md): an MCP server for your own IT work, with a rubric | 60-90 min |
 
 Also: [`MCP_Cheat_Sheet.md`](MCP_Cheat_Sheet.md) (one page) and, for trainers, [`TRAINER_GUIDE.md`](TRAINER_GUIDE.md) (timings, demo script, sticking points, assessment).

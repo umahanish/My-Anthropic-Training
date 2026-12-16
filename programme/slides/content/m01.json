@@ -60,7 +60,7 @@
           "icon": "building"
         }
       ],
-      "callout": "14 labs plus a knowledge check: about 1.5 hours of talk, about 2.5 hours with the labs",
+      "callout": "14 labs plus a knowledge check: about 1.5 hours of talk, about 4 hours with the core labs",
       "notes": "Walk the five blocks, which map to Parts 1 to 11 of the learner guide. Core labs need only Claude.ai; stretch labs use short Python scripts and may need an API key. Use Part B of the pre-course diagnostic to decide how fast to go. The guide's own timing table covers the talk only, so add the lab times when you plan the day."
     },
     {

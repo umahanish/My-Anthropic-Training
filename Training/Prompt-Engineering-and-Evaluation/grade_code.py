@@ -1,3 +1,6 @@
+# Reads a "risk" field. The Lab 4.2 schema (structured_contract.py) has no "risk" field:
+# to grade live output, add "risk": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]}
+# to its properties and "risk" to its required list.
 def grade(result: dict, expected_risk: str) -> str:
     """Exact-match grader: no interpretation, just comparison."""
     actual = result.get("risk", "").strip().upper()

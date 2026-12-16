@@ -1,6 +1,6 @@
 # Module 2: Claude Platform Mastery
 
-**Duration:** 5 hours
+**Duration:** 5 hours (the facilitator guide's suggested schedule is a longer full day: about 6 hours of teaching, 7 hours 10 minutes with breaks and lunch)
 **Audience:** everyone on the programme
 **Prerequisites:** Module 1; a Claude account (several labs need a paid or organisation plan, see the facilitator guide)
 **Learner guide (current):** [Claude_Course_Session2_Student_Lab_Guide_2026_Claude.md](Claude_Course_Session2_Student_Lab_Guide_2026_Claude.md)
@@ -34,7 +34,7 @@ reports) are lab inputs. Before a client delivery, check that every sample is fi
 replace names of real organisations with the client's own or neutral names.
 
 The airline report and workbook (`Arcadia_Airways_vs_Industry.docx`,
-`Arcadia_Airways_Revenue_Comparison.xlsx`) use a fictional carrier with invented figures. Questions to
+`Arcadia_Airways_Revenue_Comparison.xlsx`) use fictional carriers, alliances and rankings with invented figures. Questions to
 ask Claude about them are in [Sample_Questions_Arcadia_Airways_Reports.md](Sample_Questions_Arcadia_Airways_Reports.md).
 
 ## Assessment

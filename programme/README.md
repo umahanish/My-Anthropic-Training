@@ -49,7 +49,9 @@ Module 5. Most labs also run offline; see [Lab setup](lab-setup.md#offline-mode)
 
 Hours are the syllabus hours from `Training/Course-Materials-2026/CCA_Syllabus_v3.0_2026.docx`. The
 trainer guides for Modules 6 to 10 plan a full day each (about 6 to 7 hours of contact time), so plan
-for the higher figure when every stretch lab is taught.
+for the higher figure when every stretch lab is taught. The Module 2 facilitator guide also plans a full
+day (about 6 hours of teaching), and Module 1 with every core lab in both parts comes to about 7 hours;
+each module card says how to fit the syllabus hours.
 
 | # | Module | Hours | Current learner guide | Trainer material | Offline checks | Assessed output |
 |---|---|---|---|---|---|---|
