@@ -14,7 +14,7 @@ the material.
 ## Word Report — Arcadia Airways vs. the Global Aviation Industry
 
 ### Numbers & comparisons
-- What's Arcadia Airways' profit margin vs Zenara's, and why is Zenara's so much higher despite lower revenue?
+- What's Arcadia Airways' profit margin vs Zenara's, and why is Zenara's so much higher?
 - Rank all four carriers by revenue per passenger — what does that tell you about business mix?
 - Zenara Airlines has bigger revenue but Arcadia has more awards — build me a case for which is the "better" airline depending on what an investor vs a flyer cares about.
 
@@ -43,7 +43,7 @@ the material.
 - If Arcadia Airways grew revenue at Corvalis's 25% rate next year, what would its new total be?
 
 ### Revenue by Segment tab
-- Cargo is 9% of Arcadia's revenue vs 13% for Zenara Airlines — in dollar terms, how much would Arcadia need to add to cargo to match Zenara's percentage?
+- Cargo is 19% of Arcadia's revenue vs 13% for Zenara Airlines — in dollar terms, how much smaller would Arcadia's cargo business be at Zenara's percentage?
 - Corvalis's cargo grew 24% but Arcadia's grew 15% — which airline is cargo becoming more important for, relatively speaking?
 - Tavira Air has no segment split in this sheet — estimate a plausible passenger/cargo split based on the other three carriers and flag it as an estimate.
 
