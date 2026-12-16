@@ -56,6 +56,8 @@ Callback opportunity: this cohort already has the 4D vocabulary from Session 1. 
 
 ## Suggested Schedule
 
+This is the full-day version: about 6 hours of teaching, 7 hours 10 minutes with breaks and lunch. In each module, the talk and the exercise add up to the time shown. For the 5-hour version, use the agenda in the [module README](README.md#agenda).
+
 | Time | Module | Format |
 |---|---|---|
 | 0:00–0:50 | Module 1 — What is Claude? First Conversations & Getting Better Results | Hands-on |
@@ -121,19 +123,19 @@ Put this on screen, verbatim, as a bridge from Session 1:
 
 ### Step-by-step content
 
-**2.1 One app, three modes (10 min)**
+**2.1 One app, three modes (5 min)**
 The Claude Desktop app has three tabs at the top: **Chat**, **Cowork**, and **Code**. On the latest app versions, Chat and Cowork share one home — your chats, Cowork sessions, projects, and artifacts all live in one sidebar, and you switch between "Chat" and "Cowork" right from the message box. Code sessions and projects stay in their own separate area.
 
 Cowork and Code actually run on the same underlying engine — both are powered by Claude Code technology under the hood, running locally on your machine, capable of working independently and sustaining longer tasks. Chat does not run that engine; it's optimized for fast back-and-forth instead.
 
-**2.2 Chat (10 min)**
+**2.2 Chat (5 min)**
 Optimized for: quick exchanges, brainstorming, drafting, iterative back-and-forth — same Claude as claude.ai, plus native-app extras:
 - **Quick entry** (Mac): double-tap Option to summon Claude in a compact overlay window without leaving what you're doing
 - **Screenshots and window sharing** (Mac): show Claude exactly what's on your screen instead of describing it
 - **Dictation** (Mac): talk instead of type
 - **Desktop connectors**: local tools and services Claude can reach because it's running natively on your machine
 
-**2.3 Cowork (15 min)**
+**2.3 Cowork (10 min)**
 Optimized for: complex or sustained work — research, analysis, file organization, producing finished documents. Where Chat answers a question, Cowork *does a job*.
 - **Folder access**: give Claude a folder on your computer; it reads what's relevant and saves finished work back to that folder
 - **Scheduled tasks**: recurring work Claude runs automatically on a cadence you set (a daily briefing, a weekly roundup) — these run remotely and don't need your computer awake
@@ -142,7 +144,7 @@ Optimized for: complex or sustained work — research, analysis, file organizati
 - **Protected environment**: Cowork's work happens in a contained space — it can read/write within folders you've shared, but can't reach outside them
 - Cowork is currently a research preview on Pro/Max/Team/Enterprise, with new capabilities added regularly — expect it to look slightly different even a few weeks from now.
 
-**2.4 Code (10 min)**
+**2.4 Code (5 min)**
 Optimized for: building software — writing, testing, running, and deploying code, directly in your actual codebase.
 - **Ask / Code / Plan modes** control how much Claude does unsupervised: Ask proposes every change and waits for approval; Code applies file changes automatically but checks before running terminal commands; Plan lays out the full approach before touching anything, with a dedicated viewer to review the plan as work progresses
 - **Local**: Claude works directly with a folder on your machine, including running a dev server you can preview
@@ -227,18 +229,18 @@ Optimized for: building software — writing, testing, running, and deploying co
 
 ### Step-by-step content
 
-**4.1 Connectors, briefly (10 min)**
+**4.1 Connectors, briefly (5 min)**
 - A connector links Claude to an external tool or data source (e.g., Google Drive, Slack, Jira, a CRM) so Claude can read from — and sometimes act in — that tool during a conversation.
 - Desktop connectors reach local tools and services because Claude Desktop runs natively on your machine; remote connectors reach cloud services over the web and work from any surface (web, desktop, mobile).
 - This is the plumbing underneath both Enterprise Search and Research mode — worth knowing it exists before using the features built on top of it.
 
-**4.2 Enterprise Search — "ask your org anything" (20 min)**
+**4.2 Enterprise Search — "ask your org anything" (10 min)**
 - Enterprise Search adds a pre-configured project (labeled "Ask [Your Org]") to the sidebar for Team and Enterprise organizations, built specifically for unified search across your company's knowledge sources — chat, email, cloud storage, wikis, and more, from one query.
 - Setup is admin-driven: an org Owner connects the sources (at minimum one for documents and one for chat; email is recommended), and after that, it's available to the whole organization.
 - Once set up, you just ask it a normal question — "how does our pricing model work?", "who owns the vendor relationship with X?" — and Claude searches across every connected source and synthesizes an answer, rather than you searching each tool separately.
 - Good use cases: onboarding ("what do I need to know about Project X"), finding the internal expert on a topic, spotting patterns across customer feedback that live in different systems.
 
-**4.3 Research mode (20 min)**
+**4.3 Research mode (15 min)**
 - Research is a different capability: instead of pulling from your org's connected tools by default, it's built for open-ended questions that need **multiple searches that build on each other** — Claude decides what to investigate next based on what it's already found, across both the web and any of your connected tools (like Google Workspace, if connected).
 - **Important:** Research requires web search to be turned on to function at all — check this first if it seems inactive.
 - To enable: find the Research toggle in the chat interface (a "+" or dedicated button depending on your app version) — it turns blue/active when on.
@@ -269,19 +271,19 @@ Optimized for: building software — writing, testing, running, and deploying co
 
 ### Step-by-step content
 
-**5.1 Standing context — global instructions and projects (15 min)**
+**5.1 Standing context — global instructions and projects (10 min)**
 Two layers, don't confuse them:
 - **Global instructions**: set once in Settings > Cowork, apply to *every* Cowork session — your preferred tone, output format, background on your role. Set-and-forget.
 - **Cowork Projects**: dedicated workspaces for a specific area of work, each with its own folder, instructions, and — importantly — **memory**. Memory is enabled for Cowork Projects, meaning Claude remembers context from past tasks *within that Project* and applies it to future tasks in the same one. This is what actually solves "Cowork forgot everything from last time."
 - Practical note: Cowork Projects are desktop-only and stored locally on your computer right now — there's no cloud sync for Project data, and for Team/Enterprise members, Cowork Projects don't currently support sharing the Project itself with teammates (see 5.3 for what *is* shareable).
 
-**5.2 Plugins — encoding your team's expertise (20 min)**
+**5.2 Plugins — encoding your team's expertise (10 min)**
 - A plugin bundles skills, connectors, and sub-agents into a single installable package, built around a specific role or workflow (e.g., a finance plugin, a legal plugin, an "enterprise search across everything" plugin).
 - You browse and add plugins directly from the Cowork interface to match the task at hand.
 - For Team/Enterprise: org owners can build a curated **plugin marketplace**, controlling exactly which plugins appear for their team — useful for keeping everyone using vetted, consistent tools rather than everyone installing whatever they find.
 - Practical framing for this room: a plugin is what turns "Cowork, generically" into "Cowork, configured like it was built for our team."
 
-**5.3 Team sharing and safety (15 min)**
+**5.3 Team sharing and safety (10 min)**
 - What's shareable: the *output* of what you build — finished documents, a workflow you've validated, results you want a teammate to see. Cowork conversation history itself is stored locally on your machine and isn't centrally managed or exported by admins.
 - What's not currently shareable: the Cowork Project itself (its folder/instructions/memory) between teammates — each person's Project is their own workspace right now.
 - Safety framing, direct callback to Session 1's Diligence: before sharing anything Claude produced in Cowork with a teammate or wider team, that's exactly the Deployment Diligence question from Session 1 — have *you* verified it, not just Claude.
@@ -311,7 +313,7 @@ Two layers, don't confuse them:
 
 ### Step-by-step content
 
-**6.1 Claude in Chrome — read, click, navigate (15 min)**
+**6.1 Claude in Chrome — read, click, navigate (10 min)**
 - Claude in Chrome is a browser extension that lets Claude read, click, and navigate websites alongside you, working in a side panel while you browse.
 - It's genuinely useful for: multi-tab research (checking pricing across ten competitor sites), extracting data from pages without an API, and saving a working prompt as a reusable **shortcut** you trigger later, including scheduling it to run automatically.
 - **This is the safety-critical part of today — say it plainly, don't rush it:** Claude in Chrome can interact directly with websites on your behalf. It has safety classifiers screening for prompt-injection attempts, but Anthropic is explicit that it's still a research preview and carries real risk. Concretely:
@@ -321,7 +323,7 @@ Two layers, don't confuse them:
   - You can pre-approve routine actions for trusted workflows, but Claude will still stop and ask before certain irreversible actions, like completing a purchase.
 - **This is Discernment and Diligence from Session 1, just relocated:** verifying a claim before trusting it (Discernment) becomes reviewing an action before approving it; owning what ships (Diligence) becomes owning what an agent just did on a real website under your login.
 
-**6.2 Claude for Microsoft 365 (20 min)**
+**6.2 Claude for Microsoft 365 (15 min)**
 - Native add-ins for Excel, PowerPoint, and Word (generally available on all paid plans), plus Outlook (currently in beta) — Claude works inside a sidebar in each app.
 - Per-app behavior worth knowing:
   - **Excel:** reads multi-tab workbooks, builds real formulas (not just static values), and tracks every cell it changes.

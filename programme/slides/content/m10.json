@@ -65,7 +65,7 @@
           "icon": "rocket"
         }
       ],
-      "callout": "Labs A to D run offline from this folder with no API key. A full day is about 7 hours of teaching.",
+      "callout": "Labs A to D run offline from this folder with no API key. A full day is about 6 hours 15 minutes of teaching.",
       "notes": "Walk the path: concepts (20 to 30 min), Lab A (75 to 90 min), Lab B (60 min), Lab C (45 min), Lab D (20 min), workshops, then a 90-minute capstone. Stress that nothing needs an API key or projects from earlier modules; a --live flag exists for those who want real Claude. For a half day, run concepts, Lab A, Lab C and Lab B part B2 only, and set the capstone as homework."
     },
     {

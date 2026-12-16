@@ -34,12 +34,12 @@ By the end, each participant can:
 | 1:55 | **Part B** steps 5 to 7 | Step 5 is the first real coding. Give hints only after 5 minutes |
 | 2:45 | Lab guide 2.1 to 4.2 (Inspector, resources, prompts, JSON-RPC) | Pick the 🟢 labs; 🔵 labs for fast finishers |
 | 3:30 | Lunch | |
-| 4:15 | Lab guide 5 and 6 (HTTP, URL testing, Claude Code) | Then **Lab 6.5 URL drills** as a team race |
-| 5:00 | Lab 6.4 tunnel + Claude.ai connector | Trainer demo, not every student |
-| 5:15 | **Part D** capstone | Pairs; 5-minute demos at the end, scored with the rubric |
-| 6:15 | Wrap-up, Section 8 security discussion | |
+| 4:15 | Lab guide 5 and 6 (HTTP, URL testing, Claude Code) | Then **Lab 6.5 URL drills** as a team race. The 🟢 labs here take about 60 minutes |
+| 5:15 | Lab 6.4 tunnel + Claude.ai connector | Trainer demo, not every student |
+| 5:30 | **Part D** capstone | Pairs; 5-minute demos at the end, scored with the rubric |
+| 6:30 | Wrap-up, Section 8 security discussion | |
 
-**Half-day version:** Part A (30 min), Part B steps 1 to 6 (75 min), Lab guide 6.1 + 6.3 + drills (45 min), capstone as homework.
+**Half-day version:** Part A (30 min), Part B steps 1 to 6 (60 min), Lab guide 6.1 + 6.3 + drills (45 min), capstone as homework.
 
 ## Before class
 - On the classroom image: `python run_all_checks.py --inspector`. Every line must say PASS (it also checks the build-your-own solution, the URL drills and the capstone).

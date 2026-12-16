@@ -38,7 +38,8 @@ if response.stop_reason == "tool_use":
     final = client.messages.create(model="claude-sonnet-5-5", max_tokens=500, tools=tools, messages=messages)
     print(next(b.text for b in final.content if b.type == "text"))
 
-    tools.append({
+# Lab 5.2: add a second tool and ask a question that plausibly needs both
+tools.append({
     "name": "get_todays_date",
     "description": "Returns today's date.",
     "input_schema": {"type": "object", "properties": {}},
