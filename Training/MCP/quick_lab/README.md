@@ -18,11 +18,17 @@ Everything runs offline. Only the last step with a real Claude call (C4 live) ne
 ```bash
 cd Training/MCP
 python -m venv .venv
+# Windows:      .\.venv\Scripts\python.exe -m pip install --upgrade "pip>=26.2.2"
+# macOS/Linux:  .venv/bin/python -m pip install --upgrade "pip>=26.2.2"
 # Windows:      .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 # macOS/Linux:  .venv/bin/python -m pip install -r requirements.txt
 ```
 `requirements.txt` holds one package, FastMCP. Activate the venv (`.\.venv\Scripts\activate` on Windows,
 `source .venv/bin/activate` on macOS/Linux) and `cd quick_lab`.
+
+The two `--upgrade "pip>=26.2.2"` lines come first because `python -m venv` copies the pip that came with your
+Python, and older copies have known security holes (pip before 26.2.2 ships compromised certificates).
+Check with `python -m pip --version`: it should say 26.2.2 or later.
 
 ## C1. Run it and open the test page (10 min)
 
