@@ -176,6 +176,11 @@ async def check_mcp(url: str, headers: dict[str, str], tool: str | None, tool_ar
     async with Client(transport, timeout=20, log_handler=show_log) as client:
         tools = await client.list_tools()
         say(OK, f"MCP: {len(tools)} tool(s): {', '.join(t.name for t in tools) or '-'}")
+        for t in tools:  # the contract each tool offers: its name, parameters and types
+            schema = getattr(t, "input_schema", None) or t.inputSchema or {}  # newer mcp renamed the field
+            props, need = schema.get("properties", {}), set(schema.get("required", []))
+            params = ", ".join(f"{n}: {v.get('type', 'any')}{'' if n in need else ' (optional)'}" for n, v in props.items())
+            say(INFO, f"  {t.name}({params})")
         try:
             prompts = await client.list_prompts()
             say(INFO, f"prompts: {', '.join(p.name for p in prompts) or '-'}")
@@ -186,7 +191,16 @@ async def check_mcp(url: str, headers: dict[str, str], tool: str | None, tool_ar
         except Exception as e:  # a server need not offer prompts or resources
             say(INFO, f"(prompts/resources not listed: {e})")
         if tool:
-            result = await client.call_tool(tool, tool_args)
+            if tool not in {t.name for t in tools}:
+                fail(f"The URL works, but this server has no tool called '{tool}'.",
+                     f"Use one of the tool names listed above: {', '.join(t.name for t in tools)}.")
+            result = await client.call_tool(tool, tool_args, raise_on_error=False)
+            if result.is_error:  # the session is fine; the tool itself said no
+                message = " ".join(getattr(c, "text", "") for c in result.content).strip()
+                fail(f"The URL works and {tool} answered, but it returned an error: {message}",
+                     "Check the --arg names and values against the parameters listed above.",
+                     "If it says a record was not found, the server's data may not hold it: "
+                     "use a value the error message lists.")
             say(OK, f"Called {tool}: {result.data if result.data is not None else result.content}")
 
 
@@ -199,7 +213,13 @@ def main() -> None:
     a = p.parse_args()
 
     headers = {k.strip(): v.strip() for k, v in (h.split(":", 1) for h in a.header)}
-    tool_args = {k: v for k, v in (kv.split("=", 1) for kv in a.arg)}
+    def value(text: str):  # top_k=3 becomes the number 3; vendor_name=Nimbus stays text
+        try:
+            return json.loads(text)
+        except ValueError:
+            return text
+
+    tool_args = {k: value(v) for k, v in (kv.split("=", 1) for kv in a.arg)}
 
     print(f"Checking {a.url}\n")
     host, port, _ = check_shape(a.url)

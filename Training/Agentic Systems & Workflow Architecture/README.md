@@ -41,6 +41,7 @@ repository root works too).
 | 6 | `labs/lab6_evaluator_optimizer.py` | evaluator-optimizer | check facts in code, tone with a grader, cap the rounds |
 | 7 | `labs/lab7_human_approval.py` | guardrails | policy check, human approval, audit log |
 | 8 | `managed_agents/` | hosted agent | Agent and Environment once, a Session per run |
+| MCP | `mcp_agent_lab/architecture_lab.py` | single agent, planner and workers, orchestrator and specialists, failure handling | the same patterns on real MCP servers reached by URL ([guide](mcp_agent_lab/README.md)) |
 
 ## Files
 | File | What it is |
@@ -53,4 +54,5 @@ repository root works too).
 | `assets/` | SVG diagrams (the agent loop one is animated) |
 | `images/` | the original PNG diagrams |
 | `run_all_checks.py` | trainer pre-flight: every lab in mock and wire-test mode |
+| `mcp_agent_lab/` | architecture lab on the Module 6 quick-lab MCP servers, with `check_lab.py` (needs `fastmcp`: `pip install -r mcp_agent_lab/requirements.txt`) |
 | `Claude_Course_Session8_Student_Lab_Guide.md` | the 2025 guide, kept for reference |

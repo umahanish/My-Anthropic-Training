@@ -41,6 +41,10 @@ By the end, each participant can:
 
 **Half-day version:** Part A (30 min), Part B steps 1 to 6 (60 min), Lab guide 6.1 + 6.3 + drills (45 min), capstone as homework.
 
+**Quick-lab version (3 hours, paired with the architecture module the same day):** concepts (50 min), [`quick_lab/`](quick_lab/README.md) contracts C1 to C4 (60 min), travel assistant (20 min), security with `--poisoned` (30 min). The full timed day is in [`programme/session-plan-mcp-and-agentic-architecture.md`](../../programme/session-plan-mcp-and-agentic-architecture.md).
+
+**Why URL testing failed for earlier batches:** the URL worked, but `contract_server.py` held only Nimbus and Brightpath, so lookups for the other three course contracts came back as tool errors, and `check_mcp_url.py` reported a tool error as "MCP session failed". Both are fixed: the server holds all five contracts, and the checker lists each tool's parameters and reports a tool error as one. `build_your_own/` still uses two contracts on purpose, so its step checks stay short.
+
 ## Before class
 - On the classroom image: `python run_all_checks.py --inspector`. Every line must say PASS (it also checks the build-your-own solution, the URL drills and the capstone).
 - Node.js 22.23+ for the Inspector, and `npx @modelcontextprotocol/inspector --help` run once so the package is cached (corporate proxies often block the first download).

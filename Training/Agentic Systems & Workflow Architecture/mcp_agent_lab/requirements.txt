@@ -1,0 +1,3 @@
+# Architecture lab on MCP servers: the module's packages plus FastMCP (the Module 6 quick-lab servers).
+-r ../requirements.txt
+fastmcp>=4.1,<5

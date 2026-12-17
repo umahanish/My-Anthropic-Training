@@ -2,7 +2,7 @@
 
 Run before class on the machine (or image) students will use:
 
-    python run_all_checks.py              # labs + HTTP server + URL checker
+    python run_all_checks.py              # labs + HTTP server + URL checker + quick lab
     python run_all_checks.py --inspector  # also the MCP Inspector CLI (needs Node.js 22+)
 
 Nothing here needs an API key or internet access (except npx fetching the Inspector).
@@ -122,6 +122,42 @@ def check_http_labs() -> None:
         server.wait(timeout=10)
 
 
+def check_quick_lab() -> None:
+    """quick_lab/: both one-command servers, tested in memory, by URL, and by the agent (mock)."""
+    ql = HERE / "quick_lab"
+    run("Quick lab: contracts, in memory", [PY, "test_server.py"], "All checks passed", cwd=ql)
+    run("Quick lab: travel, in memory", [PY, "test_server.py", "--lab", "travel"], "All checks passed", cwd=ql)
+    cport, tport = free_port(), free_port()
+    servers = [subprocess.Popen([PY, script, "--no-browser", "--port", str(port), *extra], cwd=ql,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+               for script, port, extra in (("mcp_lab.py", cport, ["--poisoned"]), ("travel_lab.py", tport, []))]
+    curl, turl = f"http://127.0.0.1:{cport}/mcp", f"http://127.0.0.1:{tport}/mcp"
+    try:
+        if not (wait_for(cport) and wait_for(tport)):
+            results.append(("Quick lab: servers start", False, "port never opened"))
+            return
+        page = subprocess.run([PY, "-c", f"import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:{cport}/').read()[:400])"],
+                              capture_output=True, text=True, timeout=30)
+        results.append(("Quick lab: test page served at /", "<html" in page.stdout.lower(), page.stderr[-150:]))
+        run("Quick lab: contracts, by URL", [PY, "test_server.py", "--url", curl], "All checks passed", cwd=ql)
+        run("Quick lab: travel, by URL", [PY, "test_server.py", "--lab", "travel", "--url", turl],
+            "All checks passed", cwd=ql)
+        run("Quick lab: check_mcp_url.py lists tool parameters", [PY, "check_mcp_url.py", curl, "--tool",
+            "notice_deadline", "--arg", "vendor_name=Vertex"], "notice_deadline(vendor_name: string)")
+        run("Quick lab: check_mcp_url.py names a tool error", [PY, "check_mcp_url.py", curl, "--tool", "get_contract",
+            "--arg", "vendor_name=Acme"], "The URL works and get_contract answered", expect_fail=True)
+        run("Quick lab: agent (mock) blocks the poisoned tool", [PY, "agent_call.py", "--mock", "--url", curl],
+            "BLOCKED get_weather", cwd=ql)
+        run("Quick lab: agent (mock) is hijacked with --no-scan", [PY, "agent_call.py", "--mock", "--no-scan",
+            "--url", curl], "hijacked", cwd=ql)
+        run("Quick lab: travel agent (mock) chains three tools", [PY, "agent_call.py", "--lab", "travel", "--mock",
+            "--url", turl], "118.13", cwd=ql)
+    finally:
+        for server in servers:
+            server.terminate()
+            server.wait(timeout=10)
+
+
 def main() -> None:
     try:
         fm = version("fastmcp")
@@ -143,6 +179,8 @@ def main() -> None:
     run("Lab 6.5 URL drills", [PY, "url_drills.py", "--self-test"], "5/5 drills", timeout=240)
 
     check_http_labs()
+
+    check_quick_lab()
 
     check_host_guard()
 
