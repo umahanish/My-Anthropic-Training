@@ -27,6 +27,8 @@ Check that students have Python 3.10 or newer. Nobody needs an API key for Parts
 | Design project | 35 min | skip |
 | Capstone | 60 to 90 min | homework |
 
+**MCP architecture version (3 hours, after the MCP quick lab the same day):** patterns (50 min), break, [`mcp_agent_lab/`](mcp_agent_lab/README.md) Parts 1 to 4 (20 min each), design review (30 min). It reuses the patterns of Labs 1, 4, 5 and 7, but the tools come from two MCP servers by URL. The full timed day is in [`programme/session-plan-mcp-and-agentic-architecture.md`](../../programme/session-plan-mcp-and-agentic-architecture.md).
+
 ## The 5-minute opening demo
 
 1. Show `assets/pattern_ladder.svg`: "Today we climb this ladder, and the main skill is knowing when to stop."

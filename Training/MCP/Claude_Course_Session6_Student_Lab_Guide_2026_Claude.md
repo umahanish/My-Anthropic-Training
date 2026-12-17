@@ -147,7 +147,7 @@ Expected:
 ```
 Tools found: ['list_vendors', 'check_contract_status', 'summarize_contract_risk', 'ask_client_llm_for_risk']
 Result: {'end_date': '2026-09-25', 'auto_renews': True, 'notice_days': 30, 'annual_value': 63000}
-Expected error: No contract found for 'Acme'. Known vendors: Nimbus Cloud Services, Brightpath Security Solutions.
+Expected error: No contract found for 'Acme'. Known vendors: Nimbus Cloud Services, BrightPath Security Solutions, Vertex Networking Group, Alderwood Office Supplies, Fixed-Term Consulting LLC.
 ```
 The server also logs `Error calling tool 'check_contract_status'` for the Acme call. That is expected.
 
@@ -304,6 +304,10 @@ Expected:
 [PASS] TCP: something is listening on 127.0.0.1:8000
 [PASS] HTTP: POST answered 200 by 'Contract Server' (handshake era, protocol 2025-11-25)
 [PASS] MCP: 4 tool(s): list_vendors, check_contract_status, summarize_contract_risk, ask_client_llm_for_risk
+[    ]   list_vendors()
+[    ]   check_contract_status(vendor_name: string)
+[    ]   summarize_contract_risk(vendor_name: string)
+[    ]   ask_client_llm_for_risk(vendor_name: string)
 [    ] prompts: renewal_review_prompt
 [    ] resources: contract://{vendor_name}
 [PASS] Called check_contract_status: {'end_date': '2026-09-25', 'auto_renews': True, 'notice_days': 30, 'annual_value': 63000}
@@ -320,6 +324,12 @@ The checker climbs four steps (URL shape, TCP port, raw HTTP status, full MCP se
 | `python check_mcp_url.py http://127.0.0.1:8000/` | `FAIL HTTP 404` and "FastMCP serves MCP at /mcp" |
 | `python check_mcp_url.py http://127.0.0.1:8000/mcp/` | `WARN HTTP 307: the server redirects to .../mcp`, then PASS |
 | `python check_mcp_url.py http://127.0.0.1:8001/mcp` (wrong port) | `FAIL Nothing answered on 127.0.0.1:8001` |
+| `--tool check_contract_status --arg "vendor_name=Acme"` | `FAIL The URL works and check_contract_status answered, but it returned an error: No contract found...` The URL is fine; the tool refused the value |
+| `--tool check_status` (a tool that doesn't exist) | `FAIL The URL works, but this server has no tool called 'check_status'` and the real names |
+
+The indented lines under `MCP: 4 tool(s)` are each tool's **contract**: its name, its parameters and their types. Call a tool with exactly those names. The server holds all five course contracts (Nimbus, BrightPath, Vertex, Alderwood, Fixed-Term), the same ones as the Module 5 RAG lab.
+
+> **New: the one-command lab.** [`quick_lab/README.md`](quick_lab/README.md) runs a server with one command and opens a test page in the browser, so students can test every tool and scenario at a URL before they use the checker or the Inspector. It has two scenarios: contracts (with last week's RAG search as a tool) and a travel assistant.
 
 ### 🟢 Lab 6.2: The Inspector by URL *(10 min)*
 Command line:
@@ -420,6 +430,8 @@ It starts a server and prints URLs **A** to **E**. In a second terminal, run `py
 | Works with `127.0.0.1`, fails with `localhost` | IPv6 `::1` vs IPv4 on some Windows setups | Use `127.0.0.1` in URLs |
 | Claude.ai connector can't reach `localhost` | Claude connects from the cloud | Tunnel and `--allow-host` (Lab 6.4), or use Claude Code |
 | `npx` fails, or the Inspector won't start | Node too old, or a corporate proxy | Node 22.23+; configure npm's proxy as your IT policy says |
+| URL passes, but a contract lookup says `No contract found` | The value isn't in the server's data, or the name is spelled differently | Use a name from the error's "Known vendors" list. Older copies of `contract_server.py` held only Nimbus and Brightpath: update to the current file, which has all five |
+| An older checker said `MCP session failed: ToolError` | The URL worked; the tool refused the arguments | Update `check_mcp_url.py`: it now reports this as a tool error and shows each tool's parameters |
 | Port 8000 already in use | Another program has it | `--port 8001`; find it with `netstat -ano \| findstr :8000` (Windows) or `lsof -i :8000` |
 
 ---

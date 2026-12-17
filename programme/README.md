@@ -77,6 +77,8 @@ The shared code labs in [`Training/Python-Labs-2026`](../Training/Python-Labs-20
 Modules 3 to 10 and all run offline with `--mock` or `--test`. The notebooks in the repository root
 (`001` to `0013`, `RAG.ipynb`, `mcp.ipynb`) are self-study companions to Modules 3 to 6.
 
+**Combined day for Modules 6 and 8:** [`session-plan-mcp-and-agentic-architecture.md`](session-plan-mcp-and-agentic-architecture.md) teaches MCP and agent architecture in one 6-hour day, with the Module 6 quick lab and the Module 8 MCP architecture lab.
+
 ## Delivery formats
 
 | Format | Modules | Shape | Good for |

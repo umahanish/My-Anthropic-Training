@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MCP Lab: test page</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; max-width: 1100px; color: #1f2328; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: #57606a; margin-top: 0; }
+  .status { padding: 8px 12px; border-radius: 6px; margin: 12px 0; font-weight: 600; }
+  .ok { background: #dafbe1; } .bad { background: #ffebe9; } .wait { background: #fff8c5; }
+  .scenarios button, .tool button { margin: 4px 6px 4px 0; padding: 6px 12px; border: 1px solid #8c959f; border-radius: 6px; background: #f6f8fa; cursor: pointer; }
+  .scenarios button:hover, .tool button:hover { background: #eaeef2; }
+  .tool { border: 1px solid #d0d7de; border-radius: 8px; padding: 12px; margin: 10px 0; }
+  .tool h3 { margin: 0 0 4px 0; font-family: ui-monospace, monospace; font-size: 16px; }
+  .desc { color: #57606a; margin: 0 0 8px 0; }
+  label { font-family: ui-monospace, monospace; font-size: 13px; margin-right: 6px; }
+  input { padding: 4px 6px; width: 260px; margin-right: 10px; }
+  details summary { cursor: pointer; color: #0969da; font-size: 13px; }
+  pre { background: #f6f8fa; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .result-ok { border-left: 4px solid #1a7f37; } .result-err { border-left: 4px solid #cf222e; }
+</style>
+</head>
+<body>
+<h1 id="title">MCP Lab test page</h1>
+<p class="sub">This page talks to <b id="url"></b> exactly as an MCP client does: JSON-RPC over HTTP POST.</p>
+<div id="status" class="status wait">Connecting...</div>
+
+<h2>Scenarios: one click each</h2>
+<div class="scenarios" id="scenarios">Loading scenarios...</div>
+
+<div class="grid">
+  <div><h3>Result</h3><pre id="result" class="">Click a scenario or a Call button.</pre></div>
+  <div><h3>Raw MCP traffic (last call)</h3><pre id="raw"></pre></div>
+</div>
+
+<h2>Every tool on this server</h2>
+<div id="tools"></div>
+
+<script>
+const MCP = location.origin + "/mcp";
+document.getElementById("url").textContent = MCP;
+let nextId = 1;
+
+async function rpc(method, params) {
+  const request = {jsonrpc: "2.0", id: nextId++, method, params: params || {}};
+  const res = await fetch(MCP, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    body: JSON.stringify(request),
+  });
+  const text = await res.text();
+  let body;
+  try { body = JSON.parse(text); }
+  catch (e) {  // a server that answers with an event stream sends "data: {...}" lines
+    const line = text.split("\n").find(l => l.startsWith("data:"));
+    body = line ? JSON.parse(line.slice(5)) : {error: {message: "HTTP " + res.status + ": " + text.slice(0, 200)}};
+  }
+  document.getElementById("raw").textContent =
+    "POST " + MCP + "  (HTTP " + res.status + ")\n\n>>> request\n" + JSON.stringify(request, null, 2) +
+    "\n\n<<< response\n" + JSON.stringify(body, null, 2);
+  if (body.error) throw new Error(body.error.message);
+  return body.result;
+}
+
+function show(value, isError) {
+  const el = document.getElementById("result");
+  el.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  el.className = isError ? "result-err" : "result-ok";
+}
+
+async function call(name, args) {
+  try {
+    const r = await rpc("tools/call", {name, arguments: args});
+    const payload = r.structuredContent !== undefined ? r.structuredContent : r.content.map(c => c.text).join("\n");
+    show((r.isError ? "isError: true (the server refused, with a reason the model can read)\n\n" : "") +
+         (typeof payload === "string" ? payload : JSON.stringify(payload, null, 2)), r.isError);
+  } catch (e) { show("Request failed: " + e.message, true); }
+}
+
+async function readResource(uri) {
+  try { const r = await rpc("resources/read", {uri}); show(r.contents.map(c => c.text).join("\n"), false); }
+  catch (e) { show("Request failed: " + e.message, true); }
+}
+
+function toolCard(t) {
+  const div = document.createElement("div");
+  div.className = "tool";
+  const props = (t.inputSchema && t.inputSchema.properties) || {};
+  const required = (t.inputSchema && t.inputSchema.required) || [];
+  const inputs = Object.keys(props).map(k =>
+    `<label>${k}${required.includes(k) ? "*" : ""} (${props[k].type || "any"})</label>` +
+    `<input data-arg="${k}" data-type="${props[k].type || "string"}" placeholder="${props[k].default !== undefined ? props[k].default : ""}">`
+  ).join("");
+  div.innerHTML = `<h3>${t.name}</h3><p class="desc"></p><div>${inputs}<button>Call</button></div>
+    <details><summary>input schema / output schema</summary><pre></pre></details>`;
+  div.querySelector(".desc").textContent = t.description || "(no description: the model would not know when to use it)";
+  div.querySelector("pre").textContent = "inputSchema\n" + JSON.stringify(t.inputSchema, null, 2) +
+    "\n\noutputSchema\n" + JSON.stringify(t.outputSchema || null, null, 2);
+  div.querySelector("button").onclick = () => {
+    const args = {};
+    div.querySelectorAll("input").forEach(i => {
+      if (i.value === "") return;
+      args[i.dataset.arg] = (i.dataset.type === "integer" || i.dataset.type === "number") ? Number(i.value) : i.value;
+    });
+    call(t.name, args);
+  };
+  return div;
+}
+
+async function loadScenarios() {
+  const box = document.getElementById("scenarios");
+  box.textContent = "";
+  for (const sc of await (await fetch(location.origin + "/scenarios")).json()) {
+    const b = document.createElement("button");
+    b.textContent = sc.label;
+    b.onclick = () => sc.resource ? readResource(sc.resource) : call(sc.tool, sc.args);
+    box.appendChild(b);
+  }
+}
+
+(async () => {
+  loadScenarios().catch(e => { document.getElementById("scenarios").textContent = "No scenarios: " + e.message; });
+  const status = document.getElementById("status");
+  try {
+    const init = await rpc("initialize", {protocolVersion: "2025-11-25", capabilities: {},
+                                          clientInfo: {name: "mcp-lab-test-page", version: "1.0"}});
+    const tools = (await rpc("tools/list")).tools;
+    status.className = "status ok";
+    status.textContent = `Connected to '${init.serverInfo.name}' (protocol ${init.protocolVersion}): ${tools.length} tools. ` +
+                         "The URL works.";
+    document.getElementById("title").textContent = init.serverInfo.name + ": test page";
+    const box = document.getElementById("tools");
+    tools.forEach(t => box.appendChild(toolCard(t)));
+  } catch (e) {
+    status.className = "status bad";
+    status.textContent = "Could not talk to the MCP URL: " + e.message + ". Is the server still running in your terminal?";
+  }
+})();
+</script>
+</body>
+</html>

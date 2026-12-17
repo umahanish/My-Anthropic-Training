@@ -8,6 +8,7 @@ to a local checker that rejects what the API would reject (old settings, bad sch
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LABS, CAPSTONE, MANAGED = HERE / "labs", HERE / "capstone", HERE / "managed_agents"
+MCP_LAB = HERE / "mcp_agent_lab"  # architecture lab on the Module 6 quick-lab MCP servers (needs fastmcp)
 
 # script -> list of (extra args, text the output must contain)
 LAB_CASES = {
@@ -65,6 +67,13 @@ def main() -> int:
             results.append(check(label, folder, script, [*mode_args, *args], expect, env_extra))
     for folder, script, args, expect in OTHER:
         results.append(check("other", folder, script, args, expect, {}))
+    if importlib.util.find_spec("fastmcp") is None:
+        print("SKIP  mcp   mcp_agent_lab/check_lab.py  (needs fastmcp: pip install -r ../MCP/requirements.txt)")
+        if os.getenv("REQUIRE_ALL") == "1":
+            results.append(False)
+    else:
+        for label, args in [("mcp", [])] + ([("mcp", ["--wire"])] if "--quick" not in sys.argv else []):
+            results.append(check(label, MCP_LAB, "check_lab.py", args, "All checks passed.", {}))
     passed = sum(results)
     print(f"\n{passed}/{len(results)} checks passed")
     return 0 if passed == len(results) else 1

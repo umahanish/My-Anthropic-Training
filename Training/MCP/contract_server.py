@@ -58,14 +58,47 @@ CONTRACTS: dict[str, dict] = {
         "notice_days": 45,
         "annual_value": 24000,
     },
+    # The other three course contracts (same data as the Module 5 RAG lab), so every vendor
+    # students met in Modules 2-5 can be looked up through the MCP URL too.
+    "vertex networking group": {
+        "end_date": "2026-11-05",
+        "auto_renews": True,
+        "notice_days": 60,
+        "annual_value": 19500,
+    },
+    "alderwood office supplies": {
+        "end_date": "2026-12-15",
+        "auto_renews": True,
+        "notice_days": 60,
+        "annual_value": 4200,
+    },
+    "fixed-term consulting llc": {
+        "end_date": "2026-09-20",
+        "auto_renews": False,
+        "notice_days": 0,
+        "annual_value": 47000,
+    },
+}
+
+# How each vendor writes its own name (str.title() would print "Brightpath" and "Llc").
+DISPLAY_NAMES = {
+    "nimbus cloud services": "Nimbus Cloud Services",
+    "brightpath security solutions": "BrightPath Security Solutions",
+    "vertex networking group": "Vertex Networking Group",
+    "alderwood office supplies": "Alderwood Office Supplies",
+    "fixed-term consulting llc": "Fixed-Term Consulting LLC",
 }
 
 
 def _find(vendor: str) -> dict:
     """Accept 'Nimbus Cloud Services', 'nimbus-cloud-services' or 'Nimbus%20Cloud%20Services'."""
-    key = unquote(vendor).replace("-", " ").replace("_", " ").strip().lower()
+    key = unquote(vendor).replace("_", " ").strip().lower()
     if key not in CONTRACTS:
-        known = ", ".join(name.title() for name in CONTRACTS)
+        key = key.replace("-", " ")  # slugs such as nimbus-cloud-services
+    if key not in CONTRACTS:
+        key = next((k for k in CONTRACTS if k.replace("-", " ") == key), key)  # fixed-term-consulting-llc
+    if key not in CONTRACTS:
+        known = ", ".join(DISPLAY_NAMES[name] for name in CONTRACTS)
         # ToolError reaches the client as isError: true, with this message for the model to read.
         raise ToolError(f"No contract found for {vendor!r}. Known vendors: {known}.")
     return CONTRACTS[key]
@@ -77,7 +110,7 @@ def _find(vendor: str) -> dict:
 @mcp.tool()
 def list_vendors() -> list[str]:
     """List every vendor that has a contract on file."""
-    return [name.title() for name in CONTRACTS]
+    return [DISPLAY_NAMES[name] for name in CONTRACTS]
 
 
 @mcp.tool()
