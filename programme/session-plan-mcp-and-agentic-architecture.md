@@ -40,6 +40,8 @@ Lab files:
 ```bash
 cd Training/MCP
 python -m venv .venv
+# Windows:      .\.venv\Scripts\python.exe -m pip install --upgrade "pip>=26.2.2"
+# macOS/Linux:  .venv/bin/python -m pip install --upgrade "pip>=26.2.2"
 # Windows:      .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r "../Agentic Systems & Workflow Architecture/mcp_agent_lab/requirements.txt"
 # macOS/Linux:  .venv/bin/python -m pip install -r requirements.txt -r "../Agentic Systems & Workflow Architecture/mcp_agent_lab/requirements.txt"
 # activate the venv, then:
@@ -48,6 +50,8 @@ python mcp_lab.py          # a browser page opens at http://127.0.0.1:8000/ ; pr
 python test_server.py      # in a second terminal: "All checks passed."
 ```
 One venv serves both modules. Node.js 22.23+ is optional (only for the MCP Inspector).
+The two `--upgrade "pip>=26.2.2"` lines come first because the pip that `python -m venv` copies from an older
+Python has known security holes; `python -m pip --version` should then say 26.2.2 or later.
 
 **Trainer (the evening before):**
 ```bash
