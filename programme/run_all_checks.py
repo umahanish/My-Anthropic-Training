@@ -66,6 +66,7 @@ MODULES = [
     ("Module 8 Agentic Systems", "Agentic Systems & Workflow Architecture", ["anthropic", "dotenv"]),
     ("Module 9 Enterprise", "Enterprise Integration & Deployment", []),
     ("Module 10 Observability", "Observability, Guardrails & the AI-Native Operating Model", []),
+    ("Engineering visual guide", "Anthropic-Engineering-Visual-Guide", []),
 ]
 
 
