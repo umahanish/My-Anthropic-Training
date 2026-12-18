@@ -15,11 +15,17 @@ original for detail and quote numbers from it.
 
 All 20 articles were checked on anthropic.com on December 18, 2026.
 
+**One-page gallery:** [gallery.md](gallery.md) shows all 20 articles as one poster of small sketches, each
+with what it shows, why students need it and where the course teaches it. Use it for the first-day
+overview, as a module opener or as a printed revision sheet. The map below stays the guide to the course
+workflow.
+
 ## How to use it
 
 | You are | Do this |
 |---|---|
 | A trainer | Open each module with the card for that module (10 minutes, plan on the card). The map below shows which cards belong where |
+| Opening a module or the programme | Project the [one-page gallery](gallery.md) and point to that module's tiles |
 | A learner | Read the card before the session, then the original article after it. Answer the two check questions without looking |
 | Short of time | Teach the "Four big ideas" diagram below in one 20-minute slot at the end of the programme |
 
@@ -143,4 +149,6 @@ python run_all_checks.py
 
 Run it inside this folder. It checks, with no network and no API key, that all 20 articles appear in the
 table with an anthropic.com link, that every card has a diagram, a source link and both check questions,
-and that every relative link resolves. `programme/run_all_checks.py` runs it too.
+and that every relative link resolves. It also checks that the gallery lists all 20 articles with the same
+links and that the poster has 20 tiles and matches `tools/build_gallery.py`.
+`programme/run_all_checks.py` runs it too.
