@@ -7,20 +7,43 @@ tried, what it got and what to fix.
 **You need:** Python 3.10 or later. Nothing else: no `pip install`, no API key, no internet, no
 cloud account. That's on purpose, so the labs run on a locked-down corporate laptop.
 
-```bash
-cd "Training/Enterprise Integration & Deployment/labs"
-python check.py lab1 --step 1      # check one step
-python check.py lab1               # check every step of a lab
-python lab1_model_choice.py        # see your result once every step passes
+**Windows (PowerShell)**
+```powershell
+cd "Training\Enterprise Integration & Deployment\labs"
+py check.py lab1 --step 1          # check one step
+py check.py lab1                   # check every step of a lab
+py lab1_model_choice.py            # see your result once every step passes
 ```
 
-| Lab | File | You build | Time | Concept (Part A section) |
+**macOS (Terminal)**
+```bash
+cd "Training/Enterprise Integration & Deployment/labs"
+python3 check.py lab1 --step 1     # check one step
+python3 check.py lab1              # check every step of a lab
+python3 lab1_model_choice.py       # see your result once every step passes
+```
+
+Below, commands are written as `python ...`: type `py` on Windows and `python3` on macOS.
+
+**How every lab works**
+1. Open the lab file in any editor (VS Code, Notepad, TextEdit).
+2. Find `STEP 1`. Its comment says what to return. Write the code, and delete the
+   `raise NotImplementedError(...)` line under it.
+3. Run `python check.py labN --step 1`. `[PASS]` means move on. `[FAIL]` tells you what it tried,
+   what it got and how to fix it. `[TODO]` means you haven't deleted the `raise` line yet.
+4. Repeat for each step, then run the lab file to see the result.
+
+**Not a coder?** Three steps need no code, only a JSON file edit, and they work on their own:
+Lab 2 step 6, Lab 3 step 5 and Lab 5 step 5. In the 5-hour class everyone does Lab 2 step 6 and
+Lab 3 step 5, and the trainer shows the finished code.
+
+| Lab | File | You build | Time | Topic |
 |---|---|---|---|---|
-| 1 | `lab1_model_choice.py` | A routing policy: the cheapest model and effort that meets each task's accuracy bar | 25 min | 6. Choosing models |
-| 2 | `lab2_governance.py` | The access rules of an Enterprise org (roles, ceilings, connectors, spend), then fix a pilot design | 40 min | 3. Governance |
-| 3 | `lab3_enterprise_search.py` | Permission-aware search, and the leak a shared credential causes | 30 min | 4. Enterprise search |
-| 4 | `lab4_skill_review.py` | A skill scanner with Pass / Warn / Fail verdicts, plus a rule of your own | 30 min | 5. Skill and plugin review |
-| 5 (stretch) | `lab5_managed_settings.py` | How Claude Code combines managed, project and user settings, then write a managed policy | 30 min | 7. Claude Code at scale |
+| 1 | `lab1_model_choice.py` | A routing policy: the cheapest model and effort that meets each task's accuracy bar | 25 min | 9.1, concepts §6 |
+| 2 | `lab2_governance.py` | The access rules of an Enterprise org (roles, ceilings, connectors, spend), then fix a pilot design | 40 min (20 in class: step 6) | 9.5, concepts §3 |
+| 3 | `lab3_enterprise_search.py` | Permission-aware search, and the leak a shared credential causes | 30 min (25 in class) | 9.3, concepts §4 |
+| 4 | `lab4_skill_review.py` | A skill scanner with Pass / Warn / Fail verdicts, plus a rule of your own | 30 min (20 in class: steps 1 to 4) | 9.4, concepts §5 |
+| 5 (homework) | `lab5_managed_settings.py` | How Claude Code combines managed, project and user settings, then write a managed policy | 30 min | Concepts §7 |
 
 Stuck? Each step's comment in the lab file says exactly what to return. The reference answers are
 in `solutions/`; try the step first, because the checker's hints are designed to get you there.
@@ -35,12 +58,15 @@ labs/
 ```
 
 All numbers in the data files are made up for teaching. Model prices in `labkit.py` are the Claude
-API list prices checked on 13 December 2026; prices change, so check the
+API list prices, checked again on 19 December 2026 (unchanged since 13 December); prices change, so check the
 [pricing page](https://platform.claude.com/docs/en/about-claude/pricing) before you quote them.
 
 ---
 
 ## Lab 1: choose the model with data (25 min)
+
+**Goal:** pick the cheapest model and effort that still meets each task's accuracy bar. **Topic:** 9.1. **Done when:** `python check.py lab1` passes and your table matches the expected output.
+
 
 Seven teams want to call Claude through the API. `data/benchmark_results.json` has, for each task,
 the accuracy of each model and effort level on a test set, plus volumes and token counts.
@@ -75,6 +101,9 @@ Your policy: $345.62/month.  Everything on Opus at high effort: $2,278.40/month.
 ---
 
 ## Lab 2: who gets what in an Enterprise org (40 min)
+
+**Goal:** work out who gets which feature, connector and spend limit, then fix a pilot design. **Topic:** 9.5. **Done when:** `python check.py lab2 --step 6` passes (and steps 1 to 5 if you code).
+
 
 `data/org_acme.json` is a small organization. You write the rules the admin console applies:
 org toggles are the ceiling, built-in roles inherit org features, custom roles add up, connectors
@@ -116,6 +145,9 @@ Run `python check.py lab2 --step 6`, fix what it names, and run it again.
 
 ## Lab 3: why Ask Your Org gives different people different answers (30 min)
 
+**Goal:** see why enterprise search shows each person only what they can already read, and fix a leak. **Topic:** 9.3. **Done when:** `python check.py lab3 --step 5` passes (and steps 1 to 4 if you code).
+
+
 Enterprise search signs each person in to each connected source with their own account, so it can
 only show them what the source already lets them read. The exception is a connector with one
 shared credential: then everyone sees what that credential can read.
@@ -151,6 +183,9 @@ so everybody can find the salary bands. **Step 5:** fix `data/search_connectors.
 
 ## Lab 4: review a skill before people install it (30 min)
 
+**Goal:** build a scanner that gives each skill Pass, Warn or Fail. **Topic:** 9.4. **Done when:** `python check.py lab4` passes steps 1 to 4 (step 5 is a challenge).
+
+
 Claude scans uploaded skills and plugins on Enterprise (Organization settings > Plugins & skills >
 Policy) and shows Warn or Fail. The help article says the scan "isn't a guarantee", and it doesn't
 cover MCP servers or items installed before scanning was on. So you build a second line of review.
@@ -182,6 +217,9 @@ writes to a shell startup file. Add a rule in `extra_rules`, then `python check.
 ---
 
 ## Lab 5 (stretch): Claude Code managed settings (30 min)
+
+**Goal:** see how IT's settings beat a developer's, then write a managed policy. **Topic:** Claude Code at scale (homework). **Done when:** `python check.py lab5 --step 5` passes.
+
 
 Claude Code reads settings from managed (IT), command line, local project, shared project and user
 scopes. Steps 1 to 4 build the merge rules from the

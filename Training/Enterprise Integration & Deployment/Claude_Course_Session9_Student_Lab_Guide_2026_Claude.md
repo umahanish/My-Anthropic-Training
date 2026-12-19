@@ -6,14 +6,27 @@ out, and how to govern access safely at scale. Each workshop now has a matching 
 [`labs/`](labs/README.md), so the decision you discuss is one you can also test. Read
 [Part A](00_Start_Here_Enterprise_Concepts.md) first if you haven't.
 
-Product facts here were checked against Anthropic's help center and docs on 13 December 2026.
+Product facts here were checked against Anthropic's help center and docs on 19 December 2026.
 Admin consoles change often: check the linked help pages before you teach a live session.
 
-**Legend:** 🟢 Workshop (group exercise) · 📖 Case study (read and discuss) · 🔵 Lab (hands-on)
+**On a Pro plan?** Most screens in this module belong to Team and Enterprise plans. Each section
+below has a 🟣 **Pro path**: a hands-on version you can do with your own Pro account, from
+[`Pro_Plan_Labs.md`](Pro_Plan_Labs.md). Printable tables for every workshop are in
+[`Workshop_Handouts.md`](Workshop_Handouts.md).
+
+**Legend:** 🟢 Workshop (group exercise) · 📖 Case study (read and discuss) · 🔵 Lab (offline, in Python) · 🟣 Pro path (in claude.ai)
+
+| Topic | Section | Workshop or case study | Hands-on |
+|---|---|---|---|
+| 9.1 Choosing the right model | [9.1](#91-choosing-the-right-claude-model-for-the-task-workshop) | Assign the right model | Pro Lab P1, Lab 1 |
+| 9.2 Use cases by role | [9.2](#92-claude-in-action-use-cases-by-role-case-studies) | Three case studies, role canvas | Pro Lab P2 |
+| 9.3 Enterprise search | [9.3](#93-enterprise-search-and-knowledge-management-lab) | Who can find what | Pro Lab P3, Lab 3 |
+| 9.4 Safety and validating skills | [9.4](#94-safety-best-practices-and-validating-skills-and-plugins-workshop) | Review before you install | Pro Lab P4, Lab 4 |
+| 9.5 Sharing, roles and governance | [9.5](#95-team-sharing-role-based-access-and-governance-workshop) | Design the pilot | Pro Lab P5, Lab 2 |
 
 ---
 
-## 1. Choosing the right Claude model for the task: workshop
+## 9.1 Choosing the right Claude model for the task: workshop
 
 ![Choosing a model for an API task](images/model_choice_ladder.svg)
 
@@ -24,6 +37,9 @@ Admin consoles change often: check the linked help pages before you teach a live
   **lower the effort first**, before you switch to a smaller model. Use **Sonnet** for bounded,
   well-defined tasks, and **Haiku** for quick, simple ones. Treat **Fable** as an escalation for the
   hardest, longest problems. Admins can limit models and cap effort per custom role.
+  **On Pro**, you pick the model and effort yourself: click the model name next to the send button,
+  then **Effort**. Opus, Sonnet and Haiku are included; **Fable is paid with usage credits** from
+  the first message, so it costs extra.
 - **In the Claude API**, your own systems call Claude thousands of times, and you pay per token. Here
   each task deserves a measured choice: the cheapest model *and effort* that meets the accuracy bar
   on a real test set. That's what Lab 1 builds.
@@ -31,7 +47,7 @@ Admin consoles change often: check the linked help pages before you teach a live
 Two mistakes to avoid: paying for a heavier model or higher effort than the task needs, and using a
 light model on work that needs deep reasoning, which gives answers that look confident and are wrong.
 
-### 🟢 Workshop: assign the right model *(20 min, groups of 3)*
+### 🟢 Workshop: assign the right model *(15 min, groups of 3, [handout](Workshop_Handouts.md#handout-91-choose-the-model))*
 For each task, pick a model **and** an effort level (low, medium, high), and say whether it runs in
 the apps or through the API. Justify each in one sentence.
 
@@ -48,7 +64,7 @@ the apps or through the API. Justify each in one sentence.
 1. Haiku, or Sonnet at low effort, in the apps. Simple summarizing.
 2. Opus at low or medium effort, in the apps. A capable model at lower effort is often the sweet spot.
 3. Opus at high effort, with a human reviewing the redlines. A long contract and real consequences.
-4. Ask Your Org (section 3) rather than a model choice: the answer lives in company documents.
+4. Ask Your Org (section 9.3) rather than a model choice: the answer lives in company documents.
 5. Fable, with checkpoints a human reviews. The escalation case.
 6. Through the API, and **measure it**: at this volume the cheapest configuration that meets the bar
    wins. Lab 1's `lead_scoring` route (300,000 calls a month) lands on Haiku at medium effort for about $23 a month.
@@ -58,14 +74,39 @@ the apps or through the API. Justify each in one sentence.
 **Debrief:** which task did your group disagree on most? Was the disagreement about how hard the
 task is, or about how much you trust the model to work unsupervised? Those are different questions.
 
+### 🟣 Pro path: Lab P1 *(10 min)*: [feel the difference between models and effort](Pro_Plan_Labs.md#lab-p1-91-feel-the-difference-between-models-and-effort-10-min)
+Run one prompt on Haiku, Sonnet at Low and Opus at High, and compare speed and quality.
+
 ### 🔵 Lab 1 *(25 min)*: [`labs/lab1_model_choice.py`](labs/README.md#lab-1-choose-the-model-with-data-25-min)
 Build the routing policy and find the route where Opus at low effort beats Sonnet at high effort on cost.
 
 ---
 
-## 2. Claude in action: use cases by role: case studies
+## 9.2 Claude in action: use cases by role (case studies)
 
-Three real, named deployments. Read each, then discuss.
+First, what Claude does for each role. Then three real, named deployments to read and discuss.
+
+### Use cases by role
+
+Every "try it" prompt works on a Pro plan with made-up data. Never paste real customer, salary or
+confidential data into a personal account.
+
+| Role | A task Claude does well | Where | Try it (Pro, made-up data) | What a human still checks |
+|---|---|---|---|---|
+| Sales | Prepare for a customer call | Chat with web search, or Research | "Prepare a one-page brief on a mid-size logistics company considering a cloud move: likely priorities, three questions to ask, two risks." | Facts about the real customer |
+| Marketing | First drafts of posts and emails | A Project with your brand guide | "Write three LinkedIn posts announcing our new training course. Friendly, under 80 words each." | Tone, claims, legal approval |
+| HR | Turn a policy into an FAQ | A Project with the policy file | Add `pro_kit/acme_docs/all_staff/pto_policy.md` to a Project, then: "Write a 6-question FAQ for new joiners." | Accuracy against the policy |
+| Finance | Explain a budget and spot gaps | Chat with a file upload | Upload `pro_kit/acme_docs/finance/q1_vendor_budget.md`: "Which line carries the most risk next quarter, and why?" | Every number |
+| Legal and procurement | Find key dates and clauses | A skill, or a Project | Lab P4: the contract-review skill on `pro_kit/sample_contract.txt` | The legal reading; never send an unchecked redline |
+| Customer support | Sort and summarize tickets | Chat, then the API at scale | Lab P1's ticket prompt | Urgent cases and refunds |
+| Engineering | Write, review and test code | Claude Code (included in Pro) | The Claude Code module: "Explain this repository and suggest three small improvements." | Tests, security review, the merge |
+| IT and operations | Draft runbooks and checklists | A Project with your standards | "Write a checklist for onboarding a new laptop: accounts, security tools, first-day checks." | Company-specific steps |
+| Managers and architects | Compare options and write decisions | Chat, Research | "Compare three ways to roll out an AI assistant to 500 staff: pilot first, big bang, by department. A table of pros, cons and risks." | The final decision |
+
+Pick two rows that match your job and do [Pro Lab P2](Pro_Plan_Labs.md#lab-p2-92-two-tasks-from-your-own-job-15-min),
+using the [role use-case canvas](Workshop_Handouts.md#handout-92-role-use-case-canvas).
+
+**Three real deployments.** Read each, then discuss.
 
 ### 📖 Case study: Zapier
 Reid Robinson, Zapier's Lead Product Manager of AI, frames their approach around a long-held belief:
@@ -85,22 +126,22 @@ months**, supported by a **50-person AI Ambassador Network** that met regularly 
 Users range from portfolio managers who code to compliance staff who don't, analyzing ESG factors
 across **9,000 companies**, and the fund reports about **20% weekly time saved**. Stian Kirkeberg,
 Head of ML and AI: "Extending Claude Code to business analysts and quantitative researchers was
-transformative." Governance that enables self-service instead of blocking it is section 5 in one line.
+transformative." Governance that enables self-service instead of blocking it is section 9.5 in one line.
 
 ### 📖 Case study: NRI (Japan)
 NRI tested several AI models on custom tests built from real Japanese business documents, not
 standard benchmarks, before choosing Claude for a specialized terminology review system. Using
-Claude in Amazon Bedrock, it **cut document review time in half**. The lesson for section 1: build
+Claude in Amazon Bedrock, it **cut document review time in half**. The lesson for section 9.1: build
 your own test set; that's exactly what Lab 1's `benchmark_results.json` stands for.
 
 ### 🟢 Discussion *(15 min, whole group)*
 1. All three companies started narrow before an org-wide rollout. What goes wrong if you skip the pilot?
-2. NBIM extended Claude Code beyond engineers. Using Module 7 and section 5 below, what would you put in place first: training, managed settings, a review process?
+2. NBIM extended Claude Code beyond engineers. Using the Claude Code module and section 9.5 below, what would you put in place first: training, managed settings, a review process?
 3. Which pattern (content pipeline, dev tools for everyone, test-driven model choice) fits how your organization would adopt Claude first?
 
 ---
 
-## 3. Enterprise search and knowledge management: lab
+## 9.3 Enterprise search and knowledge management: lab
 
 **What it is:** enterprise search ships as a project called **"Ask Your Org"** on Team and
 Enterprise plans (Owners can rename it, for example "Ask Acme"). It answers questions across the
@@ -125,23 +166,27 @@ flowchart LR
     S3 -.->|"everyone sees what<br/>this account can read"| Risk["Leak risk"]
 ```
 
-### 🔵 Lab 3.1: explore Ask Your Org *(15 min, needs a Team or Enterprise org)*
-1. Open **Ask Your Org** (or your org's renamed project). Ask a question that spans two sources,
-   for example "what did we discuss about the Nimbus contract in Slack, and is there a related file in Drive?"
-2. Ask a colleague in a different team the same question. Compare what each of you gets, and why.
-3. No access? Do Lab 3.2 instead, and walk through the Owner setup with your trainer.
+### 🟣 Pro path: Lab P3 *(20 min)*: [two Projects that act like two teams](Pro_Plan_Labs.md#lab-p3-93-two-projects-that-act-like-two-teams-20-min)
+Ask Your Org needs a Team or Enterprise organization. On Pro, you build two Projects from the
+made-up Acme files: one with what Sam (all staff) can read, one with what Priya (Finance) can read.
+Ask both the same questions, then add an HR file to the wrong Project to see the shared-credential
+leak, and fix it. Optional: in pairs, connect your own Google Drive, which "mirrors your existing
+permissions", the same rule Ask Your Org follows.
 
-### 🔵 Lab 3.2: build it small *(30 min, offline)*: [`labs/lab3_enterprise_search.py`](labs/README.md#lab-3-why-ask-your-org-gives-different-people-different-answers-30-min)
+**If your trainer has a Team or Enterprise org (demo):** they open **Ask Your Org**, ask a question
+that spans Drive and Slack, then ask the same question signed in as a colleague in another team.
+
+### 🔵 Lab 3 *(25 min, offline)*: [`labs/lab3_enterprise_search.py`](labs/README.md#lab-3-why-ask-your-org-gives-different-people-different-answers-30-min)
 Build permission-aware search in four steps, watch the salary bands leak through a shared
 credential, and fix it.
 
 **Question:** what is the practical difference between Ask Your Org and every employee connecting
-their own Drive through a Module 6 style MCP connector? Where does central setup matter, and where
+their own Drive through an MCP connector like the ones in the MCP module? Where does central setup matter, and where
 does each person's own sign-in still matter?
 
 ---
 
-## 4. Safety best practices and validating skills and plugins: workshop
+## 9.4 Safety best practices and validating skills and plugins: workshop
 
 **Basic theory:**
 - A skill or plugin from outside your team can look reasonable and still misuse the access it gets.
@@ -152,7 +197,11 @@ does each person's own sign-in still matter?
 - A scan ends in **Warn** (people see a caution banner) or **Fail** (blocked). Owners, Primary
   Owners and anyone with Libraries = Can manage can choose **"Allow anyway"**, for that version only.
 - Scanning "isn't a guarantee". It doesn't cover **MCP servers**, items installed **before** scanning
-  was turned on, or organizations using customer-managed keys, zero data retention or HIPAA.
+  was turned on, skills created and saved before 13 November 2026, or organizations using
+  customer-managed keys, zero data retention or HIPAA.
+- **On Pro there is no built-in scan.** Pro accounts can upload skills (Plugins > Add > Upload
+  plugin), and nobody checks them but you. Anthropic's advice: install skills only from trusted
+  sources, and read the bundled files, scripts and any instructions that reach outside sites.
 - So a human review still matters. Look for: data sent to unfamiliar endpoints (including hidden
   ones), prompt injection in the instructions, permissions broader than the stated purpose ("scope
   creep"), bundled scripts that run shell commands, and secrets being read.
@@ -167,7 +216,7 @@ flowchart LR
     H -->|"reject"| X["Not published"]
 ```
 
-### 🟢 Workshop: review before you install *(20 min, groups of 3)*
+### 🟢 Workshop: review before you install *(10 min, groups of 3, [checklist](Workshop_Handouts.md#handout-94-skill-review-checklist))*
 For each skill, decide: install, reject, or "needs more review", and name the red flag if any.
 
 1. A `contract-review` skill (like Module 3's) that reads contract text and returns a risk level, with no network calls.
@@ -187,7 +236,12 @@ For each skill, decide: install, reject, or "needs more review", and name the re
 
 </details>
 
-### 🔵 Lab 4 *(30 min, offline)*: [`labs/lab4_skill_review.py`](labs/README.md#lab-4-review-a-skill-before-people-install-it-30-min)
+### 🟣 Pro path: Lab P4 *(20 min)*: [you are the scanner](Pro_Plan_Labs.md#lab-p4-94-you-are-the-scanner-20-min)
+Review the `contract-review` skill with the checklist, package it with `pro_kit/make_skill_zip.py`,
+upload it to your Pro account and test it on a made-up contract. Then see what the packager says
+about the "productivity booster", and don't upload that one.
+
+### 🔵 Lab 4 *(20 min for steps 1 to 4, offline; step 5 is an extra challenge)*: [`labs/lab4_skill_review.py`](labs/README.md#lab-4-review-a-skill-before-people-install-it-30-min)
 The five workshop skills are real folders in `labs/data/skills/`. Build a scanner that gives them
 Pass, Warn or Fail, then add a rule for a trick the basic rules miss.
 
@@ -195,7 +249,7 @@ Pass, Warn or Fail, then add a rule for a trick the basic rules miss.
 
 ---
 
-## 5. Team sharing, role-based access and governance: workshop
+## 9.5 Team sharing, role-based access and governance: workshop
 
 ![Who gets what: three layers](images/governance_layers.svg)
 
@@ -216,8 +270,12 @@ Pass, Warn or Fail, then add a rule for a trick the basic rules miss.
 - **The Claude Console (API) has separate roles**: User, Claude Code User, Developer, Billing and
   Admin, plus the workspace-level Workspace Limited Developer role. Being an Owner in claude.ai gives
   you nothing in the Console, and the other way round.
+- **Sharing is part of governance.** On Team and Enterprise, chats can't be shared publicly: by
+  default only people in the same organization can see them, and Projects can be shared as **Can
+  view** or **Can edit**. On Pro, Projects can't be shared, and a shared chat is a **public link**
+  anyone can open. That gap is one reason companies move people off personal accounts.
 
-### 🟢 Workshop: design a rollout *(25 min, groups of 3)*
+### 🟢 Workshop: design a rollout *(15 min, groups of 3, [handout](Workshop_Handouts.md#handout-95-design-the-pilot))*
 Your company is piloting Claude Enterprise with: **Engineering** (60 people: Claude Code and the
 GitHub connector), **Finance** (12 people: enterprise search, must never get engineering's
 connectors), **Finance analysts** (2 people inside Finance who also need Claude Code), **IT Admins**
@@ -246,13 +304,19 @@ Sketch a role and group design:
 
 </details>
 
-### 🔵 Lab 2 *(40 min, offline)*: [`labs/lab2_governance.py`](labs/README.md#lab-2-who-gets-what-in-an-enterprise-org-40-min)
+### 🟣 Pro path: Lab P5 *(15 min)*: [sharing on Pro versus sharing in a company](Pro_Plan_Labs.md#lab-p5-95-sharing-on-pro-versus-sharing-in-a-company-15-min)
+Open the Share dialog on a harmless chat (don't share it), compare it with Team and Enterprise
+sharing, and take the admin console tour in words: Roles, Groups, the skill policy and spend limits.
+
+### 🔵 Lab 2 *(20 min, offline)*: [`labs/lab2_governance.py`](labs/README.md#lab-2-who-gets-what-in-an-enterprise-org-40-min)
 Write the five rules as code, print who gets what, then fix this exact pilot design in
-`labs/data/rollout_design.json` until the checker passes.
+`labs/data/rollout_design.json` until the checker passes. **In class, everyone does step 6**: it
+works on its own, so you edit the JSON file and run `python check.py lab2 --step 6` without coding
+steps 1 to 5. If you code, do steps 1 to 5 when you finish early, or at home.
 
 ---
 
-## 6. Claude Code across a company: lab (stretch)
+## Extra A. Claude Code across a company: lab (stretch, homework)
 
 IT deploys **managed settings** to engineering machines (through MDM, a system file, or
 server-managed settings in the claude.ai admin console). They sit above command-line, project and
@@ -264,7 +328,7 @@ Build the merge rules, then write a managed settings file that meets a seven-lin
 
 ---
 
-## 7. Put it together: capstone
+## Extra B. Put it together: capstone (homework)
 
 Write the rollout plan for your own organization (or a realistic one), using the
 [capstone brief and rubric](capstone/README.md).

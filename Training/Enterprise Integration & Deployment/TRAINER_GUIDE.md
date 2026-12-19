@@ -3,9 +3,11 @@
 **Audience:** IT professionals who will run, govern or advise on a Claude rollout: IT admins,
 platform and security engineers, architects, team leads. Reading basic Python is enough; nobody
 needs to be a developer.
-**Format:** one full day (about 6 hours of contact time), or a half-day plus homework. Everything in
-Parts A, B and D runs offline with **no API key and no pip install**. Only Lab 3.1 (Ask Your Org)
-needs a Team or Enterprise organization.
+**Format:** 5 hours of contact time, matched to topics 9.1 to 9.5, plus homework (Lab 5 and the
+capstone). The Python labs run offline with **no API key and no pip install**.
+**Students have Claude Pro only.** They can't open the admin console, roles, SSO, enterprise search
+or skill scanning. So every Team and Enterprise feature is taught as a demo or a tour in words, an
+offline Python lab, and a Pro lab in claude.ai ([`Pro_Plan_Labs.md`](Pro_Plan_Labs.md)).
 
 ## Learning outcomes
 By the end, each participant can:
@@ -22,46 +24,53 @@ By the end, each participant can:
 |---|---|---|
 | **A. Concepts** | [`00_Start_Here_Enterprise_Concepts.md`](00_Start_Here_Enterprise_Concepts.md) | Short lecture with the diagrams, then the checkpoint quiz |
 | **B. Labs** | [`labs/`](labs/README.md) | Five offline labs; `check.py` gives instant feedback per step |
-| **C. Workshops** | [Student guide](Claude_Course_Session9_Student_Lab_Guide_2026_Claude.md) | Group workshops and case studies, each paired with a lab |
+| **C. Workshops** | [Student guide](Claude_Course_Session9_Student_Lab_Guide_2026_Claude.md), [handouts](Workshop_Handouts.md) | Group workshops and case studies, each paired with a lab |
+| **P. Pro labs** | [`Pro_Plan_Labs.md`](Pro_Plan_Labs.md), [`pro_kit/`](pro_kit/) | Each topic hands-on in claude.ai with a Pro account |
 | **D. Apply** | [`capstone/`](capstone/README.md) | A rollout plan for their own organization, with a rubric |
 
 The workshops and labs pair up: discuss the decision in Part C, then prove it in Part B.
 
-| Topic | Workshop (Part C) | Lab (Part B) |
-|---|---|---|
-| Model choice | 1. Assign the right model | Lab 1 |
-| Enterprise search | 3. Explore Ask Your Org | Lab 3 |
-| Skill safety | 4. Review before you install | Lab 4 (the same five skills) |
-| Governance | 5. Design a rollout | Lab 2 (the same pilot, as a file to fix) |
-| Claude Code at scale | 6. (stretch) | Lab 5 |
+| Topic | Workshop (Part C) | Pro lab | Python lab (Part B) |
+|---|---|---|---|
+| 9.1 Model choice | Assign the right model | P1 | Lab 1 |
+| 9.2 Use cases by role | Role table, three case studies | P2 | none |
+| 9.3 Enterprise search | Who can find what | P3 | Lab 3 |
+| 9.4 Skill safety | Review before you install | P4 | Lab 4 (the same five skills) |
+| 9.5 Sharing and governance | Design the pilot | P5 | Lab 2 (the same pilot, as a file to fix) |
+| Claude Code at scale (homework) | none | none | Lab 5 |
 
-## Suggested timings (full day)
+## Five-hour plan, matched to topics 9.1 to 9.5
 
-| Time | Block | Notes |
-|---|---|---|
-| 0:00 | Welcome, setup check | Everyone runs `python labs/check.py lab1 --step 1`. It should print `[TODO]`, not an error |
-| 0:10 | **Part A** sections 1 and 2 | Draw the reference architecture on the whiteboard first, then show the SVG |
-| 0:30 | Workshop 1 + **Lab 1** | Workshop first (opinions), then the lab (data). Ask who changed their mind |
-| 1:20 | Break | |
-| 1:30 | **Part A** section 3, Workshop 5 | Give groups 25 minutes on paper before any code |
-| 2:00 | **Lab 2** steps 1 to 6 | Step 6 is the same pilot as Workshop 5: compare their paper design with the checker |
-| 2:45 | Case studies (Part C section 2) | Read in pairs, 10 minutes; discuss NBIM's rollout mechanics |
-| 3:10 | Lunch | |
-| 3:55 | **Part A** section 4, **Lab 3** | Run the leak live before they fix it: it lands |
-| 4:35 | **Part A** section 5, Workshop 4 + **Lab 4** | Workshop first; then show the same five skills as real folders |
-| 5:15 | **Part D** capstone | Groups of 3; `print_matrix.py` for their design |
-| 6:00 | Presentations and wrap-up | 5 minutes per group, scored with the rubric. Lab 5 as homework for engineers |
+| Time | Topic | Block | Notes |
+|---|---|---|---|
+| 0:00 | Setup | Pro sign-in and `python labs/check.py lab1 --step 1` | It should print `[TODO]`, not an error. Draw the three surfaces (apps, Claude Code, API) on the whiteboard while people set up |
+| 0:10 | **9.1** | Concepts §6 (10), Workshop 9.1 (15), Pro Lab P1 (10), Lab 1 (25) | Workshop first (opinions), then P1 (feel), then Lab 1 (data). Ask who changed their mind |
+| 1:10 | **9.2** | Role table and case studies (15), Pro Lab P2 (15), discussion (10) | Pairs read one case study each and report back. P2 uses made-up data only |
+| 1:50 | Break | 10 min | |
+| 2:00 | **9.3** | Concepts §4 (5), Pro Lab P3 (20), Lab 3 (25) | Run the leak live before they fix it. If you have a Team or Enterprise org, demo Ask Your Org in 3 minutes |
+| 2:50 | **9.4** | Concepts §5 (5), Workshop 9.4 (10), Pro Lab P4 (20), Lab 4 steps 1 to 4 (20) | Stress that Pro has no built-in scan. Step 5 of Lab 4 is for fast finishers |
+| 3:45 | **9.5** | Concepts §2-3 (5), Pro Lab P5 with the tour in words (15), Workshop 9.5 (15), Lab 2 step 6 (20) | Run the live demo script below at the start. Coders do Lab 2 steps 1 to 5 at home |
+| 4:40 | Wrap-up | Checkpoint quiz (10), homework briefing (10) | Homework: the capstone, and Lab 5 for engineers |
+| 5:00 | End | | |
 
-**Half-day version:** Part A sections 1 to 3 (30 min), Lab 1 (25 min), Workshop 5 + Lab 2 (60 min),
-Lab 3 (30 min), capstone as homework.
+**If you run short of time:** keep the workshops and the Pro labs, and show the finished Python
+labs from `labs/solutions/` instead of having everyone code them. The no-code steps (Lab 2 step 6,
+Lab 3 step 5) still work on their own.
 
 ## Before class
 - On the classroom image: `python run_all_checks.py`. Every line must say PASS.
-- Python 3.10 or later. No packages, no network.
+- Python 3.10 or later. No packages, no network. Windows uses `py`, macOS uses `python3`.
+- Ask every student to sign in to claude.ai with Pro, and to turn on **Settings > Capabilities >
+  Code execution and file creation** (Lab P4's skill needs it).
+- Tell students not to pick **Fable** in the Pro labs: on Pro it's paid with usage credits.
+- Do Labs P3 and P4 yourself once, the day before: menu names in claude.ai change. The upload path
+  checked on 19 December 2026 is **Plugins > Add > Upload plugin** (older layout: **Customize >
+  Skills > + > Create skill > Upload a skill**).
 - **Check the facts.** This module describes admin consoles that change often. The day before,
   re-read the help center articles on custom roles, skill and plugin scanning, enterprise search and
   Claude Code managed settings, and the pricing page. Update `labs/labkit.py` `PRICES` if prices moved.
-- For Lab 3.1: an account in a Team or Enterprise org with Ask Your Org set up, or plan to demo it.
+- Optional: if you have an account in a Team or Enterprise org with Ask Your Org set up, demo it
+  in topic 9.3. If not, Pro Lab P3 and Lab 3 cover the same idea.
 - Corporate laptops: the folder name has spaces and an `&`. On Windows, quote it:
   `cd "Training\Enterprise Integration & Deployment\labs"`.
 
@@ -87,6 +96,15 @@ Lab 3 (30 min), capstone as homework.
   - Lab 5: deny wins; IT's model list is a policy, so merging would let users widen it; sign-in and
     bypass settings belong in managed settings, not in a repo anyone can edit.
 
+- **Pro labs** (in [`Pro_Plan_Labs.md`](Pro_Plan_Labs.md)):
+  - P1: all three models can do the ticket task; Opus at High is slower and uses more of the usage limit.
+  - P3: Sam can't answer the Nimbus question, both answer PTO (30 days), nobody gets salary bands
+    until the HR file is added to Sam's Project. The person who set up the knowledge made the mistake.
+  - P4: HIGH risk, renewal 1 March 2027, notice by 1 December 2026 (already passed on the day of
+    class, which is a good discussion point). A scanner can't judge whether requested access fits the purpose.
+  - P5: Pro shares by public link and can't share Projects; Team and Enterprise share inside the org
+    by default and can share Projects with Can view or Can edit.
+
 ## Where students get stuck
 
 | Symptom | Usually | Quick fix |
@@ -101,6 +119,12 @@ Lab 3 (30 min), capstone as homework.
 | Lab 4 step 3: secret finding appears twice | One finding per file | Check all files joined together, once |
 | Lab 5 step 3: `maxEffortLevel` is "high" | Took the highest precedence | The lowest cap applies |
 | JSON edits break the checker | Trailing comma or comment in JSON | JSON allows neither |
+| `python` not found on Windows | Python launcher only | Use `py` |
+| `python` opens the Microsoft Store | Windows app alias | Use `py`, or turn off the alias in Settings > Apps > Advanced app settings > App execution aliases |
+| `cd` fails on the folder name | No quotes around a path with spaces and `&` | Put the whole path in double quotes |
+| P4 upload fails | Folder name and `name:` in SKILL.md differ, or code execution is off | Run `make_skill_zip.py` (it checks the name), and turn on code execution in Settings > Capabilities |
+| P4: Claude doesn't use the skill | Skill is off, or the prompt is vague | Turn it on in the skills list and name it in the prompt |
+| P3: Sam's Project answers the Nimbus question | Finance file added by mistake | Check the Project's knowledge list |
 
 ## Discussion questions
 - Your CFO asks for "the best model for everyone". What do you answer, with which numbers?
@@ -116,7 +140,7 @@ Lab 3 (30 min), capstone as homework.
   (20 points; 14 or more is a pass).
 
 ## Versions and sources
-Checked 13 December 2026 with Python 3.13 (the labs need 3.10+). Product facts come from Anthropic's
+Checked 13 December 2026 with Python 3.13 (the labs need 3.10+); Pro plan facts and prices checked again on 19 December 2026. Product facts come from Anthropic's
 help center (custom roles on Enterprise, skill and plugin scanning, enterprise search, Console
 roles), the Claude Code settings docs, the API pricing page, the Anthropic Academy enterprise admin
 playbook and model selection guidance, and Anthropic's customer stories (NBIM, Zapier, NRI). The labs
