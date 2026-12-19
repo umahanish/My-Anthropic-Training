@@ -117,7 +117,7 @@ def check_headless_demo() -> None:
     record("headless_demo.py --dry-run", proc.returncode == 0 and "--permission-mode acceptEdits" in proc.stdout,
            "claude -p command built" if proc.returncode == 0 else last_line(proc))
     env = {**os.environ, "ANTHROPIC_API_KEY": "sk-ant-not-a-real-key"}
-    guard = subprocess.run([sys.executable, str(script), "--lab", str(HERE / "lab-repo")],
+    guard = subprocess.run([sys.executable, str(script)],
                            capture_output=True, text=True, timeout=60, check=False, env=env)
     record("headless_demo.py refuses to bill an API key by accident",
            guard.returncode != 0 and "Pro plan" in guard.stderr, guard.stderr.strip().splitlines()[0] if guard.stderr else "")

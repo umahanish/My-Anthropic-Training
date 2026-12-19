@@ -424,9 +424,9 @@ There are two ways. **Path A works on a Pro plan and is the one to do in class.*
    python headless_demo.py --dry-run
    ```
    **Expected:** a `claude -p "Review contract_alerts.py ..."` command with `--output-format json`, `--permission-mode acceptEdits`, an `--allowedTools` list and `--max-turns 15`.
-3. Run it for real:
+3. Run it for real (it works in `~/sdk-lab`; `--lab claude-code-lab` picks another folder in your home folder by name):
    ```bash
-   python headless_demo.py --lab ~/sdk-lab
+   python headless_demo.py
    ```
    **Expected:** after a minute or two, Claude's summary of the fix and the test output, then `Done: turns=..., permission denials=0`.
 4. Check its work yourself: `cd ~/sdk-lab` then `python -m pytest -q` → `5 passed`.
