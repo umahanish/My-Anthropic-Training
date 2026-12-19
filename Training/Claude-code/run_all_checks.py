@@ -5,14 +5,16 @@
 It builds a throwaway lab project, confirms the starting point (1 failing test),
 applies the reference answers from solution/ the way a student would, and runs
 check_lab.py for every lab, including a test that Lab 1 cannot pass when no test runs.
-It also tests the hook, the Agent SDK demo (dry run) and looks for the claude
-command. No API key needed. Nothing is left behind.
+It also tests the hook, the headless demo for Pro plans (dry run, API key guard and
+result parsing), the Agent SDK demo (dry run) and looks for the claude command.
+No API key needed. Nothing is left behind.
 
 Set SKIP_CLAUDE_CLI=1 to skip the "claude command installed" check (for CI).
 """
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -108,6 +110,27 @@ def check_report(lab: Path) -> None:
            proc.stdout.splitlines()[0] if proc.stdout else last_line(proc))
 
 
+def check_headless_demo() -> None:
+    """Lab 6.2 Path A (Pro plan): dry run, the API key guard, and reading Claude Code's JSON."""
+    script = HERE / "headless_demo.py"
+    proc = run(sys.executable, str(script), "--dry-run")
+    record("headless_demo.py --dry-run", proc.returncode == 0 and "--permission-mode acceptEdits" in proc.stdout,
+           "claude -p command built" if proc.returncode == 0 else last_line(proc))
+    env = {**os.environ, "ANTHROPIC_API_KEY": "sk-ant-not-a-real-key"}
+    guard = subprocess.run([sys.executable, str(script), "--lab", str(HERE / "lab-repo")],
+                           capture_output=True, text=True, timeout=60, check=False, env=env)
+    record("headless_demo.py refuses to bill an API key by accident",
+           guard.returncode != 0 and "Pro plan" in guard.stderr, guard.stderr.strip().splitlines()[0] if guard.stderr else "")
+    spec = importlib.util.spec_from_file_location("headless_demo", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    ok_good, text = module.summarize('{"type":"result","is_error":false,"num_turns":6,'
+                                     '"result":"Fixed days_until. 5 passed","permission_denials":[]}')
+    ok_bad, _ = module.summarize('{"type":"result","is_error":true,"num_turns":1,"result":"Not logged in"}')
+    record("headless_demo.py reads Claude Code's JSON result", ok_good and not ok_bad and "turns=6" in text,
+           "success and error results told apart")
+
+
 def check_sdk_demo() -> None:
     try:
         import claude_agent_sdk  # noqa: F401
@@ -158,6 +181,7 @@ def main() -> None:
         check_report(lab)
         check_capstone(lab)
         check_hook_blocks_weak_answer(lab)
+    check_headless_demo()
     check_sdk_demo()
     check_claude_cli()
     passed = sum(ok for _, ok, _ in results)

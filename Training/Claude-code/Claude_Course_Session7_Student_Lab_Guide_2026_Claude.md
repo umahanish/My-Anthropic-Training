@@ -9,26 +9,34 @@
 python check_lab.py 3        # checks Lab 3; "all" checks every lab
 ```
 
-**Legend:** 🟢 Core (everyone) · 🔵 Stretch (fast finishers) · ✅ Checkpoint · 🧯 If it goes wrong
+**Legend:** 🟢 Core (everyone) · 🔵 Stretch (fast finishers) · ✅ Checkpoint · 🧯 If it goes wrong · 🪟 Windows note
 
-Checked against Claude Code 2.1.346 and the documentation at code.claude.com in December 2026. Menus and wording change often: if a screen looks different, the idea is the same.
+**Your plan:** a **Claude Pro** plan is enough for every lab. The only paid extra is Lab 6.2 Path B (the Python Agent SDK), and Path A does the same job with your Pro login. See [Doing this module on a Claude Pro plan](PRO_PLAN.md), and type `/model sonnet` in Claude Code at the start of the day so your usage lasts all six hours.
 
-| Lab | Topic | You will create | Time |
-|---|---|---|---|
-| 0 | Set up the lab project | `~/claude-code-lab` | 10 min |
-| 1 | Install, first prompt, undo | a fixed bug, then rewound | 25 min |
-| 2 | Explore, plan, code, commit | a commit | 25 min |
-| 3 | CLAUDE.md, context, code review | `CLAUDE.md` | 25 min |
-| 4 | Subagents | `.claude/agents/code-reviewer.md` | 20 min |
-| 5 | Skills and MCP servers | `.claude/skills/contract-review/`, `.mcp.json` | 25 min |
-| 6 | Hooks, Agent SDK, GitHub | `.claude/settings.json`, `.claude/hooks/` | 30 min |
-| 7 | Your own `/command` | `.claude/skills/fix-bug/` | 25 min |
-| 8 | Rules and enforced policy | `.claude/rules/testing.md`, a deny rule | 20 min |
-| 9 | Project: spec, TDD, review | `SPEC.md`, new tests | 40 min |
+Checked against Claude Code 2.1.353 and the documentation at code.claude.com on 19 December 2026. Menus and wording change often: if a screen looks different, the idea is the same.
+
+**Commands on Windows:** run every command in **PowerShell** unless a lab shows a separate Windows line. `cd ~/claude-code-lab`, `python ...` and `claude ...` work the same in PowerShell, Terminal on macOS and Linux. If `python` isn't found on Windows, use `py`; on macOS, use `python3`.
+
+Each lab number matches a topic in the course outline: Lab 1 is topic 7.1, Lab 2 is topic 7.2, and so on.
+
+| Lab | Topic | In plain words | You will create | Time |
+|---|---|---|---|---|
+| 0 | Setup | Get the practice project and check your plan | `~/claude-code-lab` | 15 min |
+| 1 | 7.1 What is Claude Code? | Install it, ask it to fix a bug, undo the fix | a fixed bug, then rewound | 25 min |
+| 2 | 7.2 Explore, plan, code, commit | Make Claude think before it types | a commit | 25 min |
+| 3 | 7.3 CLAUDE.md, context, code review | Give Claude a memory, watch its working memory, get a review | `CLAUDE.md` | 25 min |
+| 4 | 7.4 Subagents | Build a specialist helper with its own memory | `.claude/agents/code-reviewer.md` | 25 min |
+| 5 | 7.5 Skills and MCP servers | Teach Claude a procedure; plug in another system | `.claude/skills/contract-review/`, `.mcp.json` | 25 min |
+| 6 | 7.6 Hooks, scripting, GitHub | A script that *stops* Claude; run Claude from code and from GitHub | `.claude/settings.json`, `.claude/hooks/` | 35 min |
+| 7 | 7.7 Your own `/command`, context control | Turn a routine into one command | `.claude/skills/fix-bug/` | 25 min |
+| 8 | 7.8 Rules and enforced policy | Know which controls *ask* and which *enforce* | `.claude/rules/testing.md`, a deny rule | 25 min |
+| 9 | 7.9 Spec to PR with TDD | Spec first, tests next, code last, then review | `SPEC.md`, new tests | 40 min |
 
 ---
 
-## 0. Set up the lab project 🟢 *(10 min)*
+## 0. Set up the lab project 🟢 *(15 min)*
+
+> 🎯 **You'll build:** your own copy of a small contract-register project, with one bug planted in it, and a quick check that Claude Code will use your Pro plan.
 
 You need **Python 3.10+** and **Git**. On Windows, install [Git for Windows](https://git-scm.com/downloads/win); it also gives Claude Code a Bash shell (without it, Claude Code uses PowerShell).
 
@@ -64,9 +72,30 @@ Helix Backup ends 61 days away and has a 60-day notice window, so it shouldn't b
 
 🧯 `setup_lab.py` says the folder exists: use it as it is, or run `python setup_lab.py --force` for a clean copy. Want it elsewhere? `python setup_lab.py --dest D:\labs\cc`, then pass `--path D:\labs\cc` to `check_lab.py`.
 
+### 🟢 Lab 0.2: Check your plan is in charge *(5 min)*
+
+Do this once Claude Code is installed (Lab 1.1), or now if it already is.
+
+1. Make sure no API key is set, because with one Claude Code bills that API account instead of your Pro plan:
+   ```bash
+   echo "${ANTHROPIC_API_KEY:-not set}"          # macOS / Linux: expect "not set"
+   ```
+   ```powershell
+   if ($env:ANTHROPIC_API_KEY) { "SET" } else { "not set" }   # Windows PowerShell: expect "not set"
+   ```
+   If it says SET, remove it for this terminal: `unset ANTHROPIC_API_KEY` (macOS/Linux) or `Remove-Item Env:ANTHROPIC_API_KEY` (PowerShell).
+   If it comes back in every new terminal, it's saved in your shell profile (`~/.zshrc`, `~/.bashrc`) or, on Windows, in **Settings → System → About → Advanced system settings → Environment Variables**. Remove it there, or ask your trainer.
+2. Start `claude`, then type `/status`. **Expected:** the account you signed in with is your claude.ai (Pro) account, not an API key or Console account.
+3. Type `/model sonnet`. Sonnet is quick, and it uses less of your five-hour Pro allowance than Opus, the default. Switch any time with `/model opus`.
+4. Type `/usage` to see how much of your allowance you've used. Check it again at lunch. Then `/exit`.
+
+✅ **Checkpoint:** `/status` shows your claude.ai account and `/model` shows Sonnet.
+
 ---
 
-## 1. What is Claude Code? Install, first prompt, undo
+## 1. What is Claude Code? Install, first prompt, undo (topic 7.1)
+
+> 🎯 **You'll build:** a working Claude Code install, a bug fix that Claude finds and proves with tests, and the skill to undo it.
 
 **Why:** Claude Code reads your files, runs commands and changes code itself. You set the goal, approve the risky steps, and check the evidence. It is a separate install from claude.ai and the Console. ([Concepts §1 and §2](00_Start_Here_Claude_Code_Concepts.md#1-chat-window-versus-coding-agent))
 
@@ -88,7 +117,7 @@ Helix Backup ends 61 days away and has a 60-day notice window, so it shouldn't b
    Homebrew (`brew install --cask claude-code`) and WinGet (`winget install Anthropic.ClaudeCode`) also work, but don't update themselves.
 2. Open a **new** terminal and run `claude --version`.
    **Expected:** a version number followed by `(Claude Code)`, for example `2.1.346 (Claude Code)`.
-3. Run `claude` once, anywhere, and follow the browser login (a Claude Pro, Max, Team or Enterprise account, or a Console account). Type `/status` to see which account you're using, then `/exit`.
+3. Run `claude` once, anywhere, and follow the browser login. Choose your **Claude account** (Pro is all you need for this course), not the Console/API option. Type `/status` to see which account you're using, then `/exit`. Now do [Lab 0.2](#-lab-02-check-your-plan-is-in-charge-5-min) if you skipped it.
 
 🧯 `claude: command not found` → open a new terminal; the installer adds a folder to your PATH. Corporate laptop blocks the script → ask IT for the WinGet or Homebrew package. `claude doctor` (in the shell, not inside Claude) checks the install.
 
@@ -123,7 +152,9 @@ Claude Code keeps a checkpoint of every file edit it makes.
 
 ---
 
-## 2. The Explore, Plan, Code, Commit workflow
+## 2. The Explore, Plan, Code, Commit workflow (topic 7.2)
+
+> 🎯 **You'll build:** the same fix again, but this time Claude explains the problem and writes a plan you approve before it changes anything, then commits.
 
 **Why:** if Claude jumps straight to code, it can solve the wrong problem. Plan mode keeps it read-only until you approve a written plan. ([Concepts §5](00_Start_Here_Claude_Code_Concepts.md#5-the-workflow-that-avoids-solving-the-wrong-problem))
 
@@ -164,7 +195,9 @@ flowchart LR
 
 ---
 
-## 3. CLAUDE.md, context and code review
+## 3. CLAUDE.md, context and code review (topic 7.3)
+
+> 🎯 **You'll build:** a `CLAUDE.md` that tells Claude how this project works, and a reviewed, committed change.
 
 **Why:** CLAUDE.md is project memory: Claude reads it at the start of every session, so you stop repeating yourself. Keep it under 200 lines; longer files cost context and are followed less reliably. ([Concepts §4](00_Start_Here_Claude_Code_Concepts.md#4-context-the-resource-you-manage))
 
@@ -193,7 +226,9 @@ flowchart LR
 
 ---
 
-## 4. Subagents: specialists with their own context
+## 4. Subagents: design, creation and effective use (topic 7.4)
+
+> 🎯 **You'll build:** a read-only `code-reviewer` helper that Claude can hand work to, designed with a four-question checklist.
 
 **Why:** a subagent does the reading in **its own** context window and hands back only a summary, so your main conversation stays small. You can also lock it down, for example read-only.
 
@@ -208,6 +243,19 @@ sequenceDiagram
     Rev-->>Main: short list of findings
     Main-->>You: findings (the file reads never entered your context)
 ```
+
+**Design first: four questions for any subagent**
+
+| Question | For our reviewer | Goes in |
+|---|---|---|
+| 1. **When** should Claude hand work to it? | After Python files change, or when asked for a review | `description` (say *when*, not just *what*) |
+| 2. **What may it touch?** | Read only: no `Edit`, no `Write` | `tools` |
+| 3. **Which model?** | Sonnet: good at reviews, and easier on your Pro allowance than Opus | `model` |
+| 4. **What does it hand back?** | A short list of real problems, most serious first | The instructions under the `---` lines |
+
+**Use a subagent when** a job reads a lot but only the answer matters (searches, reviews, test runs), or when the helper must be locked down. **Stay in the main conversation** for quick back-and-forth edits. **Use a skill** (Lab 5) for a procedure that should run in your main conversation.
+
+Claude Code also has **built-in** subagents you've already been using: **Explore** (read-only searching) and **Plan** (designs the plan in plan mode). Yours sit beside them.
 
 ### 🟢 Lab 4.1: Build a code-reviewer subagent *(12 min)*
 
@@ -227,11 +275,12 @@ sequenceDiagram
    ---
    ```
    The `description` is how Claude decides when to delegate, so make it say *when*.
-3. Ask: `Use the code-reviewer subagent to review contract_alerts.py`. **Expected:** a row like `code-reviewer(Review contract_alerts.py)` in the transcript, then a short summary.
+3. Read the instructions under the `---` lines. Do they say what to hand back? If not, add: `Report at most 5 findings, most serious first, each with file, line and why it matters. Skip style.`
+4. Ask: `Use the code-reviewer subagent to review contract_alerts.py`. **Expected:** a row like `code-reviewer(Review contract_alerts.py)` in the transcript, then a short summary. You can also call it by name: type `@agent-code-reviewer` followed by your request.
 
 ✅ **Checkpoint:** `python check_lab.py 4`.
 
-🧯 "No such agent" → exit and restart `claude`; new agent files are picked up at start.
+🧯 "No such agent" → Claude Code usually notices new agent files within seconds; if not, exit and restart `claude`.
 
 ### 🔵 Lab 4.2 (Stretch): Parallel research *(8 min)*
 
@@ -240,7 +289,9 @@ sequenceDiagram
 
 ---
 
-## 5. Skills and MCP servers
+## 5. Skills and MCP servers (topic 7.5)
+
+> 🎯 **You'll build:** a `contract-review` skill Claude uses by itself when it's relevant, and a connection to the MCP server you built in Module 6.
 
 **Why:** a **skill** is a folder with a `SKILL.md`: know-how or a procedure that loads only when needed (Claude sees just its name and description until then). It's the same idea as the Skill you built in claude.ai in Module 3. An **MCP server** gives Claude tools from another system: the protocol you built a server for in Module 6.
 
@@ -283,7 +334,9 @@ sequenceDiagram
 
 ---
 
-## 6. Hooks, the Agent SDK and GitHub
+## 6. Hooks, scripting and GitHub (topic 7.6)
+
+> 🎯 **You'll build:** a hook that stops Claude editing the tests, a script that runs Claude Code without you typing, and (stretch) `@claude` on a GitHub pull request.
 
 **Why:** a hook is a script **Claude Code** runs at a lifecycle point, such as just before a tool runs. It is enforced, unlike a CLAUDE.md line, which the model may or may not follow. ([Concepts §7](00_Start_Here_Claude_Code_Concepts.md#7-advisory-versus-enforced-the-most-important-idea-in-this-module))
 
@@ -347,30 +400,88 @@ sequenceDiagram
 
 🧯 Hook never fires → check `/hooks`; restart `claude` after editing settings; `claude --debug` writes a log that shows each hook run.
 
-### 🔵 Lab 6.2 (Stretch): The Agent SDK *(15 min)*
+### 🟢 Lab 6.2: Run the agent loop from a script *(15 min)*
 
-The [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) runs the same agent loop from your own Python.
+**Why:** so far you've typed every prompt. Teams also run Claude Code from scripts, scheduled jobs and CI. The loop is the same (read, act, check); only the driver changes.
 
-1. `python -m pip install claude-agent-sdk` and set `ANTHROPIC_API_KEY` (the SDK doesn't read `.env` files).
-2. Give it a fresh copy with the bug: `python setup_lab.py --dest ~/sdk-lab`
+There are two ways. **Path A works on a Pro plan and is the one to do in class.** Path B is for people with an API account.
+
+| | Path A: `claude -p` (headless mode) | Path B: Python Agent SDK |
+|---|---|---|
+| Signs in with | Your Claude Pro login, like the terminal | An API key (pay as you go) |
+| Install | Nothing new | `pip install claude-agent-sdk` |
+| Good for | Scripts, scheduled jobs, CI | Building your own agent app in Python |
+| File | [`headless_demo.py`](headless_demo.py) | [`sdk_demo.py`](sdk_demo.py) |
+
+**Path A (Pro plan, no API key):**
+
+1. Make a fresh copy with the bug, so Claude has something to fix:
+   ```bash
+   python setup_lab.py --dest ~/sdk-lab
+   ```
+2. See what will run, without running it:
+   ```bash
+   python headless_demo.py --dry-run
+   ```
+   **Expected:** a `claude -p "Review contract_alerts.py ..."` command with `--output-format json`, `--permission-mode acceptEdits`, an `--allowedTools` list and `--max-turns 15`.
+3. Run it for real:
+   ```bash
+   python headless_demo.py --lab ~/sdk-lab
+   ```
+   **Expected:** after a minute or two, Claude's summary of the fix and the test output, then `Done: turns=..., permission denials=0`.
+4. Check its work yourself: `cd ~/sdk-lab` then `python -m pytest -q` → `5 passed`.
+5. Open [`headless_demo.py`](headless_demo.py) and find three guardrails: `--allowedTools` (only these tools run without asking), `--max-turns` (stops a runaway loop), and the check that refuses to run while `ANTHROPIC_API_KEY` is set. Where could a script like this save your team time?
+
+You can type the same thing by hand, too:
+```bash
+claude -p "what does report.py do?" --output-format json
+```
+
+🧯 `ANTHROPIC_API_KEY is set` → good catch: see [Lab 0.2](#-lab-02-check-your-plan-is-in-charge-5-min). `Not logged in` → run `claude` once and sign in. `permission denials=1` or more → Claude tried a tool that wasn't on the list; that's the guardrail working.
+
+**Path B (optional, API key and credit needed):**
+
+The [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) runs the same agent loop from your own Python, and it signs in with an API key from the [Claude Console](https://platform.claude.com), billed per use. A Pro plan doesn't cover it.
+
+1. `python -m pip install claude-agent-sdk`.
+2. Set the key **only in this terminal**, and don't start `claude` here afterwards (it would bill the key instead of your Pro plan):
+   ```bash
+   export ANTHROPIC_API_KEY=sk-ant-...           # macOS / Linux
+   ```
+   ```powershell
+   $env:ANTHROPIC_API_KEY = "sk-ant-..."          # Windows PowerShell
+   ```
 3. Dry run: `python sdk_demo.py --dry-run` shows the options without calling the API.
-4. Real run: `python sdk_demo.py --lab ~/sdk-lab`. It is capped at 15 turns and US$0.50.
+4. Real run: `python sdk_demo.py --lab ~/sdk-lab` (make a fresh copy first with `python setup_lab.py --dest ~/sdk-lab --force`). It is capped at 15 turns and US$0.50.
    **Expected:** text from Claude, `[tool] Read`, `[tool] Edit`, `[tool] Bash` lines, then `Done: success, turns=..., cost=$...`.
-5. Read [`sdk_demo.py`](sdk_demo.py): `permission_mode="acceptEdits"` approves file edits that the CLI would ask about, and `allowed_tools` pre-approves the rest. Where would you use this at work?
+5. Close this terminal when you're done, so the key doesn't linger.
 
-### 🔵 Lab 6.3 (Stretch): GitHub Actions *(10 min, needs a GitHub repo you admin)*
+### 🔵 Lab 6.3 (Stretch): GitHub Actions with your Pro plan *(15 min)*
 
-1. Push a copy of the lab project to a github.com repository you own.
-2. In Claude Code there, run `/install-github-app` and follow the prompts (it installs the Claude GitHub app, adds the API key secret and offers a workflow file).
-3. Open a pull request and comment `@claude summarize this diff`. Claude replies on the PR.
+**You need:** a free github.com account, a repository you own, and the [GitHub CLI](https://cli.github.com) (`gh auth login`). The Claude GitHub app gets read and write access to the repository you choose, so use a practice repository.
+
+1. Push a copy of your lab project to a new **private** repository you own.
+2. In Claude Code, inside that project, run `/install-github-app`. Install the Claude GitHub app on that one repository when the browser opens, then go back to Claude Code.
+3. When it asks how the workflow should sign in, choose **a long-lived token from your Claude subscription**. Runs then use your Pro plan. (The other choice, an API key, bills an API account.)
+4. Merge the pull request it opens. Then open an issue or a pull request and comment `@claude summarize this repository`. **Expected:** within a couple of minutes, Claude replies in a comment.
+
+**Manual setup**, if `/install-github-app` fails or you want to see every piece:
+1. Install the [Claude GitHub app](https://github.com/apps/claude) on your repository.
+2. In a terminal, run `claude setup-token`, sign in, and copy the token it prints. Treat it like a password.
+3. In the repository on GitHub: **Settings → Secrets and variables → Actions → New repository secret**, name `CLAUDE_CODE_OAUTH_TOKEN`, paste the token.
+4. Copy [`solution/.github/workflows/claude.yml`](solution/.github/workflows/claude.yml) into your repository as `.github/workflows/claude.yml`, commit and push.
+
+ℹ️ Anthropic's automatic **Code Review** product, which reviews every pull request with no workflow file, needs a Team or Enterprise plan. On Pro, the workflow above plus `/code-review` in your terminal does the same job.
 
 ---
 
-## 7. Your own `/command`: skills you start by hand
+## 7. Your own `/command` and context control (topic 7.7)
+
+> 🎯 **You'll build:** a `/fix-bug` command that runs a test-first bug fix in one line, and the habits that keep a long session sharp.
 
 **Why:** custom commands **are** skills. `disable-model-invocation: true` means only *you* can start it, by typing `/name`. `$ARGUMENTS` becomes whatever you type after the name. (Old `.claude/commands/*.md` files still work, but use skills for new work.)
 
-### 🔵 Project: Build `/fix-bug` *(25 min)*
+### 🟢 Project 7.1: Build `/fix-bug` *(20 min)*
 
 1. Create `.claude/skills/fix-bug/SKILL.md`:
    ```markdown
@@ -396,9 +507,48 @@ The [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) runs 
 
 ✅ **Checkpoint:** `python check_lab.py 7`.
 
+### 🔵 Lab 7.2 (Stretch): Advanced context control *(10 min)*
+
+Context is Claude's working memory, and a full one makes Claude slower, costlier and more forgetful. Five tools, from lightest to heaviest:
+
+| Tool | What it does | Use it when |
+|---|---|---|
+| `@file` | Puts one file into the conversation, e.g. `explain @contracts.py` | You know exactly which file matters |
+| `!command` | Runs a command yourself; Claude sees the output, e.g. `!git status` | You want Claude to see a result without it running anything |
+| `/compact [focus]` | Replaces the conversation with a summary | Same task, long conversation |
+| `/rewind` → **Summarize from here** | Keeps the start, summarises from a message you pick | One detour filled the context |
+| `/clear` | Starts empty | New, unrelated task |
+
+Now make a command whose work never enters your conversation:
+
+1. Create `.claude/skills/explain-history/SKILL.md`:
+   ```markdown
+   ---
+   name: explain-history
+   description: Explain what changed recently and why
+   disable-model-invocation: true
+   context: fork
+   agent: Explore
+   ---
+
+   Recent commits:
+   !`git log --oneline -5`
+
+   Explain in plain words what these commits changed and which files they touched.
+   Answer in at most 8 lines.
+   ```
+   - `context: fork` runs the skill in a **subagent** (Lab 4), so the files it reads stay out of your conversation.
+   - `agent: Explore` picks the built-in read-only subagent.
+   - `` !`git log --oneline -5` `` runs **before** Claude sees the skill: Claude gets the real commit list, not the command.
+2. `/context` and note the number. Run `/explain-history`. Then `/context` again: it barely moved, because only the 8-line answer came back.
+
 ---
 
-## 8. Rules: guardrails, constraints and enforced policy
+---
+
+## 8. Rules: guardrails, constraints and enforced policy (topic 7.8)
+
+> 🎯 **You'll build:** a rule that only loads for test files, and a deny rule that blocks `git push` whatever Claude decides.
 
 **Why:** `.claude/rules/` splits CLAUDE.md into topic files. A rule with `paths:` loads only when Claude touches a matching file. Rules and CLAUDE.md are both **advisory**. For a hard guarantee use a hook or a `permissions.deny` rule.
 
@@ -426,31 +576,61 @@ The [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) runs 
 2. Add a deny rule to `.claude/settings.json`, next to `"hooks"`:
    ```json
    "permissions": {
-     "deny": ["Bash(git push *)"]
+     "deny": ["Bash(git push *)", "PowerShell(git push *)"]
    }
    ```
+   🪟 Two rules because Claude Code runs commands through **Bash** on macOS, Linux and Windows with Git for Windows, but through **PowerShell** on Windows without Git Bash. A `Bash(...)` rule doesn't cover the PowerShell tool.
 3. Restart `claude` and ask: `push this branch to origin`. **Expected:** Claude Code refuses the command because a deny rule matches, before it runs. (Your lab repo has no remote, so nothing could be pushed anyway.)
 4. **Debrief, in pairs:** the CLAUDE.md line *asked*, the deny rule *stopped* it. Now the catch: `Bash(git push *)` matches `git push origin main` but **not** `git -C . push origin main`. A deny rule on a shell command is a strong speed bump, not a wall. What would you add for a real guarantee? (Hints: a `PreToolUse` hook that inspects the command, the sandbox, and branch protection on the server.)
 
 ✅ **Checkpoint:** `python check_lab.py 8`.
 
+**Where each guardrail lives** (keep this table: it's the summary of Labs 3, 6 and 8)
+
+| Control | Kind | Example from the labs | Can Claude ignore it? |
+|---|---|---|---|
+| `CLAUDE.md` | Advisory | "Never run git push" | Yes, rarely |
+| `.claude/rules/*.md` | Advisory, loads for matching files | Testing rules | Yes, rarely |
+| `permissions.ask` | Enforced: always asks you | `"ask": ["Bash(git commit *)"]` | No, Claude Code asks every time |
+| `permissions.deny` | Enforced: always refuses | `Bash(git push *)` | No, but a reworded command can slip past |
+| `PreToolUse` hook | Enforced: your code decides | `protect_tests.py` | No |
+| Sandbox, branch protection, CI | Enforced outside Claude Code | Module 10 | No |
+
+Rules are checked in the order **deny, then ask, then allow**: a deny always wins, even over a more specific allow.
+
+### 🔵 Lab 8.3 (Stretch): A rule that asks *(5 min)*
+
+1. Add both of these beside `"deny"` in `.claude/settings.json`: an **allow** rule and an **ask** rule for the same command.
+   ```json
+   "allow": ["Bash(git commit *)", "PowerShell(git commit *)"],
+   "ask":   ["Bash(git commit *)", "PowerShell(git commit *)"],
+   ```
+2. Restart `claude`, make a small change and ask Claude to commit it. **Expected:** Claude Code asks before the commit, even though an allow rule matches: ask beats allow, just as deny beats both.
+3. Remove both lines when you're done, so the next lab isn't slowed down.
+
+ℹ️ In a company, an admin can push these same rules to every developer so nobody can switch them off (*managed settings*). Pushing them centrally from claude.ai needs a Team or Enterprise plan; on Pro you commit `.claude/settings.json` to the repository instead, as you just did.
+
 ---
 
-## 9. Project: spec, then TDD, then review
+## 9. Project: spec to PR with test-driven development (topic 7.9)
+
+> 🎯 **You'll build:** a new feature that starts as an interview, becomes a written spec, then failing tests, then code, then a reviewed commit (and a pull request if you have GitHub).
 
 **Why:** for anything bigger than a one-line fix, let Claude **interview you**, write the result to `SPEC.md`, and build it in a **fresh session** that checks itself against tests and the spec.
+
+**Test-driven development (TDD) in one sentence:** write a test that fails because the feature doesn't exist yet (*red*), then write just enough code to make it pass (*green*). With an agent this matters even more: the tests are the finish line Claude can check by itself, and they stop it declaring victory early.
 
 ```mermaid
 flowchart LR
     A["1. Interview<br/>AskUserQuestion"] --> B["SPEC.md"]
     B --> C["2. /clear<br/>fresh context"]
-    C --> D["3. Failing tests first"]
-    D --> E["Implement until green"]
-    E --> F["4. Subagent reviews<br/>diff against SPEC.md"]
-    F --> G["5. Commit (and PR)"]
+    C --> D["3. Failing tests<br/>red commit"]
+    D --> E["4. Code until green<br/>green commit"]
+    E --> F["5. Subagent reviews<br/>diff against SPEC.md"]
+    F --> G["6. Pull request"]
 ```
 
-### 🔵 Project: Expiring contracts *(40 min)*
+### 🟢 Project: Expiring contracts *(40 min)*
 
 1. **Interview:**
    ```text
@@ -461,23 +641,36 @@ flowchart LR
    ```
    Expect questions like: does a contract ending today count? Sorted how? What about a negative N?
 2. **Fresh session:** `/clear` (or exit and restart `claude`).
-3. **TDD:**
+3. **TDD, red first:**
    ```text
-   Read SPEC.md. Write failing tests for every behaviour in it before any
-   implementation. Show me the tests failing, then implement until they pass.
+   Read SPEC.md. Write failing tests for every behaviour in it, but no
+   implementation yet. Run them and show me they fail. Then commit only the
+   tests with the message "Add failing tests for expiring_within".
    ```
-4. **Review against the spec:**
+   **Expected:** new tests that fail (usually with `ImportError` or `AttributeError`, because the function doesn't exist yet) and a commit that holds only test files.
+4. **Then green:**
+   ```text
+   Now implement until every test passes. Don't change the tests.
+   Run python -m pytest -q and show the output, then commit.
+   ```
+   Your Lab 8 testing rule and Lab 6 hook are still on guard here. Look at `git log --oneline -3`: a red commit, then a green one. A reviewer can see the tests came first.
+5. **Review against the spec:**
    ```text
    Use a subagent to review this diff against SPEC.md. Check every
    requirement is implemented and every edge case has a test. Report gaps
    that affect correctness and skip style.
    ```
    "Skip style" matters: a reviewer asked for problems always finds some.
-5. **Ship:** `commit with a descriptive message`. If your copy has a GitHub remote, add `and open a pull request`.
+6. **Ship as a pull request** (needs the GitHub repository from Lab 6.3 and the `gh` command; otherwise stop at the commits):
+   ```text
+   Create a branch called feature/expiring-within, push it, and open a pull
+   request. Use SPEC.md for the description and list the tests you added.
+   ```
+   Your Lab 8 deny rule will stop Claude at `git push`, and no approval can override a deny rule. That's the guardrail doing its job: run the push yourself in a second terminal (`git push -u origin feature/expiring-within`), then tell Claude to carry on and open the pull request with `gh pr create`. If you set up Lab 6.3, comment `@claude review this against SPEC.md` on the pull request.
 
 ✅ **Checkpoint:** `python check_lab.py 9`, then `python check_lab.py all` for the whole module.
 
-**Debrief:** compare this with a single vague prompt typed into a chat window on day one. At which of the five steps would that version most likely have gone wrong?
+**Debrief:** compare this with a single vague prompt typed into a chat window on day one. At which of the six steps would that version most likely have gone wrong?
 
 Stuck? A worked example of every file from Labs 3 to 9 is in [`solution/`](solution/). Try it yourself first.
 
@@ -503,7 +696,10 @@ Point Claude Code at the course's own lab code, [`Training/Python-Labs-2026`](..
 |---|---|---|
 | No approval prompts at all | Session is in auto mode | Start with `claude --permission-mode manual`, or `Shift+Tab` |
 | `check_lab.py` says "No lab project" | Different folder | `--path <your folder>` |
-| New skill or agent not found | Loaded at start | `/reload-skills` for skills; restart `claude` for agents |
+| New skill or agent not found | Not picked up yet | `/reload-skills` for skills; for agents wait a few seconds or restart `claude` |
+| "Usage limit reached" | Your Pro plan's five-hour allowance is used up | The message says when it resets. Pair with a neighbour; next time `/model sonnet` and `/clear` between labs ([Pro plan notes](PRO_PLAN.md)) |
+| Claude Code offers API credits, or `/status` shows an API key | `ANTHROPIC_API_KEY` is set | Remove it (Lab 0.2), then `claude auth logout` and `claude auth login` with your Claude account |
+| `git push` refused on Windows despite no rule, or allowed despite one | Claude used PowerShell, not Bash | Add the `PowerShell(...)` twin of each `Bash(...)` rule (Lab 8.2) |
 | Hook doesn't fire | Settings not reloaded, or wrong matcher | `/hooks`, restart, `claude --debug` |
 | `claude doctor` shows "Invalid settings" | JSON shape wrong | Fix the line it names; `"deny"` must be a list |
 | MCP server **failed** | Wrong Python or relative path | Run the command from `.mcp.json` yourself |

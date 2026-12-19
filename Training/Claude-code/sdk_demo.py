@@ -1,11 +1,15 @@
-"""Lab 6.2: run Claude Code's agent loop from your own Python code (Claude Agent SDK).
+"""Lab 6.2, Path B (optional): run Claude Code's agent loop from your own Python code
+with the Claude Agent SDK.
 
     python -m pip install claude-agent-sdk
     python sdk_demo.py --dry-run                       # shows the options, no API call
-    python sdk_demo.py --lab ~/claude-code-lab         # real run, needs ANTHROPIC_API_KEY
+    python sdk_demo.py --lab ~/sdk-lab                 # real run, needs ANTHROPIC_API_KEY
 
+The SDK signs in with an API key (Claude Console, billed per use); a Claude Pro plan
+doesn't cover it. On a Pro plan, use headless_demo.py (Path A) instead.
 The SDK reads ANTHROPIC_API_KEY from the environment. It does not load .env files.
---max-turns and --budget keep a classroom run small.
+Set the key only in the terminal you run this from: in a terminal where it is set,
+the claude command bills the API too. --max-turns and --budget keep a run small.
 """
 
 from __future__ import annotations
