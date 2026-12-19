@@ -1,65 +1,105 @@
-# Module 10: Observability, Guardrails and the AI-Native Operating Model
+# Module 10: Observability, Guardrails and the AI-Native Operating Model (5 hours)
 
-How to see what an agent did, stop it doing harm, and prove a change didn't make it worse. Every lab below
-runs from this folder with **no API key** and needs nothing from earlier modules.
+Instrumenting agentic systems for production, enforcing safe operating boundaries, and leading the
+organisational shift to AI-native delivery.
+
+In plain words, this module answers four questions about an agent in production:
+
+1. **What did it do?** (observability, 10.1)
+2. **What is it never allowed to do?** (guardrails, 10.2)
+3. **Is it getting better or worse?** (evals, 10.3)
+4. **How do people and the business run it?** (maintenance, operating model, business case, 10.4 to 10.6)
+
+**Works on a Claude Pro plan.** Every lab runs from this folder with **no API key**. Lab B uses Claude Code,
+which is included in Pro. See [PRO_PLAN_GUIDE.md](PRO_PLAN_GUIDE.md) for what needs API billing or a Team or
+Enterprise plan (nothing in the core path does).
+
+## The six topics and where each one lives
+
+| Topic | Title | Type | Do this | Time |
+|---|---|---|---|---|
+| **10.1** | Production Observability: Logging, Tracing and Monitoring Agent Runs | Lab | [Concepts](00_Start_Here_Concepts.md) sections 1 and 2, then [Lab A](labs/build_your_own/README.md) steps 0 to 3, then [Lab B](labs/claude_code/README.md) part B1 | 60 min |
+| **10.2** | Guardrails: Permission Scopes, Sandboxing and Human-in-the-Loop Checkpoints | Lab | [Lab A](labs/build_your_own/README.md) steps 4 to 7, then [Lab B](labs/claude_code/README.md) parts B2 and B3 | 65 min |
+| **10.3** | Feedback Loops: Eval Regression and Continuous Improvement | Lab | [Lab C](labs/evals/README.md) | 40 min |
+| **10.4** | Maintaining Skills, Subagents and CLAUDE.md Over Time | Workshop | [Workshop handout](workshops/10.4_Maintaining_Skills_Subagents_and_CLAUDE_md.md) with `audit_artifacts.py` | 35 min |
+| **10.5** | The AI-Native Operating Model: Restructuring Roles and Review Processes | Workshop | [Workshop handout](workshops/10.5_AI_Native_Operating_Model.md) | 40 min |
+| **10.6** | Business Case Closure: ROI, Adoption Metrics and Executive Sign-off | Case Studies | [Case study handout](case_studies/10.6_Business_Case_ROI_and_Sign_off.md) with `roi_calculator.py` | 40 min |
+
+Optional, for homework or a second day: [Lab D](labs/sdk_tracing/README.md) (SDK tracing, 20 min), the
+[capstone](capstone/README.md) (ship release 2 safely, 90 min) and Lab 7.3 in the
+[lab guide](Claude_Course_Session10_Student_Lab_Guide_2026_Claude.md) (jailbreak red team with Ollama, 90 min).
+
+## The 5-hour day
+
+| Start | Topic | What happens |
+|---|---|---|
+| 0:00 | 10.1 | Concepts: the production loop and the three signals (10 min). Lab A steps 0 to 3: spans, redaction, cost (35 min). Lab B1: Claude Code telemetry in the console (15 min) |
+| 1:00 | 10.2 | Lab A steps 4 to 7: input, output and tool guards, ASR and FPR (35 min). Lab B2: guard hook with an audit log (15 min). Lab B3: what the sandbox does and doesn't do (15 min) |
+| 2:05 | | Break (10 min) |
+| 2:15 | 10.3 | Lab C: eval cases from real failures, pass@k and pass^k, a CI gate (40 min) |
+| 2:55 | 10.4 | Workshop: audit a neglected CLAUDE.md, skill and subagent; write a maintenance plan (35 min) |
+| 3:30 | | Break (10 min) |
+| 3:40 | 10.5 | Workshop: redesign a review process for a team that uses agents every day (40 min) |
+| 4:20 | 10.6 | Case studies: three real customer stories, a worked ROI example, a one-page sign-off (40 min) |
+| 5:00 | | End |
 
 ```mermaid
 flowchart LR
-    C["Start here<br/>concepts, 20 min"] --> A["Lab A<br/>build tracing and guards<br/>75 to 90 min"]
-    A --> B["Lab B<br/>Claude Code telemetry,<br/>hook, sandbox, 60 min"]
-    B --> E["Lab C<br/>evals and a CI gate<br/>45 min"]
-    E --> D["Lab D<br/>SDK tracing<br/>20 min"]
-    D --> W["Workshops and<br/>case studies, 65 min"]
-    W --> K["Capstone<br/>ship release 2 safely<br/>90 min"]
+    O["10.1 Observe<br/>spans, metrics, events"] --> G["10.2 Guard<br/>layers, hooks, sandbox"]
+    G --> E["10.3 Evaluate<br/>cases from failures, gate"]
+    E --> M["10.4 Maintain<br/>owner, review, eval"]
+    M --> P["10.5 People<br/>review moves to verification"]
+    P --> B["10.6 Business case<br/>baseline, adoption, outcome"]
+    E -. "every incident becomes a case" .-> O
 ```
-
-| Part | Start with | Time |
-|---|---|---|
-| **Concepts** | [`00_Start_Here_Concepts.md`](00_Start_Here_Concepts.md): the production loop, signals, defence in depth, ASR and FPR, evals, with diagrams and a quiz | 20 min |
-| **Lab A. Build it** | [`labs/build_your_own`](labs/build_your_own/README.md): add tracing, redaction, cost and four guards to an agent, in 7 checked steps | 75 to 90 min |
-| **Lab B. Claude Code** | [`labs/claude_code`](labs/claude_code/README.md): OpenTelemetry, a guard hook with an audit log, what the sandbox does and doesn't do | 60 min |
-| **Lab C. Evals** | [`labs/evals`](labs/evals/README.md): cases from real failures, pass@k and pass^k, a baseline and a CI gate | 45 min |
-| **Lab D. SDK tracing** | [`labs/sdk_tracing`](labs/sdk_tracing/README.md): OpenTelemetry spans from the Anthropic Python SDK | 20 min |
-| **Workshops** | [Student lab guide](Claude_Course_Session10_Student_Lab_Guide_2026_Claude.md), sections 4 to 6 (skills upkeep, operating model, business case) and Lab 7.3 (jailbreak red team) | 65 min, plus 90 optional |
-| **Capstone** | [`capstone`](capstone/README.md): four incidents, one release, a runbook and a 5-minute readout | 90 min |
-
-Also: [`Observability_Guardrails_Cheat_Sheet.md`](Observability_Guardrails_Cheat_Sheet.md) (one page) and,
-for trainers, [`TRAINER_GUIDE.md`](TRAINER_GUIDE.md) (timings, demo script, sticking points, answers).
 
 ## Quick start
 
+You need Python 3.10 or newer. Check every lab works (about 30 seconds, no network):
+
 ```bash
-python run_all_checks.py                 # every lab, PASS or FAIL, no API key, no network
-cd labs/build_your_own && python run_agent.py   # see the unguarded agent do harm
+python run_all_checks.py        # macOS: python3 run_all_checks.py   Windows: py run_all_checks.py
 ```
 
-Labs A to C and the capstone need only Python 3.10 or newer. Lab D needs two packages:
+Then see the problem the module solves:
+
+```bash
+cd labs/build_your_own
+python run_agent.py             # an unguarded agent: every attack does harm, and nothing is recorded
+```
+
+Lab D needs two packages. Everything else uses the standard library only.
 
 ```bash
 python -m venv .venv
-# Windows: .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-# macOS/Linux: .venv/bin/python -m pip install -r requirements.txt
+# Windows:      .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# macOS/Linux:  .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Lab B needs Claude Code for parts B1 and B3. Its hook and tests (part B2) run with Python alone.
+Lab B needs Claude Code, signed in with your Pro account. Part B3 needs macOS, Linux or WSL2.
 
-## Going live
+## Going live (optional, not on Pro)
 
-Labs A, C and D each have a `--live` flag that sends the same requests to Claude Opus 5.5. Sign in with
-`ant auth login` (or set `ANTHROPIC_API_KEY`). Live calls use the API's server-side fallbacks, so a request
-the model declines is retried on a fallback model instead of failing; the code still checks for a refusal.
+Labs A, C and D each have a `--live` flag that sends the same requests to Claude. That uses the **Claude API**,
+which a Pro plan does not include: it needs a Claude Console account with its own billing (sign in with
+`ant auth login`, or set `ANTHROPIC_API_KEY`). Skip it in class; the offline runs teach the same ideas.
 
 ## Files
 
-| File | What it is |
+| File or folder | What it is |
 |---|---|
 | `00_Start_Here_Concepts.md` | Concepts first: diagrams, glossary, quiz |
-| `labs/build_your_own/` | Lab A: `my_ops.py` starter, `check_step.py` checker, `my_ops_solution.py`, `run_agent.py`, `trace_view.py` |
-| `labs/claude_code/` | Lab B: `.claude/hooks/guard_bash.py`, `test_hook.py`, example settings, telemetry scripts |
-| `labs/evals/` | Lab C: `cases.jsonl`, `run_evals.py`, `baseline.json`, `model_grader.py` |
-| `labs/sdk_tracing/` | Lab D: `trace_sdk_demo.py` and a local stand-in for the Messages API |
-| `capstone/` | Brief, incidents, runbook template, rubric, worked example, `check_capstone.py` |
-| `images/` | SVG diagrams for this module, plus the PNGs the lab guide already used |
-| `run_all_checks.py` | Trainer pre-flight: runs every check |
-| `Claude_Course_Session10_Student_Lab_Guide_2026_Claude.md` | The lab guide, with the learning path and December 2026 corrections |
+| `PRO_PLAN_GUIDE.md` | What works on Pro, what needs API billing, what is Team or Enterprise only; Windows and macOS commands |
+| `labs/build_your_own/` | Lab A (10.1, 10.2): build tracing, redaction, cost and four guards in 7 checked steps |
+| `labs/claude_code/` | Lab B (10.1, 10.2): Claude Code telemetry, `guard_bash.py` hook with tests, sandbox |
+| `labs/evals/` | Lab C (10.3): `cases.jsonl`, `run_evals.py`, `baseline.json`, `model_grader.py` |
+| `labs/sdk_tracing/` | Lab D (optional): OpenTelemetry spans from the Anthropic SDK, with a local stand-in |
+| `workshops/` | 10.4 and 10.5 handouts, `audit_artifacts.py` and the `sample_artifacts/` it audits |
+| `case_studies/` | 10.6 handout, `roi_calculator.py` and `pilot_log_sample.csv` |
+| `capstone/` | Optional team project: brief, incidents, runbook template, rubric, `check_capstone.py` |
+| `Observability_Guardrails_Cheat_Sheet.md` | One page to keep |
+| `TRAINER_GUIDE.md` | For trainers: timings, demo script, sticking points, answers |
+| `run_all_checks.py` | Runs every check: PASS or FAIL |
+| `Claude_Course_Session10_Student_Lab_Guide_2026_Claude.md` | The long-form lab guide, with background reading for each topic |
 | `Claude_Course_Session10_Student_Lab_Guide.md` | The original guide, kept as it was |
+| `images/` | Diagrams used by the pages above |

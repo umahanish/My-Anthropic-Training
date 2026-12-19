@@ -7,6 +7,10 @@ The final module. Three labs on the technical machinery of production operation,
 
 ### How to use this module (updated December 2026)
 
+**Teaching the 5-hour version?** Start from the [module README](README.md): it maps topics 10.1 to 10.6 to
+the labs, workshops and case studies, with a timetable. Students on a Claude Pro plan: see
+[PRO_PLAN_GUIDE.md](PRO_PLAN_GUIDE.md).
+
 New to these ideas? Read **[Start here: concepts](00_Start_Here_Concepts.md)** first (20 minutes, with diagrams,
 a glossary and a quiz). Then follow this path. Every lab marked *self-contained* runs from this folder with no
 API key and needs nothing from earlier modules.
@@ -18,7 +22,7 @@ API key and needs nothing from earlier modules.
 | 3 | **Lab B** (self-contained): Claude Code telemetry, a guard hook with an audit log, the sandbox | 60 min | [labs/claude_code](labs/claude_code/README.md) |
 | 4 | **Lab C** (self-contained): eval cases from real failures, pass@k and pass^k, a CI gate | 45 min | [labs/evals](labs/evals/README.md) |
 | 5 | **Lab D** (self-contained): OpenTelemetry spans from the Anthropic SDK | 20 min | [labs/sdk_tracing](labs/sdk_tracing/README.md) |
-| 6 | Sections 4 to 6 below: workshops and case studies | 65 min | this guide |
+| 6 | Workshops 10.4 and 10.5, case studies 10.6 (background in sections 4 to 6 below) | 115 min | [workshops](workshops/) and [case_studies](case_studies/) |
 | 7 | Lab 7.3: jailbreak red team (optional, deeper) | 90 min | this guide |
 | 8 | **Capstone**: ship release 2 safely, in teams | 90 min | [capstone](capstone/README.md) |
 
@@ -140,6 +144,8 @@ each one now names the self-contained lab that covers the same idea. Trainers: s
   - **Nobody can explain why a rule exists** — same instinct as Module 9's Skill safety review, but pointed inward at your own accumulated instructions instead of a third party's.
 
 ### 🟢 Workshop — Audit Your Own Course Artifacts *(20 min, groups of 3)*
+> **Self-contained version (recommended):** [workshops/10.4_Maintaining_Skills_Subagents_and_CLAUDE_md.md](workshops/10.4_Maintaining_Skills_Subagents_and_CLAUDE_md.md). It ships a neglected CLAUDE.md, skill and subagent, and an offline `audit_artifacts.py` that flags drift, so you don't need your Module 3, 6 and 7 projects.
+
 Pull out the `contract-review` Skill (Module 3), the `contract_server.py` MCP server (Module 6), and any CLAUDE.md or subagent you built in Module 7. For each:
 1. If the model you use today were replaced by its successor tomorrow, is there anything in this artifact that exists specifically to work around a limitation of the current model? Flag it.
 2. Is there an instruction in here nobody in your group can currently justify? That's a deletion candidate, not a keep-just-in-case.
@@ -153,16 +159,18 @@ Pull out the `contract-review` Skill (Module 3), the `contract_server.py` MCP se
 
 ![The bottleneck migrates, it doesn't disappear: when AI agents remove the old constraint of coding throughput, the new constraints become verification, review capacity, cross-functional alignment, security validation, and long-term maintainability](images/bottleneck_migration.png)
 
-**Basic theory**, from a real internal account: Fiona Fung, Anthropic's Director of Engineering for Claude Code, describing how her own team's operating model changed as agentic coding went from individual tool to organizational default:
+> **Handout with a team exercise:** [workshops/10.5_AI_Native_Operating_Model.md](workshops/10.5_AI_Native_Operating_Model.md).
+
+**Basic theory**, from a real internal account: Fiona Fung, Anthropic's Director of Engineering for Claude Code and Claude Cowork, in [Running an AI-native engineering org](https://www.claude.com/blog/running-an-ai-native-engineering-org) (June 2026), describing how her own team's operating model changed as agentic coding went from individual tool to organizational default:
 
 - **The central claim: bottlenecks migrate, they don't disappear.** For decades, engineering bandwidth was the scarce resource, and every process — planning cadence, code ownership, review gates — was built around that constraint. Once agents can generate, refactor, and test at speed, that constraint stops binding. The new ones: verification, review capacity, cross-functional alignment, security validation, and long-term maintainability.
 - **Five norms her team rewrote:**
   1. Planning went from six-month roadmaps to just-in-time — rapid prototyping validated with real users before over-committing to a direction.
-  2. Code review shifted from gatekeeping to trust-but-verify — Claude handles style, linting, basic bugs; humans focus on architecture, security boundaries, and product judgment.
-  3. "Who wrote this?" stopped being the useful question. "What problem does this solve, and how do we verify it?" replaced it.
-  4. Hiring shifted toward taste and systems thinking over raw coding throughput, since execution speed is no longer the differentiator.
-  5. Org structure stayed flat, and every manager still codes — a deliberate "dogfooding" requirement so leadership decisions stay grounded in how the tools actually behave, not abstraction.
-- **What she measures instead of raw velocity:** onboarding time, PR cycle time, and how universal AI-assisted work has become — explicitly *not* lines of code or commit count, which reward the wrong behavior.
+  2. Code review shifted from gatekeeping to trust-but-verify — Claude handles style, linting, bug fixes and tests; humans focus on legal risk, trust boundaries and security-sensitive code, and product sense and design.
+  3. "Who wrote this?" stopped being the useful question. In her words: "Is this code correct? How is it maintained?"
+  4. Hiring shifted toward two profiles, creative builders with product sense and engineers with deep systems expertise, with less weight on raw coding throughput.
+  5. Roles blur (PMs code, engineers take on design and content) and the org stays flat: managers start as individual contributors and support small "pods" that choose their own planning and workflows.
+- **What she measures instead of raw velocity:** onboarding ramp time, PR cycle time, and the share of Claude-assisted commits. Her warning: "Don't confuse throughput with success."
 
 ### 🟢 Workshop — Apply the Five Norms to Your Own Org *(25 min, groups of 3)*
 For each of Fung's five norms, answer for your own actual team or organization:
@@ -170,18 +178,20 @@ For each of Fung's five norms, answer for your own actual team or organization:
 2. Which one would meet the most resistance if you proposed it next week — and is that resistance about the process itself, or about who currently holds authority under the old version of it?
 3. Pick one norm and sketch the single smallest concrete change that would move your team toward it — not the full transformation, the first real step.
 
-**Debrief:** Fung's team set three non-negotiables (everyone uses the tool, automate what can be automated, explicit permission to kill outdated process) and left everything else to individual team autonomy. Would that same top-down/bottom-up split work at your organization, or does your context need a different line drawn between mandate and autonomy?
+**Debrief:** Fung's team keeps three core principles (relentlessly dogfood the product, keep the team as flat as possible, question and kill processes that no longer serve a purpose) and leaves much of the rest, such as planning and standups, to each pod. Would that same top-down/bottom-up split work at your organization, or does your context need a different line drawn between mandate and autonomy?
 
 ---
 
 ## 6. Business Case Closure: ROI, Adoption Metrics & Executive Sign-off — Case Studies
 
+> **Handout with a worked ROI example, a calculator and a sign-off template:** [case_studies/10.6_Business_Case_ROI_and_Sign_off.md](case_studies/10.6_Business_Case_ROI_and_Sign_off.md). It does not need Module 9.
+
 **The metrics that actually survive an executive conversation** aren't usage statistics — "we sent 10,000 prompts this month" answers a question nobody asked. What holds up is business and engineering outcomes: cycle time, defect rate, review rework, cost per unit of output, adoption depth versus adoption breadth. Revisit Module 9's three case studies with that lens:
 
 ### 📖 Revisit: The Numbers That Actually Closed the Business Case
-- **NBIM** didn't lead with "we use Claude." They led with **600+ active users within two months of a two-week pilot**, and **20%+ weekly time savings measured through internal surveys** — an adoption-depth number and a productivity number, not a vanity metric.
-- **NRI** didn't claim "Claude is smart." They measured **document review time cut by 50%**, against custom benchmarks built from real Japanese business operations — a baseline-before, measured-after comparison, exactly the structure Module 9's theory called for.
-- One more, from Anthropic's own published case studies: **HackerOne reduced vulnerability response time by 44%** using Claude for security work — a single, specific, defensible operational metric, not a broad productivity claim.
+- **NBIM** didn't lead with "we use Claude." They led with **600+ active users within two months of a two-week pilot**, and **20%+ weekly time savings measured through internal surveys** — an adoption-breadth number (how many people use it) and a productivity number, not a vanity metric.
+- **NRI** didn't claim "Claude is smart." They reported **document review time cut by 50%** for complex Japanese business documents, and chose their model with tests built from real Japanese business operations rather than standard benchmarks — a before-and-after comparison on their own work, exactly the structure Module 9's theory called for.
+- One more, from Anthropic's own published case studies: **HackerOne cut vulnerability validation time by 75%, from 20 minutes to 5 minutes per report** ([source](https://claude.com/customers/hackerone)) — a single, specific, defensible operational metric with a before and an after, not a broad productivity claim. (Correction, December 2026: an earlier version said "response time by 44%", which the source does not say.)
 
 ### 🟢 Workshop — Draft Your Own Closing Slide *(20 min, groups of 3)*
 Using this course's own contract-review scenario as your pilot: sketch the three numbers you'd put in front of an executive to close the business case, following the pattern above exactly:

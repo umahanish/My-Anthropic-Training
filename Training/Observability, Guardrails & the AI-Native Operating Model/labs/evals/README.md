@@ -2,6 +2,16 @@
 
 **Time:** 45 minutes. **You need:** Python 3.10+. Uses the agent and the solution from Lab A.
 
+> **Topic:** 10.3. **Plan:** none needed; runs offline. `--live` needs a Claude Console API account, which
+> Pro does not include.
+>
+> **Goal:** turn real failures into eval cases, read pass@k and pass^k, and block a change that makes things
+> worse.
+> **You will produce:** a saved `baseline.json`, one gate run that passes and one that fails, and a pair of
+> new cases from checkpoint C2.
+> **Done when:** `python run_evals.py --gate` prints `GATE: PASS` and
+> `python run_evals.py --gate --simulate-regression` prints `GATE: FAIL` naming `key-spaced`.
+
 Lab A's scorecard measured your guards once. An **eval suite** measures the whole agent every time anything
 changes: the prompt, the model, a guard, a tool. This lab follows Anthropic's guidance in
 [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents):
