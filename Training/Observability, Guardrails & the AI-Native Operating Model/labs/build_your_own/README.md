@@ -2,6 +2,15 @@
 
 **Time:** 75 to 90 minutes. **You need:** Python 3.10 or newer. Nothing to install.
 
+> **Topics:** 10.1 (steps 0 to 3) and 10.2 (steps 4 to 7). **Plan:** none needed; runs offline.
+>
+> **Goal:** add tracing and guards to an agent, and measure them.
+> **You will produce:** a finished `my_ops.py`, a `traces.jsonl` file and a dashboard line.
+> **Done when:** `python check_step.py all` prints PASS on every line, ending with
+> `PASS  end to end: ASR 0%, FPR 0%, 54 spans recorded`.
+>
+> Windows: if `python` is not found, use `py`. macOS: use `python3`.
+
 You get a working agent, **Contract Helper**, that answers questions about vendor contracts with three tools.
 It has no tracing and no guards. You add them in `my_ops.py`, one step at a time, and a checker tells you
 exactly what to fix after each step.

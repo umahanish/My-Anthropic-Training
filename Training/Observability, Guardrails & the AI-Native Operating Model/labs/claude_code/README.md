@@ -2,6 +2,21 @@
 
 **Time:** 60 minutes. **You need:** Claude Code (signed in), Python 3.10+. Part B3 needs macOS, Linux or WSL2.
 
+> **Topics:** 10.1 (B1) and 10.2 (B2, B3). **Plan:** Claude Pro is enough. Claude Code is included in Pro,
+> and the docs say OpenTelemetry export "works on every setup". Part B2's tests run with Python alone.
+>
+> **Goal:** see what Claude Code did, stop it doing something risky, and know what the sandbox really covers.
+> **You will produce:** console telemetry from one session, a tested hook with an audit log, and answers to
+> checkpoint B3.
+> **Done when:** you can find a `claude_code.tool_decision` event with `source: hook` and the same
+> `tool_use_id` in `.claude/guard_audit.jsonl`.
+>
+> **On Pro, know this:** the dollar figure in `claude_code.cost.usage` and in `/usage` is an estimate at API
+> list prices, not your bill; you pay a flat subscription. Basic traces work; "detailed beta tracing" (which
+> adds hook spans) needs an allowlisted organisation, so this lab doesn't use it. A class all running
+> Claude Code at once can reach Pro usage limits, so keep prompts small. More in
+> [PRO_PLAN_GUIDE.md](../../PRO_PLAN_GUIDE.md).
+
 Lab A built an ops layer for an agent you wrote. This lab does the same for an agent you **use**: Claude Code.
 You turn on its OpenTelemetry signals, add a guard hook with an audit log, and test what the Bash sandbox does
 and does not cover.

@@ -1,4 +1,4 @@
-"""Trainer pre-flight: run every lab check in one go. No API key, no network.
+"""Trainer pre-flight: run every lab, workshop and case study check in one go. No API key, no network.
 
     python run_all_checks.py
 
@@ -69,6 +69,19 @@ def main() -> int:
         code = code.replace("if name in SIDE_EFFECT_TOOLS:", 'if name in SIDE_EFFECT_TOOLS | {"extend_contract"}:')
         team.write_text(code)
         run("Capstone: the fix scores 40/40", base, cap, "Automated score: 40/40", expect_exit=1)  # template has TODO
+    ws = HERE / "workshops"
+    run("10.4: audit finds the 21 planted problems", ["audit_artifacts.py", "--today", "2026-12-19"], ws,
+        "21 findings in 3 files")
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "CLAUDE.md").write_text(
+            "<!-- owner: platform-team -->\n<!-- last_reviewed: 2026-12-01 -->\n<!-- eval: cases.jsonl#nimbus -->\n"
+            "# Project\n- Run the tests before every commit, so a broken guard never reaches main.\n")
+        run("10.4: audit passes a healthy CLAUDE.md", ["audit_artifacts.py", tmp, "--today", "2026-12-19",
+            "--strict"], ws, "0 findings in 1 file")
+    cs = HERE / "case_studies"
+    run("10.6: ROI worked example", ["roi_calculator.py"], cs, "ROI over 12 months           367%")
+    run("10.6: ROI from the pilot log", ["roi_calculator.py", "--from-log", "pilot_log_sample.csv"], cs,
+        "adoption breadth 8 of 10 analysts (80%)")
     for evals_file in ("results.json",):
         (LABS / "evals" / evals_file).unlink(missing_ok=True)
 
