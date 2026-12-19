@@ -423,8 +423,8 @@ There are two ways. **Path A works on a Pro plan and is the one to do in class.*
    ```bash
    python headless_demo.py --dry-run
    ```
-   **Expected:** a `claude -p "Review contract_alerts.py ..."` command with `--output-format json`, `--permission-mode acceptEdits`, an `--allowedTools` list and `--max-turns 15`.
-3. Run it for real (it works in `~/sdk-lab`; `--lab claude-code-lab` picks another folder in your home folder by name):
+   **Expected:** a `claude -p "Review contract_alerts.py ..."` command with `--output-format json`, `--permission-mode acceptEdits`, an `--allowedTools` list and `--max-turns 15`. The script takes no typed paths or values, only on/off switches, so nothing a user types can change the command it runs. That's a guardrail too.
+3. Run it for real (it always works in `~/sdk-lab`; add `--opus` to use Opus):
    ```bash
    python headless_demo.py
    ```

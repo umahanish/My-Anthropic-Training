@@ -2,9 +2,11 @@
 
     python headless_demo.py --dry-run                  # shows the command, runs nothing
     python headless_demo.py                            # real run in ~/sdk-lab, uses your Pro plan
-    python headless_demo.py --lab claude-code-lab --opus
+    python headless_demo.py --opus                     # the same with Opus (uses more of your allowance)
 
---lab is the NAME of a lab folder in your home folder (made with setup_lab.py).
+It always works in the folder sdk-lab in your home folder: make it first with
+    python setup_lab.py --dest ~/sdk-lab
+The only options are on/off switches, so nothing you type reaches the command it runs.
 
 This calls `claude -p` (non-interactive, or "headless", mode). It is the same agent
 loop as the Agent SDK in sdk_demo.py, but it signs in the way your terminal does,
@@ -28,6 +30,8 @@ from pathlib import Path
 PROMPT = ("Review contract_alerts.py for bugs that would give wrong results. "
           "Fix any you find, run python -m pytest -q, and show the output.")
 
+LAB_NAME = "sdk-lab"
+MAX_TURNS = 15            # stop a runaway loop
 MODEL_SONNET = "sonnet"   # quick, and uses less of a Pro plan's allowance
 MODEL_OPUS = "opus"
 
@@ -37,34 +41,21 @@ ALLOWED_TOOLS = ["Read", "Edit", "Glob", "Grep",
                  "Bash(python -m pytest *)", "PowerShell(python -m pytest *)"]
 
 
-def build_command(claude: str, max_turns: int, model: str) -> list[str]:
+def build_command(claude: str, model: str) -> list[str]:
     return [
         claude, "-p", PROMPT,
         "--output-format", "json",           # one JSON object at the end, easy to read from code
         "--permission-mode", "acceptEdits",  # file edits go ahead without asking
         "--allowedTools", ",".join(ALLOWED_TOOLS),
-        "--max-turns", str(max_turns),       # stop a runaway loop
+        "--max-turns", str(MAX_TURNS),       # stop a runaway loop
         "--model", model,                    # sonnet uses less of your Pro limit than opus
     ]
 
 
-def turn_limit(text: str) -> int:
-    value = int(text)
-    if not 1 <= value <= 50:
-        raise argparse.ArgumentTypeError("choose a number from 1 to 50")
-    return value
-
-
-def find_lab(name: str) -> Path | None:
-    """Return the folder in your home folder whose name is exactly `name`, or None.
-
-    The folder is picked from a listing of your home folder, so a typed path can
-    never point the run anywhere else.
-    """
-    for folder in Path.home().iterdir():
-        if folder.is_dir() and folder.name == name and (folder / "contract_alerts.py").exists():
-            return folder
-    return None
+def find_lab() -> Path | None:
+    """The sdk-lab folder in your home folder, if setup_lab.py has made it."""
+    lab = Path.home() / LAB_NAME
+    return lab if (lab / "contract_alerts.py").exists() else None
 
 
 def summarize(raw: str) -> tuple[bool, str]:
@@ -88,8 +79,6 @@ def summarize(raw: str) -> tuple[bool, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Headless Claude Code demo (Pro plan, no API key).")
-    parser.add_argument("--lab", default="sdk-lab", help="name of a lab folder in your home folder (default sdk-lab)")
-    parser.add_argument("--max-turns", type=turn_limit, default=15, help="1 to 50 (default 15)")
     parser.add_argument("--opus", action="store_true", help="use Opus instead of Sonnet (uses more of your allowance)")
     parser.add_argument("--dry-run", action="store_true", help="print the command and stop")
     parser.add_argument("--allow-api-key", action="store_true",
@@ -98,11 +87,11 @@ def main() -> None:
 
     claude = shutil.which("claude") or "claude"
     model = MODEL_OPUS if args.opus else MODEL_SONNET
-    command = build_command(claude, args.max_turns, model)
-    lab = find_lab(args.lab)
+    command = build_command(claude, model)
+    lab = find_lab()
 
     if args.dry_run:
-        print(f"folder: {lab or 'not made yet: ~/' + args.lab}")
+        print(f"folder: {lab or 'not made yet: ~/' + LAB_NAME}")
         print("command:", " ".join(f'"{part}"' if " " in part else part for part in command))
         print(f"allowed tools: {', '.join(ALLOWED_TOOLS)}")
         if os.environ.get("ANTHROPIC_API_KEY"):
@@ -114,11 +103,11 @@ def main() -> None:
                  "Remove it first:  macOS/Linux: unset ANTHROPIC_API_KEY   PowerShell: Remove-Item Env:ANTHROPIC_API_KEY\n"
                  "Or run again with --allow-api-key if you mean to use the API.")
     if lab is None:
-        sys.exit(f"No lab project called {args.lab} in your home folder. Make one: python setup_lab.py --dest ~/{args.lab}")
+        sys.exit(f"No lab project at ~/{LAB_NAME}. Make one: python setup_lab.py --dest ~/{LAB_NAME}")
     if not shutil.which("claude"):
         sys.exit("The claude command isn't on your PATH. Install Claude Code first (Lab 1.1).")
 
-    print(f"Running Claude Code in {lab} (up to {args.max_turns} turns, model {model})...")
+    print(f"Running Claude Code in {lab} (up to {MAX_TURNS} turns, model {model})...")
     proc = subprocess.run(command, cwd=lab, capture_output=True, text=True, timeout=900, check=False)
     ok, text = summarize(proc.stdout or proc.stderr)
     print(text)
