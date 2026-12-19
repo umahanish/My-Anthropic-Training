@@ -1,6 +1,16 @@
 # Module 9 cheat sheet: Claude in the enterprise
 
-Checked 13 December 2026. Admin consoles change: confirm in the help center before you rely on it.
+Checked 13 December 2026; Pro facts and prices checked again 19 December 2026. Admin consoles
+change: confirm in the help center before you rely on it.
+
+## Pro versus Team and Enterprise
+| | Pro (personal) | Team / Enterprise |
+|---|---|---|
+| Models | Opus, Sonnet, Haiku; Fable via paid usage credits | Admins can limit models and cap effort per role (Enterprise) |
+| Knowledge | Projects, connectors (mirror your own permissions) | Plus enterprise search ("Ask Your Org") |
+| Skills | Upload your own; **no scan, you review** | Org-wide skills; scanning on Enterprise |
+| Sharing | Chat = public link; Projects can't be shared | Org-only by default; Projects Can view / Can edit |
+| Admin | None | SSO, roles, groups, spend limits, audit (Enterprise) |
 
 ## Three surfaces, three admin homes
 | Surface | Managed in | Main controls |
@@ -35,7 +45,7 @@ Checked 13 December 2026. Admin consoles change: confirm in the help center befo
 ## Skills and plugins (Lab 4)
 - Organization settings > Plugins & skills > Policy. On by default for orgs with no earlier choice (before 2 Oct 2026).
 - Warn = banner. Fail = blocked. "Allow anyway": Owners, Primary Owners, Libraries = Can manage; per version.
-- Not covered: MCP servers, items installed before scanning, CMEK / ZDR / HIPAA orgs. "Isn't a guarantee."
+- Not covered: MCP servers, items installed before scanning, skills saved before 13 Nov 2026, CMEK / ZDR / HIPAA orgs. "Isn't a guarantee."
 - Human review: unknown or hidden endpoints, `Bash`/`Write`, secrets, vague descriptions, wide connector access.
 
 ## Models (Lab 1)
