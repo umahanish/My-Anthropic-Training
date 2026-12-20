@@ -68,6 +68,7 @@ MODULES = [
     ("Module 9 Enterprise", "Enterprise Integration & Deployment", []),
     ("Module 10 Observability", "Observability, Guardrails & the AI-Native Operating Model", []),
     ("Engineering visual guide", "Anthropic-Engineering-Visual-Guide", []),
+    ("Consulting skills library", "Consulting-Skills", []),
 ]
 
 
