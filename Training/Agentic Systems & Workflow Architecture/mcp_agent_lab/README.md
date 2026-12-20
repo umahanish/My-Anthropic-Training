@@ -19,7 +19,8 @@ python -m venv .venv
 # Windows:      .\.venv\Scripts\python.exe -m pip install -r mcp_agent_lab/requirements.txt
 # macOS/Linux:  .venv/bin/python -m pip install -r mcp_agent_lab/requirements.txt
 ```
-Start the two servers, each in its own terminal (venv active):
+Mock runs start any missing local servers automatically and stop only the servers they started when the lab exits.
+For live runs, start both servers in separate terminals (venv active):
 ```bash
 cd Training/MCP/quick_lab
 python mcp_lab.py --no-browser                 # contracts: http://127.0.0.1:8000/mcp
