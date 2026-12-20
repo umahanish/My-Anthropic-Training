@@ -23,6 +23,7 @@ certification mapping and evaluation.
 | Root notebooks `001` to `0013`, `RAG.ipynb`, `mcp.ipynb` | Self-study companions to Modules 3 to 6 |
 | [`python/`](python), [`scripts/`](scripts) | Demo scripts used in Modules 3 and 4 |
 | [`Training/Anthropic-Engineering-Visual-Guide/`](Training/Anthropic-Engineering-Visual-Guide/README.md) | 20 Anthropic engineering articles mapped to the modules, with diagram cards |
+| [`Training/Consulting-Skills/`](Training/Consulting-Skills/README.md) | 21 consulting skills (problem framing to decision memos) with a guide and Pro-plan labs for installing and using Claude skills |
 
 ## Checking everything
 
