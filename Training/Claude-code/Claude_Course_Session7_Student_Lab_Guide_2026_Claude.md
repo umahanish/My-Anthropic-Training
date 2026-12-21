@@ -287,6 +287,8 @@ Claude Code also has **built-in** subagents you've already been using: **Explore
 1. Ask: `Use two subagents in parallel: one maps our test coverage, one reviews error handling in contracts.py.`
 2. Press `Ctrl+O` to open the transcript and watch both run. Compare `/context` before and after: the files they read never landed in your context.
 
+**Next, if you have 45 minutes:** [Lesson 7.4b, Subagent model routing](Subagent-Model-Routing/README.md) shows how to give each subagent the right model, so searches run on Haiku and only the final check uses Opus. It makes a Pro allowance go much further.
+
 ---
 
 ## 5. Skills and MCP servers (topic 7.5)
