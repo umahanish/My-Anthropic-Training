@@ -212,7 +212,7 @@ def lab8(lab: Path) -> str:
         raise LabFailed("No rule with paths: frontmatter in .claude/rules/.", "Lab 8.1: create .claude/rules/testing.md as shown.")
     deny = load_settings(lab).get("permissions", {}).get("deny", [])
     if not any("git push" in rule for rule in deny):
-        raise LabFailed("No deny rule for git push in .claude/settings.json.", 'Lab 8.2: add "Bash(git push *)" under permissions.deny.')
+        raise LabFailed("No deny rule for git push in .claude/settings.json.", 'Lab 8.2: add "Bash(git push *)" (and "PowerShell(git push *)" on Windows) under permissions.deny.')
     return f"path-scoped rule {rules[0].name} and a git push deny rule"
 
 
