@@ -3,9 +3,9 @@
     python run_all_checks.py           # structure, sources and links
     python run_all_checks.py --render  # also draws every Mermaid diagram with mmdc, if it is installed
 
-Checks that all 20 articles are in the README table with an anthropic.com link, that every card has the
+Checks that all 22 articles are in the README table with an anthropic.com link, that every card has the
 same sections, a Mermaid diagram, a source link that matches the table and two check questions, that
-the one-page gallery lists all 20 with the same links and its poster is current, and that every relative
+the one-page gallery lists all 22 with the same links and its poster is current, and that every relative
 link in this folder resolves.
 """
 from __future__ import annotations
@@ -26,8 +26,9 @@ CARDS = HERE / "cards"
 GALLERY = HERE / "gallery.md"
 POSTER = HERE / "gallery" / "engineering-gallery.svg"
 
-SOURCE = re.compile(r"https://www\.anthropic\.com/research/[A-Za-z0-9-]+")
-ROW = re.compile(r"^\| (\d{2}) \| \[[^\]]+\]\((https://www\.anthropic\.com/research/[A-Za-z0-9-]+)\)", re.M)
+SOURCE = re.compile(r"https://www\.anthropic\.com/(?:research|institute)/[A-Za-z0-9-]+")
+ROW = re.compile(r"^\| (\d{2}) \| \[[^\]]+\]\((https://www\.anthropic\.com/(?:research|institute)/[A-Za-z0-9-]+)\)", re.M)
+ARTICLES = 22
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 MERMAID = re.compile(r"```mermaid\n(.*?)```", re.S)
 DIAGRAM_TYPES = ("flowchart", "graph", "sequenceDiagram", "stateDiagram", "classDiagram", "mindmap", "timeline")
@@ -44,9 +45,9 @@ def record(ok: bool, name: str, detail: str = "") -> None:
 
 def check_table() -> dict[str, str]:
     rows = dict(ROW.findall(README.read_text(encoding="utf-8")))
-    expected = {f"{n:02d}" for n in range(1, 21)}
+    expected = {f"{n:02d}" for n in range(1, ARTICLES + 1)}
     missing = sorted(expected - rows.keys())
-    record(not missing, "README table lists articles 01 to 20", f"missing {missing}" if missing else "")
+    record(not missing, f"README table lists articles 01 to {ARTICLES}", f"missing {missing}" if missing else "")
     record(len(set(rows.values())) == len(rows), "Each article has its own source link")
     return rows
 
@@ -98,16 +99,17 @@ def mermaid_problems(block: str) -> list[str]:
 def check_gallery(rows: dict[str, str]) -> None:
     text = GALLERY.read_text(encoding="utf-8")
     listed = dict(ROW.findall(text))
-    missing = sorted({f"{n:02d}" for n in range(1, 21)} - listed.keys())
-    record(not missing, "Gallery lists articles 01 to 20", f"missing {missing}" if missing else "")
+    missing = sorted({f"{n:02d}" for n in range(1, ARTICLES + 1)} - listed.keys())
+    record(not missing, f"Gallery lists articles 01 to {ARTICLES}", f"missing {missing}" if missing else "")
     differ = sorted(n for n, url in listed.items() if rows.get(n) != url)
     record(not differ, "Gallery links match the README table", f"differ: {differ}" if differ else "")
     try:
         tiles = [g.get("data-tile") for g in ET.parse(POSTER).getroot().iter("{http://www.w3.org/2000/svg}g")
                  if g.get("data-tile")]
-        record(tiles == [f"{n:02d}" for n in range(1, 21)], "Poster has 20 tiles in order", f"{len(tiles)} tiles")
+        record(tiles == [f"{n:02d}" for n in range(1, ARTICLES + 1)], f"Poster has {ARTICLES} tiles in order",
+               f"{len(tiles)} tiles")
     except (ET.ParseError, OSError) as exc:
-        record(False, "Poster has 20 tiles in order", str(exc))
+        record(False, f"Poster has {ARTICLES} tiles in order", str(exc))
     proc = subprocess.run([sys.executable, str(HERE / "tools" / "build_gallery.py"), "--check"],
                           capture_output=True, text=True)
     record(proc.returncode == 0, "Poster matches tools/build_gallery.py", proc.stdout.strip())

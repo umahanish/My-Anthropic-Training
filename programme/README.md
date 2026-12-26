@@ -78,7 +78,7 @@ Modules 3 to 10 and all run offline with `--mock` or `--test`. The notebooks in 
 (`001` to `0013`, `RAG.ipynb`, `mcp.ipynb`) are self-study companions to Modules 3 to 6.
 
 **Anthropic Engineering visual guide:** [`Training/Anthropic-Engineering-Visual-Guide`](../Training/Anthropic-Engineering-Visual-Guide/README.md)
-maps 20 articles from Anthropic's engineering blog to Modules 4 to 10, with a diagram card and a 10-minute
+maps 22 articles from Anthropic's engineering blog and the Anthropic Institute to Modules 4 to 10, with a diagram card and a 10-minute
 teaching plan for each article the modules do not already cover.
 
 **Combined day for Modules 6 and 8:** [`session-plan-mcp-and-agentic-architecture.md`](session-plan-mcp-and-agentic-architecture.md) teaches MCP and agent architecture in one 6-hour day, with the Module 6 quick lab and the Module 8 MCP architecture lab.
