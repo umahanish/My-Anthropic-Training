@@ -334,6 +334,8 @@ Claude Code also has **built-in** subagents you've already been using: **Explore
 
 🧯 Server shows **failed** → run the exact command from `.mcp.json` in a terminal; usually it's the wrong Python (no FastMCP) or a relative path. `/mcp reconnect all` retries.
 
+**Next, if you have 60 minutes:** [Lesson 7.5b, GitHub field guide](GitHub-Field-Guide/README.md) checks the 25 "must-have" community repos for Claude Code one by one, then has you vet repositories before installing them and turn a set-up copied from READMEs into a safe, pinned, read-only one. Offline, Pro plan.
+
 ---
 
 ## 6. Hooks, scripting and GitHub (topic 7.6)

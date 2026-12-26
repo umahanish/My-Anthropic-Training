@@ -64,6 +64,7 @@ MODULES = [
     ("Module 6 MCP", "MCP", ["fastmcp"]),
     ("Module 7 Claude Code", "Claude-code", []),
     ("Module 7 model routing lesson", "Claude-code/Subagent-Model-Routing", []),
+    ("Module 7 GitHub field guide", "Claude-code/GitHub-Field-Guide", []),
     ("Module 8 Agentic Systems", "Agentic Systems & Workflow Architecture", ["anthropic", "dotenv"]),
     ("Module 9 Enterprise", "Enterprise Integration & Deployment", []),
     ("Module 10 Observability", "Observability, Guardrails & the AI-Native Operating Model", []),

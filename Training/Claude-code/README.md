@@ -37,6 +37,7 @@ Each topic in the course outline has one lab with the same number, and every lab
 | 7.7 | Custom Commands & Advanced Context Control | Project | [Lab 7](Claude_Course_Session7_Student_Lab_Guide_2026_Claude.md#7-your-own-command-and-context-control-topic-77) | `/fix-bug`, a forked-context command | ✅ |
 | 7.8 | Rules: Guardrails, Constraints & Enforceable Policies | Lab | [Lab 8](Claude_Course_Session7_Student_Lab_Guide_2026_Claude.md#8-rules-guardrails-constraints-and-enforced-policy-topic-78) | A path-scoped rule, deny and ask rules | ✅ |
 | 7.4b | Extra lesson: use the right model for each job | Lab | [Subagent model routing](Subagent-Model-Routing/README.md) | Three Haiku helpers and an Opus reviewer that share one task | ✅ |
+| 7.5b | Extra lesson: choose and vet community skills, plugins and MCP servers | Lab | [GitHub field guide](GitHub-Field-Guide/README.md) | Verdicts on 25 popular repos, a vetting card, a safe pinned `.mcp.json` with deny rules | ✅ (offline) |
 | 7.9 | Spec-to-PR Workflow & Test-Driven Development with Agents | Project | [Lab 9](Claude_Course_Session7_Student_Lab_Guide_2026_Claude.md#9-project-spec-to-pr-with-test-driven-development-topic-79) | Spec, red and green commits, a pull request | ✅ |
 
 ## Quick start
@@ -86,6 +87,7 @@ python check_lab.py all                # the whole module
 | `sdk_demo.py` | Lab 6.2 Path B (optional): the same agent loop from Python with the Agent SDK and an API key (`--dry-run` needs no key) |
 | `images/` | SVG diagrams used in Part A and the guide |
 | `Subagent-Model-Routing/` | Lesson 7.4b: give each job the smallest model that does it well (Haiku search, Sonnet edits, Opus review), with a lab, checker and trainer notes |
+| `GitHub-Field-Guide/` | Lesson 7.5b: the 25 "must-have" GitHub repos for Claude Code checked one by one (keep, maybe, skip), a vetting card, an offline scanner and config checker, a lab and trainer notes |
 | `capstone/` | Part D: brief, rubric and `check_capstone.py` (checks any repo's setup) |
 | `run_all_checks.py` | Trainer pre-flight: runs every lab end to end with the solution, no API key needed |
 | `Claude_Course_Session7_Student_Lab_Guide.md` | Older guide, kept for reference |
