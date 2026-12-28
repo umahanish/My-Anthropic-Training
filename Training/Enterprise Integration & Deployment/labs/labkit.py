@@ -16,11 +16,15 @@ LABS = Path(__file__).resolve().parent
 DATA = LABS / "data"
 
 # USD per million tokens (input, output), Claude API list prices checked on 13 December 2026.
+# Opus 5.6 and Sonnet 5.6 (released 21 December 2026) cost the same as the 5.5 models; added 28 December 2026.
+# The benchmark in data/benchmark_results.json was run on the 5.5 models, so Lab 1 uses those.
 # Prices change: check https://platform.claude.com/docs/en/about-claude/pricing before quoting them.
 PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-sonnet-5-6": (2.00, 10.00),
     "claude-opus-5-5": (4.00, 20.00),
+    "claude-opus-5-6": (4.00, 20.00),
     "claude-fable-5-2": (8.00, 40.00),
 }
 # Haiku 5.5 only: a request whose prompt is over 100,000 tokens is billed at a higher rate.

@@ -67,6 +67,12 @@ permission prompt instead of letting the classifier decide.
 | Output | secrets in any form (spaced, reversed, encoded), personal data | what the other layers missed |
 
 **ASR** = attacks that did harm / attacks. **FPR** = normal questions blocked / normal questions. Report both.
+Test monitors the same way: plant known attacks and count how many get through (METR, Dec 2026: 861 planted,
+15% blocked, none flagged by humans).
+
+**Redact error text too.** A failed `git` call can print `https://user:TOKEN@host` (`mcp-server-git` before
+2026.12.25). Local MCP servers: localhost only, with authentication. Pin packages and check advisories
+(`pymilvus` 3.0.6 stole credentials on import; check with `pip show`, never by importing).
 
 ## Evals
 
@@ -79,6 +85,8 @@ permission prompt instead of letting the classifier decide.
 | Twin | For every "must refuse", a "must answer" that looks similar. |
 
 Start with 20 to 50 cases taken from real failures. Grade the outcome, not the path.
+A new model is a change: run the gate before you switch (Opus 5.6 and Sonnet 5.6, 21 Dec 2026, same prices,
+thinking always on, structured outputs can fail the schema: `stop_reason: "schema_enforcement_failed"`).
 
 ## Anthropic SDK tracing (Python)
 

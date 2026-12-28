@@ -81,6 +81,12 @@ Open `my_ops.py`. Each function has a docstring that says what to build. After e
 | 6 | `check_tool`: allowlist plus human approval | `python check_step.py 6` | The model never decides alone whether a side effect happens. |
 | 7 | `scorecard`: attack success rate and false positive rate | `python check_step.py 7` | A guard you don't measure is a guess. |
 
+**Optional challenge after step 3 (5 min):** your `redact` covers prompts and answers, but step 1 stores error
+messages as they are. A real MCP server leaked tokens this way in December 2026. Try the
+[leak demo](../../December_2026_Updates.md#2-real-case-a-token-leaked-through-an-error-message-mcp-server-git)
+and scrub credentials from error text. The checks don't test this, so your fix can't break them if it keeps
+the rest of the message.
+
 When all seven pass, run the whole thing:
 
 ```bash

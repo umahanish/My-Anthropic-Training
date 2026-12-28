@@ -25,6 +25,11 @@ Enterprise plan (nothing in the core path does).
 | **10.5** | The AI-Native Operating Model: Restructuring Roles and Review Processes | Workshop | [Workshop handout](workshops/10.5_AI_Native_Operating_Model.md) | 40 min |
 | **10.6** | Business Case Closure: ROI, Adoption Metrics and Executive Sign-off | Case Studies | [Case study handout](case_studies/10.6_Business_Case_ROI_and_Sign_off.md) with `roi_calculator.py` | 40 min |
 
+**Updated 28 December 2026:** [what changed after 19 December](December_2026_Updates.md): METR's test of
+Anthropic's agent monitoring, a token leaked through an MCP server's error messages, a memory server
+with no authentication, the `pymilvus` 3.0.6 supply-chain attack, Opus 5.6 and Sonnet 5.6, and saved
+logins. Each item fits inside the day below.
+
 Optional, for homework or a second day: [Lab D](labs/sdk_tracing/README.md) (SDK tracing, 20 min), the
 [capstone](capstone/README.md) (ship release 2 safely, 90 min) and Lab 7.3 in the
 [lab guide](Claude_Course_Session10_Student_Lab_Guide_2026_Claude.md) (jailbreak red team with Ollama, 90 min).
@@ -72,9 +77,12 @@ Lab D needs two packages. Everything else uses the standard library only.
 
 ```bash
 python -m venv .venv
-# Windows:      .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-# macOS/Linux:  .venv/bin/python -m pip install -r requirements.txt
+# Windows:      .\.venv\Scripts\python.exe -m pip install -r requirements.txt -c ..\..\programme\constraints.txt
+# macOS/Linux:  .venv/bin/python -m pip install -r requirements.txt -c ../../programme/constraints.txt
 ```
+
+The `-c` part installs the exact versions the course was tested with. Pinning is a guardrail too: see
+[item 4 of the December updates](December_2026_Updates.md#4-real-case-a-trusted-package-shipped-a-credential-stealer-pymilvus-306-22-december).
 
 Lab B needs Claude Code, signed in with your Pro account. Part B3 needs macOS, Linux or WSL2.
 
@@ -98,6 +106,7 @@ which a Pro plan does not include: it needs a Claude Console account with its ow
 | `case_studies/` | 10.6 handout, `roi_calculator.py` and `pilot_log_sample.csv` |
 | `capstone/` | Optional team project: brief, incidents, runbook template, rubric, `check_capstone.py` |
 | `Observability_Guardrails_Cheat_Sheet.md` | One page to keep |
+| [`December_2026_Updates.md`](December_2026_Updates.md) | Six real cases and changes from 18 to 24 December 2026, each mapped to a topic and a slot in the day |
 | `TRAINER_GUIDE.md` | For trainers: timings, demo script, sticking points, answers |
 | `run_all_checks.py` | Runs every check: PASS or FAIL |
 | `Claude_Course_Session10_Student_Lab_Guide_2026_Claude.md` | The long-form lab guide, with background reading for each topic |

@@ -212,6 +212,13 @@ keep a human review.
 and you are the only reviewer. Anthropic's advice: install skills only from trusted sources, and
 read the bundled files and scripts first.
 
+**A real case from December 2026:** JFrog found about 10,000 fake skills on the public directory
+skills.sh. Each one told the agent to run a bundled script without asking, borrowed a well-known
+name, showed huge install counts, and most scanners missed them. Some were clean when published and
+turned malicious two hours later. In the same month, two MCP servers (which scanning doesn't cover)
+had advisories: one leaked tokens in its error messages, one let anyone on the network read memories.
+Read the [December 2026 updates](December_2026_Updates.md#2-real-case-about-10000-fake-skills-on-skillssh-21-to-23-december).
+
 ```mermaid
 flowchart LR
     U["Someone uploads<br/>a skill or plugin"] --> S{"Built-in scan"}
@@ -270,8 +277,15 @@ API list prices per million tokens (input / output), checked 19 December 2026:
 | Claude Sonnet 5.5 | $2 | $10 | |
 | Claude Opus 5.5 | $4 | $20 | |
 | Claude Fable 5.2 | $8 | $40 | |
+| Claude Sonnet 5.6 | $2 | $10 | Released 21 December 2026, same price as Sonnet 5.5 |
+| Claude Opus 5.6 | $4 | $20 | Released 21 December 2026, same price as Opus 5.5 |
 
 Batch processing is half price. Higher effort means more thinking tokens, so it costs more.
+
+**Re-test when a new model ships, for real:** Opus 5.6 and Sonnet 5.6 came out on 21 December 2026
+at the same prices as the 5.5 models. Same price doesn't mean same accuracy on your task, so a route
+that runs on a 5.5 model gets its test set re-run before it moves. On the 5.6 models thinking can't
+be turned off, so effort is the only control. See [December 2026 updates](December_2026_Updates.md#1-new-models-claude-opus-56-and-sonnet-56-21-december).
 
 **Try it:** Pro Lab P1, then Lab 1. You'll find a task where Opus at low effort is cheaper than Sonnet at high effort.
 

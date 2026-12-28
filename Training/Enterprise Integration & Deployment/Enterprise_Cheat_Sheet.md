@@ -1,6 +1,6 @@
 # Module 9 cheat sheet: Claude in the enterprise
 
-Checked 13 December 2026; Pro facts and prices checked again 19 December 2026. Admin consoles
+Checked 13 December 2026; Pro facts and prices checked again 19 December 2026; new models and December cases added 28 December 2026. Admin consoles
 change: confirm in the help center before you rely on it.
 
 ## Pro versus Team and Enterprise
@@ -47,10 +47,13 @@ change: confirm in the help center before you rely on it.
 - Warn = banner. Fail = blocked. "Allow anyway": Owners, Primary Owners, Libraries = Can manage; per version.
 - Not covered: MCP servers, items installed before scanning, skills saved before 13 Nov 2026, CMEK / ZDR / HIPAA orgs. "Isn't a guarantee."
 - Human review: unknown or hidden endpoints, `Bash`/`Write`, secrets, vague descriptions, wide connector access.
+- Also: does it tell the agent to run something **without asking**? Pin the version you reviewed; review again on every update (skills.sh, Dec 2026: ~10,000 fakes, some changed two hours after publishing). Install counts prove nothing.
+- MCP servers aren't scanned: pin the version, listen on localhost only, check what errors print (`mcp-server-git` < 2026.12.25 leaked tokens in errors).
 
 ## Models (Lab 1)
 - Apps and Claude Code: start with Opus, lower effort before downgrading, Sonnet for bounded tasks, Fable to escalate.
-- API, $ per million tokens (in / out): Haiku 5.5 0.10 / 0.50 (0.50 / 2.50 over 100K-token prompts) · Sonnet 5.5 2 / 10 · Opus 5.5 4 / 20 · Fable 5.2 8 / 40. Batch: half price.
+- API, $ per million tokens (in / out): Haiku 5.5 0.10 / 0.50 (0.50 / 2.50 over 100K-token prompts) · Sonnet 5.5 and 5.6 2 / 10 · Opus 5.5 and 5.6 4 / 20 · Fable 5.2 8 / 40. Batch: half price.
+- Opus 5.6 and Sonnet 5.6 (21 Dec 2026): thinking always on, tune effort (default `medium`). Off by default on Enterprise until an Owner turns them on in Organization settings > Models. Re-run your test set before you switch a route.
 - Pick the cheapest model **and effort** that meets the accuracy bar. None meets it? Human in the loop.
 
 ## Claude Code managed settings (Lab 5)

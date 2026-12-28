@@ -60,7 +60,7 @@ prepare a class.
 |---|---|---|
 | Run Python | `python3 script.py` | `python script.py` or `py script.py` |
 | Make a virtual environment | `python3 -m venv .venv` | `python -m venv .venv` |
-| Install Lab D packages | `.venv/bin/python -m pip install -r requirements.txt` | `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` |
+| Install Lab D packages | `.venv/bin/python -m pip install -r requirements.txt -c ../../programme/constraints.txt` | `.\.venv\Scripts\python.exe -m pip install -r requirements.txt -c ..\..\programme\constraints.txt` |
 | Set a variable for this terminal | `export OTEL_LOG_USER_PROMPTS=1` | `$env:OTEL_LOG_USER_PROMPTS="1"` |
 | Turn on Lab B telemetry | `source labs/claude_code/otel_console.sh` | `. .\labs\claude_code\otel_console.ps1` |
 | Copy the hook settings | `cp settings.example.json .claude/settings.json` | `copy settings.windows.example.json .claude\settings.json` |

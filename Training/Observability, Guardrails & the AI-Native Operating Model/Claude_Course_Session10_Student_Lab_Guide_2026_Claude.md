@@ -26,6 +26,9 @@ API key and needs nothing from earlier modules.
 | 7 | Lab 7.3: jailbreak red team (optional, deeper) | 90 min | this guide |
 | 8 | **Capstone**: ship release 2 safely, in teams | 90 min | [capstone](capstone/README.md) |
 
+**New since 19 December 2026:** six real cases and changes, each tied to a topic, are on
+[December_2026_Updates.md](December_2026_Updates.md).
+
 Sections 1 to 3 below are the original labs. They still work, but they reuse projects from Modules 2, 3 and 7;
 each one now names the self-contained lab that covers the same idea. Trainers: see [TRAINER_GUIDE.md](TRAINER_GUIDE.md).
 
