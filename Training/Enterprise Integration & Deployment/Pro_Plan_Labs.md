@@ -60,6 +60,7 @@ search, project sharing, organization-wide skills and skill scanning. Those are 
    Click the model name to change the model. Click it again and choose **Effort** to change effort.
 2. Paste this prompt three times, in three new chats, with these settings:
    **Haiku** at its default effort, **Sonnet** at **Low**, and **Opus** at **High**.
+   If the picker shows **Opus 5.6** and **Sonnet 5.6** (released 21 December 2026), use those.
    ```text
    Our support team got these three complaints this week:
    1. "The invoice PDF shows last month's date."
@@ -208,6 +209,10 @@ scanner, including a check for web addresses hidden in base64.
 **Discuss:** a colleague sends you a skill by chat and says "it's fine, I use it every day". What do
 you check before you upload it? Anthropic's help page says to install skills only from trusted
 sources and to read the bundled files, scripts and any instructions that connect to outside sites.
+In December 2026 about 10,000 fake skills on skills.sh showed large install counts and borrowed
+well-known names; some were clean on day one and changed later
+([December 2026 updates](December_2026_Updates.md#2-real-case-about-10000-fake-skills-on-skillssh-21-to-23-december)).
+So "everyone uses it" isn't a check, and a skill you reviewed once needs another look when it changes.
 
 ---
 
@@ -253,6 +258,10 @@ sharing. That's fine for learning, and risky for company data.
 **Discuss:** someone on your team pastes customer data into a personal Pro account to "save time".
 Which three Team or Enterprise controls would have helped? (Ideas: org-only sharing, connector
 policy, data retention and audit logs, SSO so leavers lose access.)
+
+**Discuss, new in December 2026:** Pro now has **saved logins** for Claude's browser tasks (beta, US).
+Should a work password ever be saved in a personal account? What changes if it's set to "Always
+allow"? See [December 2026 updates, item 4](December_2026_Updates.md#4-new-on-personal-plans-saved-logins-for-browser-tasks-18-december-beta).
 
 ---
 

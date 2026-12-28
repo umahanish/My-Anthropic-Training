@@ -87,7 +87,9 @@ Lab 7.3 (jailbreak red team) needs Ollama and 90 minutes. Use it as an optional 
 6. Students on Pro: Claude Code is included, so Lab B works. Warn them that the cost figure in telemetry and in
    `/usage` is an estimate at API prices, not their bill, and that a whole class running Claude Code at once can
    reach Pro usage limits.
-7. Workshops 10.4 and 10.5 and case study 10.6 need no Claude login. Print the 10.5 table and the 10.6 sign-off
+7. Read [December_2026_Updates.md](December_2026_Updates.md) (10 minutes). Its table says which slot each of
+   the six items goes in; together they take about 20 minutes, inside the existing activities.
+8. Workshops 10.4 and 10.5 and case study 10.6 need no Claude login. Print the 10.5 table and the 10.6 sign-off
    page, or share the handouts.
 
 ## Live demo for the concepts page (5 minutes)
@@ -237,8 +239,16 @@ versions (44%) was wrong and is corrected in the guide and slide 21.
    don't answer?
 3. When is content logging worth the risk? Who decides, and how would you know it was turned on?
 4. A guard that blocks too much is quietly switched off by the users. How would you notice?
+5. METR's planted attacks reached human reviewers 2% of the time, and none were flagged. How would you test
+   your own monitoring, and who would read its alerts?
+6. A package you depend on ships a bad version for 40 minutes. What in your setup would have installed it,
+   and how would you find out?
 
 ## Versions
+
+News from 18 to 24 December 2026 (METR's monitoring review, the `mcp-server-git` and `mcp-memory-service`
+advisories, `pymilvus` 3.0.6, Opus 5.6 and Sonnet 5.6, saved logins) was checked on 28 December 2026 and is
+on one page, [December_2026_Updates.md](December_2026_Updates.md), with its sources.
 
 Pro plan facts, the 10.4 artifact rules and the 10.6 customer figures were checked on 19 December 2026 against
 the Pro plan help article, the Claude Code costs, analytics, monitoring, sandboxing, skills and subagents pages,

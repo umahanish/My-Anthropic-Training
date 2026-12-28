@@ -96,6 +96,8 @@ Skill name: ______________________  From: ______________________
 | It doesn't read API keys, tokens or passwords | | |
 | The connector access it asks for fits the task (calendar, not the whole mailbox) | | |
 | It doesn't tell me to skip review or trust it ("no review needed") | | |
+| It doesn't tell the agent to run a script or command without asking me | | |
+| I pinned the exact version I reviewed, and I'll review it again when it changes | | |
 
 **Decision:** Install / Reject / Needs more review. **Reason:** ______________________
 
@@ -103,6 +105,8 @@ Skill name: ______________________  From: ______________________
 1. Which checks could a program do, and which need a person?
 2. On Enterprise, who can choose "Allow anyway" on a failed scan? Does it carry over to the next version?
 3. On a Pro account there's no built-in scan. Who is the reviewer?
+4. A skill shows 200,000 installs and the name of a well-known vendor. What does that prove? (See
+   the skills.sh case in [December 2026 updates](December_2026_Updates.md#2-real-case-about-10000-fake-skills-on-skillssh-21-to-23-december).)
 
 ---
 

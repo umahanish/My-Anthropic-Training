@@ -47,6 +47,11 @@ below has a 🟣 **Pro path**: a hands-on version you can do with your own Pro a
 Two mistakes to avoid: paying for a heavier model or higher effort than the task needs, and using a
 light model on work that needs deep reasoning, which gives answers that look confident and are wrong.
 
+> **New since 19 December:** Claude Opus 5.6 and Sonnet 5.6 came out on 21 December 2026, at the
+> same API prices as the 5.5 models. Pro students will see them in the picker. Thinking is always
+> on, so effort is the control. On Enterprise they're off until an Owner turns them on. Details and
+> a question for the room: [December 2026 updates, item 1](December_2026_Updates.md#1-new-models-claude-opus-56-and-sonnet-56-21-december).
+
 ### 🟢 Workshop: assign the right model *(15 min, groups of 3, [handout](Workshop_Handouts.md#handout-91-choose-the-model))*
 For each task, pick a model **and** an effort level (low, medium, high), and say whether it runs in
 the apps or through the API. Justify each in one sentence.
@@ -246,6 +251,16 @@ The five workshop skills are real folders in `labs/data/skills/`. Build a scanne
 Pass, Warn or Fail, then add a rule for a trick the basic rules miss.
 
 **Debrief:** which of the five did your scanner catch, and which still needed a human?
+
+### 📖 Real cases from December 2026 *(debrief, 8 min)*
+- **skills.sh:** about 10,000 fake skills told the agent to run a bundled script without asking,
+  borrowed well-known names, showed huge install counts, and mostly passed scanners. Some turned
+  malicious two hours after they were published.
+- **MCP servers aren't scanned:** `mcp-server-git` leaked tokens in its error messages (fixed in
+  2026.12.25), and `mcp-memory-service` had endpoints with no authentication.
+
+Read [December 2026 updates, items 2 and 3](December_2026_Updates.md#2-real-case-about-10000-fake-skills-on-skillssh-21-to-23-december).
+Which line of Handout 9.4 would have stopped each one?
 
 ---
 

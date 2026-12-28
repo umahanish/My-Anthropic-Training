@@ -44,12 +44,12 @@ The workshops and labs pair up: discuss the decision in Part C, then prove it in
 | Time | Topic | Block | Notes |
 |---|---|---|---|
 | 0:00 | Setup | Pro sign-in and `python labs/check.py lab1 --step 1` | It should print `[TODO]`, not an error. Draw the three surfaces (apps, Claude Code, API) on the whiteboard while people set up |
-| 0:10 | **9.1** | Concepts §6 (10), Workshop 9.1 (15), Pro Lab P1 (10), Lab 1 (25) | Workshop first (opinions), then P1 (feel), then Lab 1 (data). Ask who changed their mind |
+| 0:10 | **9.1** | Concepts §6 (10), Workshop 9.1 (15), Pro Lab P1 (10), Lab 1 (25) | Workshop first (opinions), then P1 (feel), then Lab 1 (data). Ask who changed their mind. Take 3 minutes of the concepts slot for the Opus 5.6 and Sonnet 5.6 news ([updates, item 1](December_2026_Updates.md#1-new-models-claude-opus-56-and-sonnet-56-21-december)) |
 | 1:10 | **9.2** | Role table and case studies (15), Pro Lab P2 (15), discussion (10) | Pairs read one case study each and report back. P2 uses made-up data only |
 | 1:50 | Break | 10 min | |
 | 2:00 | **9.3** | Concepts §4 (5), Pro Lab P3 (20), Lab 3 (25) | Run the leak live before they fix it. If you have a Team or Enterprise org, demo Ask Your Org in 3 minutes |
-| 2:50 | **9.4** | Concepts §5 (5), Workshop 9.4 (10), Pro Lab P4 (20), Lab 4 steps 1 to 4 (20) | Stress that Pro has no built-in scan. Step 5 of Lab 4 is for fast finishers |
-| 3:45 | **9.5** | Concepts §2-3 (5), Pro Lab P5 with the tour in words (15), Workshop 9.5 (15), Lab 2 step 6 (20) | Run the live demo script below at the start. Coders do Lab 2 steps 1 to 5 at home |
+| 2:50 | **9.4** | Concepts §5 (5), Workshop 9.4 (10), Pro Lab P4 (20), Lab 4 steps 1 to 4 (20) | Stress that Pro has no built-in scan. Step 5 of Lab 4 is for fast finishers. Close with the December cases ([updates, items 2 and 3](December_2026_Updates.md#2-real-case-about-10000-fake-skills-on-skillssh-21-to-23-december)) in the last 5 minutes of Lab 4 |
+| 3:45 | **9.5** | Concepts §2-3 (5), Pro Lab P5 with the tour in words (15), Workshop 9.5 (15), Lab 2 step 6 (20) | Run the live demo script below at the start. Coders do Lab 2 steps 1 to 5 at home. Lab P5's new saved-logins question takes 3 minutes of its discussion |
 | 4:40 | Wrap-up | Checkpoint quiz (10), homework briefing (10) | Homework: the capstone, and Lab 5 for engineers |
 | 5:00 | End | | |
 
@@ -63,6 +63,8 @@ Lab 3 step 5) still work on their own.
 - Ask every student to sign in to claude.ai with Pro, and to turn on **Settings > Capabilities >
   Code execution and file creation** (Lab P4's skill needs it).
 - Tell students not to pick **Fable** in the Pro labs: on Pro it's paid with usage credits.
+- Read [`December_2026_Updates.md`](December_2026_Updates.md) (10 minutes). It has the news from
+  the week after 19 December and says where each item goes in the day.
 - Do Labs P3 and P4 yourself once, the day before: menu names in claude.ai change. The upload path
   checked on 19 December 2026 is **Plugins > Add > Upload plugin** (older layout: **Customize >
   Skills > + > Create skill > Upload a skill**).
@@ -130,6 +132,10 @@ Lab 3 step 5) still work on their own.
 - Your CFO asks for "the best model for everyone". What do you answer, with which numbers?
 - Which of your company's tools would you connect to enterprise search first, and which never?
 - A popular open-source skill fails the scan. Who decides, and what do they look at?
+- A skill passed your review in November. Its author pushed a new version last night. What happens
+  next in your process? (The skills.sh fakes changed two hours after publishing.)
+- Opus 5.6 is off by default on Enterprise and the defaults change on 5 January 2027 unless an Owner
+  opts out. Who in your company makes that call, and on what evidence?
 - Engineering wants to manage its own Claude Code settings in the repo. Which settings can live there, and which must stay managed?
 - What would make you pause a rollout after the pilot?
 
@@ -140,7 +146,11 @@ Lab 3 step 5) still work on their own.
   (20 points; 14 or more is a pass).
 
 ## Versions and sources
-Checked 13 December 2026 with Python 3.13 (the labs need 3.10+); Pro plan facts and prices checked again on 19 December 2026. Product facts come from Anthropic's
+Checked 13 December 2026 with Python 3.13 (the labs need 3.10+); Pro plan facts and prices checked again on 19 December 2026.
+News from 18 to 23 December 2026 (Opus 5.6 and Sonnet 5.6, the skills.sh fakes, two MCP server
+advisories, saved logins) checked on 28 December 2026 and kept on one page,
+[`December_2026_Updates.md`](December_2026_Updates.md), with its sources. Lab 1's benchmark still
+uses the 5.5 models; `labs/labkit.py` lists the 5.6 prices too. Product facts come from Anthropic's
 help center (custom roles on Enterprise, skill and plugin scanning, enterprise search, Console
 roles), the Claude Code settings docs, the API pricing page, the Anthropic Academy enterprise admin
 playbook and model selection guidance, and Anthropic's customer stories (NBIM, Zapier, NRI). The labs

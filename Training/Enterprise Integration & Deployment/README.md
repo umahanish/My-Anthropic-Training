@@ -22,6 +22,10 @@ minute-by-minute plan is in the [trainer guide](TRAINER_GUIDE.md#five-hour-plan-
 Homework: [Lab 5](labs/README.md#lab-5-stretch-claude-code-managed-settings-30-min) (Claude Code
 managed settings) and the [capstone](capstone/README.md) (a rollout plan for your own organization).
 
+**Updated 28 December 2026:** [what changed after 19 December](December_2026_Updates.md) (Opus 5.6
+and Sonnet 5.6, fake skills on skills.sh, two MCP server advisories, saved logins on personal plans).
+Each item fits inside the existing plan.
+
 ```mermaid
 flowchart LR
     A["Learn<br/>concepts page"] --> W["Discuss<br/>workshop or case study"]
@@ -69,6 +73,7 @@ commands are written as `python ...`. On Windows type `py`, on macOS type `pytho
 | [`pro_kit/`](pro_kit/) | Made-up Acme files for Lab P3, a sample contract and the skill packager for Lab P4 |
 | [`capstone/`](capstone/README.md) | Homework: a rollout plan for your own organization, with a rubric |
 | [`Enterprise_Cheat_Sheet.md`](Enterprise_Cheat_Sheet.md) | One page to keep |
+| [`December_2026_Updates.md`](December_2026_Updates.md) | What changed after 19 December: Opus 5.6 and Sonnet 5.6, fake skills on skills.sh, two MCP server advisories, saved logins |
 | [`TRAINER_GUIDE.md`](TRAINER_GUIDE.md) | For trainers: the 5-hour plan, demo script, answer keys, sticking points |
 | `run_all_checks.py` | Trainer pre-flight: solutions pass, starters fail cleanly, links resolve, the packager works |
 | `images/` | SVG diagrams (current) and the 2025 PNGs (kept; see [`images/README.md`](images/README.md)) |
