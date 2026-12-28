@@ -1,0 +1,34 @@
+# Lesson 7.9b, optional extra: the Claude Code version of the blog's schedules/pr_roundup.py.
+# Every weekday at 08:00 Qatar time (05:00 UTC), Claude lists the open pull requests in this
+# repository and writes a short round-up to the run's log. Read-only: it can't push or comment.
+#
+# Pro plan: needs the CLAUDE_CODE_OAUTH_TOKEN secret from Lab 6.3 (`claude setup-token`).
+# Each run uses your Pro allowance, so keep the schedule light and turn it off after class
+# (Actions tab > PR round-up > ... > Disable workflow). Not run by the course checks.
+# Actions are pinned to a full commit SHA, as in solution/.github/workflows/claude.yml of Module 7.
+name: PR round-up
+on:
+  schedule:
+    - cron: "0 5 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  roundup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: >-
+            List the open pull requests in this repository with `gh pr list --state open`.
+            For each one, give its number, title, author and how many days it has been open,
+            then say which one a reviewer should look at first and why, in one sentence.
+          claude_args: "--max-turns 5 --model sonnet --allowedTools Bash(gh pr list *)"
