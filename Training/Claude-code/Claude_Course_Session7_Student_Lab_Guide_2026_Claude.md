@@ -676,6 +676,8 @@ flowchart LR
 
 **Debrief:** compare this with a single vague prompt typed into a chat window on day one. At which of the six steps would that version most likely have gone wrong?
 
+**Next, if you have 90 minutes:** [Lesson 7.9b, one coding agent, two designs](Coding-Agent-Side-by-Side/README.md) maps LangChain's "How to build a company coding agent" part by part to Claude Code, then has you rebuild it on your Pro plan: rules, a skill, a token guard, a push limit and your approval before every push and pull request. No API key.
+
 Stuck? A worked example of every file from Labs 3 to 9 is in [`solution/`](solution/). Try it yourself first.
 
 ---
