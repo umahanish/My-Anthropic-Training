@@ -29,6 +29,7 @@ prepare a class.
 | Lab B3: Bash sandbox | 10.2 | Yes, on macOS, Linux or WSL2 | No | No |
 | Lab C: evals and a CI gate | 10.3 | Yes, offline | Only `--live` | No |
 | Lab D: SDK tracing | 10.1 | Yes, offline (a local stand-in answers) | Only `--live` | No |
+| Lab 7.3: jailbreak red team (optional) | 10.2 | Yes: scripts with `--mock`, by-hand attacks in a claude.ai Project | `--show` without `--mock` | No |
 | Workshop 10.4: maintaining artifacts | 10.4 | Yes, offline | No | No |
 | Workshop 10.5: operating model | 10.5 | Yes, paper only | No | No |
 | Case studies 10.6: ROI and sign-off | 10.6 | Yes, offline | No | No |
