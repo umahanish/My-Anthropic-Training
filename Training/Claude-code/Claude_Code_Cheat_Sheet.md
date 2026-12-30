@@ -7,9 +7,17 @@ claude --permission-mode manual      # ask before every edit and command
 claude --permission-mode plan        # read-only until you approve a plan
 claude --continue                    # resume the latest session here
 claude --resume <name>               # resume a named session (/rename names it)
-claude -p "explain report.py"        # one answer, no interactive session (scripts, CI)
+claude -p "explain report.py"        # one answer, no interactive session (scripts, CI); uses your Pro login
+claude auth status                   # how you're signed in (Claude account or API key?)
+claude setup-token                   # token for GitHub Actions on your Pro plan
 claude doctor                        # check the install and settings files
 ```
+
+## On a Pro plan
+- `/model sonnet` for everyday labs; `/model opus` when you need deeper reasoning.
+- `/usage` shows your five-hour and weekly allowance. `/clear` between tasks saves it.
+- Keep `ANTHROPIC_API_KEY` **unset**, or Claude Code bills the API instead of your plan.
+- Not on Pro: managed Code Review, server-managed settings, analytics (Team and Enterprise). Details: [PRO_PLAN.md](PRO_PLAN.md).
 
 ## Keys
 | Key | Does |
@@ -37,6 +45,8 @@ claude doctor                        # check the install and settings files
 | `/security-review` | Look for security problems in your branch's changes (needs an `origin` remote) |
 | `/skills`, `/hooks`, `/mcp`, `/permissions` | See what's loaded |
 | `/status` | Account, model and version |
+| `/usage` | How much of your plan's allowance you've used |
+| `/model [sonnet\|opus\|haiku]` | Switch model (saved for next time) |
 
 ## Permission modes
 | Mode | Claude asks before | Use for |
@@ -71,10 +81,10 @@ Deny rules in `settings.json` block in **every** mode.
                      "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect_tests.py"] } ] }
     ]
   },
-  "permissions": { "deny": ["Bash(git push *)", "Read(./.env)"] }
+  "permissions": { "deny": ["Bash(git push *)", "PowerShell(git push *)", "Read(./.env)"] }
 }
 ```
-The script reads JSON on stdin (`tool_input.file_path`). Exit `0` allows; exit `2` blocks and sends stderr to Claude. Normalise `\` to `/` for Windows paths.
+The script reads JSON on stdin (`tool_input.file_path`). Exit `0` allows; exit `2` blocks and sends stderr to Claude. Normalise `\` to `/` for Windows paths. On Windows without Git Bash, Claude Code runs commands through PowerShell, so give every `Bash(...)` rule a `PowerShell(...)` twin. Rules apply in the order deny, ask, allow.
 
 ## The workflow
 **Explore** (plan mode, read only) → **Plan** (edit it with `Ctrl+G`) → **Implement** (tests prove it) → **Commit**. For bigger features: interview into `SPEC.md`, `/clear`, tests first, subagent review against the spec.

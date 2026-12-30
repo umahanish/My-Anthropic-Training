@@ -1,6 +1,7 @@
 """Architecture lab: three agent patterns and their failure handling, on real MCP servers reached by URL.
 
-The tools live in the Module 6 quick-lab servers. Start them first, each in its own terminal:
+With --mock, missing local servers are started automatically and stopped when the lab exits.
+For live runs, start the servers first, each in its own terminal:
 
     cd ../../MCP/quick_lab
     python mcp_lab.py      --no-browser               # contracts: http://127.0.0.1:8000/mcp
@@ -21,11 +22,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+import socket
+import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+QUICK_LAB = HERE.parents[1] / "MCP" / "quick_lab"
 sys.path.insert(0, str(HERE.parent / "labs"))  # reuse the module's helpers: mock Claude, ask(), cost ledger
 
 from fastmcp import Client  # noqa: E402
@@ -106,6 +112,66 @@ def checkpoint(ok: bool, what: str) -> None:
     print(f"\nCHECKPOINT {what}: {'yes' if ok else 'NO'}")
     if not ok:
         raise LabError("The result does not match the ground truth. Read the trace above.")
+
+
+def _server_is_available(mcp_url: str) -> bool:
+    scenarios_url = mcp_url.rsplit("/", 1)[0] + "/scenarios"
+    try:
+        with urllib.request.urlopen(scenarios_url, timeout=1) as response:
+            return response.status == 200
+    except (OSError, urllib.error.HTTPError):
+        return False
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _start_server(script: str, servers: list[subprocess.Popen]) -> str:
+    port = _free_port()
+    process = subprocess.Popen(
+        [sys.executable, str(QUICK_LAB / script), "--port", str(port), "--no-browser"],
+        cwd=QUICK_LAB,
+    )
+    servers.append(process)
+    mcp_url = f"http://127.0.0.1:{port}/mcp"
+    scenarios_url = f"http://127.0.0.1:{port}/scenarios"
+    for _ in range(60):
+        if process.poll() is not None:
+            raise LabError(f"{script} exited before becoming ready. Check its output and the FastMCP installation.")
+        try:
+            with urllib.request.urlopen(scenarios_url, timeout=1) as response:
+                if response.status == 200:
+                    return mcp_url
+        except (OSError, urllib.error.HTTPError):
+            time.sleep(0.25)
+    raise LabError(f"{script} did not become ready at {mcp_url}.")
+
+
+def _prepare_mock_servers(part: str, servers: list[subprocess.Popen]) -> None:
+    global CONTRACTS_URL, TRAVEL_URL
+    if not flag("--mock"):
+        return
+    if "--contracts-url" not in sys.argv and not _server_is_available(CONTRACTS_URL):
+        CONTRACTS_URL = _start_server("mcp_lab.py", servers)
+        print(f"Started contracts MCP server at {CONTRACTS_URL}")
+    if part == "3" and "--travel-url" not in sys.argv and not _server_is_available(TRAVEL_URL):
+        TRAVEL_URL = _start_server("travel_lab.py", servers)
+        print(f"Started travel MCP server at {TRAVEL_URL}")
+
+
+def _stop_servers(servers: list[subprocess.Popen]) -> None:
+    for process in reversed(servers):
+        if process.poll() is None:
+            process.terminate()
+    for process in reversed(servers):
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
 
 
 # ------------------------------------------------------------------ Part 1: single agent with tools
@@ -299,13 +365,17 @@ def main() -> None:
     parts = {"1": part1, "2": part2, "3": part3, "4": part4}
     if part not in parts:
         raise LabError("--part must be 1, 2, 3 or 4")
-    claude = make_client(mock_script, latency=0.05)
+    servers: list[subprocess.Popen] = []
     try:
+        _prepare_mock_servers(part, servers)
+        claude = make_client(mock_script, latency=0.05)
         asyncio.run(parts[part](claude))
     except RuntimeError as exc:
         if "connect" in str(exc).lower():
             raise LabError(f"{exc}. Start the quick-lab servers first (see the top of this file).") from exc
         raise
+    finally:
+        _stop_servers(servers)
 
 
 if __name__ == "__main__":

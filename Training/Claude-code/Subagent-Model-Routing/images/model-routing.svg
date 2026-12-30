@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Model routing in Claude Code: a Sonnet lead, an Opus reviewer and a Haiku team</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f5b55"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" fill="#faf7f2"/>
+  <text x="480" y="36" text-anchor="middle" font-size="24" font-weight="700" fill="#1f1e1d">One task, three model sizes</text>
+  <text x="480" y="62" text-anchor="middle" font-size="15" fill="#5f5b55">Haiku reads · Sonnet builds · Opus judges (twice, not every turn)</text>
+
+  <!-- Reviewer -->
+  <rect x="30" y="100" width="250" height="250" rx="14" fill="#ece6f7" stroke="#6b4fa3" stroke-width="2"/>
+  <text x="155" y="132" text-anchor="middle" font-size="18" font-weight="700" fill="#4a3478">plan-reviewer</text>
+  <text x="155" y="156" text-anchor="middle" font-size="14" fill="#4a3478">model: opus · effort: high</text>
+  <text x="155" y="180" text-anchor="middle" font-size="14" fill="#4a3478">tools: Read, Grep, Glob</text>
+  <text x="50" y="216" font-size="14" fill="#1f1e1d">Asked at key moments:</text>
+  <text x="50" y="240" font-size="14" fill="#1f1e1d">① before a plan</text>
+  <text x="50" y="262" font-size="14" fill="#1f1e1d">② when an error repeats</text>
+  <text x="50" y="284" font-size="14" fill="#1f1e1d">③ before "done"</text>
+  <text x="50" y="320" font-size="14" font-style="italic" fill="#4a3478">Advises only. Never edits.</text>
+
+  <!-- Lead -->
+  <rect x="380" y="100" width="380" height="120" rx="14" fill="#fbe7dc" stroke="#c4622d" stroke-width="2"/>
+  <text x="570" y="132" text-anchor="middle" font-size="18" font-weight="700" fill="#8f3f16">Lead: your main session</text>
+  <text x="570" y="158" text-anchor="middle" font-size="15" font-family="Consolas, Menlo, monospace" fill="#8f3f16">claude --model sonnet --effort high</text>
+  <text x="570" y="186" text-anchor="middle" font-size="14" fill="#1f1e1d">Plans, edits code, runs tests, commits.</text>
+  <text x="570" y="206" text-anchor="middle" font-size="14" fill="#1f1e1d">The only one that writes files.</text>
+
+  <!-- Lead <-> reviewer -->
+  <line x1="378" y1="140" x2="284" y2="140" stroke="#5f5b55" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="331" y="130" text-anchor="middle" font-size="12" fill="#5f5b55">ask</text>
+  <line x1="284" y1="190" x2="378" y2="190" stroke="#5f5b55" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <text x="331" y="210" text-anchor="middle" font-size="12" fill="#5f5b55">advice</text>
+
+  <!-- Delegation -->
+  <line x1="570" y1="222" x2="570" y2="268" stroke="#5f5b55" stroke-width="2"/>
+  <line x1="420" y1="268" x2="830" y2="268" stroke="#5f5b55" stroke-width="2"/>
+  <line x1="420" y1="268" x2="420" y2="300" stroke="#5f5b55" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="625" y1="268" x2="625" y2="300" stroke="#5f5b55" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="830" y1="268" x2="830" y2="300" stroke="#5f5b55" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="700" y="258" font-size="13" fill="#5f5b55">delegate, in parallel</text>
+
+  <!-- Haiku team -->
+  <rect x="330" y="302" width="180" height="120" rx="12" fill="#dfe9f6" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="420" y="330" text-anchor="middle" font-size="16" font-weight="700" fill="#2c4a75">repo-mapper</text>
+  <text x="420" y="352" text-anchor="middle" font-size="13" fill="#2c4a75">model: haiku</text>
+  <text x="420" y="378" text-anchor="middle" font-size="13" fill="#1f1e1d">Which files matter?</text>
+  <text x="420" y="398" text-anchor="middle" font-size="13" fill="#1f1e1d">Read-only</text>
+
+  <rect x="535" y="302" width="180" height="120" rx="12" fill="#dfe9f6" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="625" y="330" text-anchor="middle" font-size="16" font-weight="700" fill="#2c4a75">call-site-finder</text>
+  <text x="625" y="352" text-anchor="middle" font-size="13" fill="#2c4a75">model: haiku</text>
+  <text x="625" y="378" text-anchor="middle" font-size="13" fill="#1f1e1d">Who calls this function?</text>
+  <text x="625" y="398" text-anchor="middle" font-size="13" fill="#1f1e1d">Read-only</text>
+
+  <rect x="740" y="302" width="180" height="120" rx="12" fill="#dfe9f6" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="830" y="330" text-anchor="middle" font-size="16" font-weight="700" fill="#2c4a75">test-auditor</text>
+  <text x="830" y="352" text-anchor="middle" font-size="13" fill="#2c4a75">model: haiku</text>
+  <text x="830" y="378" text-anchor="middle" font-size="13" fill="#1f1e1d">isolation: worktree</text>
+  <text x="830" y="398" text-anchor="middle" font-size="13" fill="#1f1e1d">Tests the committed code</text>
+
+  <!-- Summaries back -->
+  <line x1="330" y1="440" x2="920" y2="440" stroke="#5f5b55" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="625" y="462" text-anchor="middle" font-size="14" fill="#5f5b55">Each returns a short summary. The files they read stay in their own context.</text>
+
+  <!-- Footer -->
+  <rect x="30" y="490" width="900" height="50" rx="10" fill="#ffffff" stroke="#d8d2c8"/>
+  <text x="480" y="521" text-anchor="middle" font-size="14" fill="#1f1e1d">Every subagent request counts toward your plan's usage limit. Check with /usage before and after.</text>
+</svg>

@@ -25,7 +25,8 @@ The two `--upgrade "pip>=26.2.2"` lines come first because `python -m venv` copi
 Python, and older copies have known security holes (pip before 26.2.2 ships compromised certificates).
 Check with `python -m pip --version`: it should say 26.2.2 or later.
 
-Start the two servers, each in its own terminal (venv active):
+Mock runs start any missing local servers automatically and stop only the servers they started when the lab exits.
+For live runs, start both servers in separate terminals (venv active):
 ```bash
 cd Training/MCP/quick_lab
 python mcp_lab.py --no-browser                 # contracts: http://127.0.0.1:8000/mcp

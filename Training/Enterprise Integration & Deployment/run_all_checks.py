@@ -5,7 +5,8 @@
 
 It checks that every reference solution passes the step checker, that every starter fails cleanly
 (with a TODO, not a crash), that the example scripts run, that the data and SVG files parse, and that
-every relative link in the Markdown files points at a file that exists.
+every relative link in the Markdown files points at a file that exists, and that the Pro Lab P4
+skill packager builds a ZIP.
 Standard library only: no API key, no network.
 """
 from __future__ import annotations
@@ -53,11 +54,23 @@ def check_scripts() -> None:
         (["solutions/lab4_skill_review.py", "challenge"], LABS, "shell-profile-helper: Fail"),
         (["solutions/lab5_managed_settings.py"], LABS, "deny   Read(./secrets/prod.key)"),
         (["capstone/print_matrix.py"], HERE, "fin-quant-01"),
+        (["pro_kit/make_skill_zip.py", "labs/data/skills/contract-review"], HERE, "contract-review.zip"),
     ]
     for args, cwd, expected in scripts:
         proc = run(args, cwd)
         ok = proc.returncode == 0 and expected in proc.stdout
         record(ok, f"{' '.join(args)} runs and prints '{expected}'", (proc.stdout + proc.stderr)[-400:])
+
+
+def check_skill_zip() -> None:
+    """The ZIP for Pro Lab P4 must hold the skill folder with SKILL.md inside it."""
+    import zipfile
+    out = HERE / "pro_kit" / "dist" / "contract-review.zip"
+    try:
+        names = zipfile.ZipFile(out).namelist()
+        record("contract-review/SKILL.md" in names, "Pro Lab P4 ZIP holds contract-review/SKILL.md", str(names))
+    except (OSError, zipfile.BadZipFile) as exc:
+        record(False, "Pro Lab P4 ZIP holds contract-review/SKILL.md", str(exc))
 
 
 def check_files() -> None:
@@ -91,6 +104,7 @@ def main() -> int:
     check_solutions()
     check_starters()
     check_scripts()
+    check_skill_zip()
     check_files()
     check_links()
     failed = [label for ok, label in results if not ok]

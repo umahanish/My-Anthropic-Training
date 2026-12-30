@@ -1,0 +1,10 @@
+MASTER SERVICES AGREEMENT (made-up example for training)
+
+Parties: Acme Ltd ("Customer") and Nimbus Cloud Services ("Supplier").
+
+1. Term. This agreement starts on 1 March 2026 and runs for 12 months.
+2. Renewal. The agreement renews automatically for further 12-month terms unless either party
+   gives written notice at least 90 days before the end of the current term.
+3. Fees. The Supplier may raise fees by up to 8 percent at each renewal.
+4. Data. The Supplier stores Customer data in the region the Customer chooses.
+5. Termination. Either party may end the agreement for material breach with 30 days' notice.

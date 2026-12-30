@@ -199,7 +199,9 @@ Use advisory controls for preferences and judgement calls. Use enforced controls
 | **Hook** | A script Claude Code runs at a lifecycle event (before a tool, after a tool, at stop...) |
 | **MCP server** | A program that gives Claude tools from another system (Module 6) |
 | **Plugin** | A package of skills, agents, hooks and MCP servers you can install and share |
-| **Agent SDK** | A Python or TypeScript library that runs the same agent loop from your own code |
+| **Headless mode** | Running Claude Code from a script with `claude -p "..."`: no chat window, same agent loop, works with a Pro plan |
+| **Agent SDK** | A Python or TypeScript library that runs the same agent loop from your own code; signs in with an API key |
+| **Usage limit** | On a Pro plan, how much you can use Claude in a five-hour window and in a week; `/usage` shows it |
 
 ---
 

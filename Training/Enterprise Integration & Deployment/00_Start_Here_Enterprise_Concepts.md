@@ -2,7 +2,8 @@
 
 Read this before the labs. It takes about 30 minutes, and every section ends with the lab that
 lets you try it. Facts about the product were checked against Anthropic's help center and docs on
-13 December 2026; admin consoles change often, so check the linked pages before a live session.
+13 December 2026, and the Pro plan facts and prices again on 19 December 2026. Admin consoles change
+often, so check the linked pages before a live session.
 
 **After this module you can:**
 1. Draw how Claude fits into a company: identity, the three ways people use Claude, and the controls around them.
@@ -11,6 +12,13 @@ lets you try it. Facts about the product were checked against Anthropic's help c
 4. Review a skill or plugin before it reaches your colleagues.
 5. Choose a model and effort level with data, and explain the choice to finance.
 6. Plan a rollout in phases, with the order of the admin steps.
+
+> **You're on a Pro plan, and that's enough for this module.** Pro is a personal plan: it has
+> Opus, Sonnet and Haiku, Projects, connectors, Skills and Claude Code, but no admin console. Roles,
+> single sign-on, spend limits, enterprise search, project sharing and skill scanning belong to Team
+> and Enterprise. You'll see those as diagrams and tours here, work out their rules in the Python
+> labs, and try the closest Pro version in [`Pro_Plan_Labs.md`](Pro_Plan_Labs.md).
+> Fable is available on Pro only through usage credits, which cost extra.
 
 ---
 
@@ -133,7 +141,11 @@ Two traps that come up in real rollouts:
 The Claude Console (API) uses separate roles: User, Claude Code User, Developer, Billing and Admin,
 plus a workspace-level Workspace Limited Developer role. Don't mix them up with claude.ai roles.
 
-**Try it:** Lab 2, steps 1 to 6.
+**On Pro:** none of this exists, because a Pro account has one person and no admin. Sharing shows
+the gap best: a shared Pro chat is a public link, while Team and Enterprise share only inside the
+organization by default, and can share Projects as Can view or Can edit.
+
+**Try it:** Pro Lab P5, then Lab 2 (step 6 needs no code).
 
 ---
 
@@ -173,7 +185,11 @@ sequenceDiagram
 
 Also worth knowing: it isn't on mobile yet, and queries count toward usage limits.
 
-**Try it:** Lab 3, including the fix for the leak.
+**On Pro:** there's no Ask Your Org, but the same rule shows up in two places. The Google Drive
+connector "mirrors your existing permissions", so Claude only finds files you can open. And a
+Project only knows the files you put in it, so the person who fills a Project decides who sees what.
+
+**Try it:** Pro Lab P3, then Lab 3, including the fix for the leak.
 
 ---
 
@@ -188,8 +204,20 @@ A scan ends in **Warn** (a caution banner) or **Fail** (blocked). Owners, Primar
 with Libraries = Can manage can choose "Allow anyway", for that version only.
 
 Scanning is a good first line, but the help article says it "isn't a guarantee", and it doesn't
-cover MCP servers, items installed before scanning was turned on, or organizations using
-customer-managed keys, zero data retention or HIPAA. So keep a human review.
+cover MCP servers, items installed before scanning was turned on, skills created and saved before
+13 November 2026, or organizations using customer-managed keys, zero data retention or HIPAA. So
+keep a human review.
+
+**On Pro there is no scan at all.** You can upload your own skills (Plugins > Add > Upload plugin),
+and you are the only reviewer. Anthropic's advice: install skills only from trusted sources, and
+read the bundled files and scripts first.
+
+**A real case from December 2026:** JFrog found about 10,000 fake skills on the public directory
+skills.sh. Each one told the agent to run a bundled script without asking, borrowed a well-known
+name, showed huge install counts, and most scanners missed them. Some were clean when published and
+turned malicious two hours later. In the same month, two MCP servers (which scanning doesn't cover)
+had advisories: one leaked tokens in its error messages, one let anyone on the network read memories.
+Read the [December 2026 updates](December_2026_Updates.md#2-real-case-about-10000-fake-skills-on-skillssh-21-to-23-december).
 
 ```mermaid
 flowchart LR
@@ -214,7 +242,7 @@ What your own review looks for (Lab 4 builds a scanner for the first four):
 | Vague description ("makes Claude better at everything") | Scope creep; it will trigger on everything |
 | Asks for wide connector access (mail, contacts) | No scanner can judge whether that's justified: a human must |
 
-**Try it:** Lab 4, including a rule of your own.
+**Try it:** Pro Lab P4 (review, package and upload a safe skill), then Lab 4, including a rule of your own.
 
 ---
 
@@ -223,7 +251,9 @@ What your own review looks for (Lab 4 builds a scanner for the first four):
 In the **Claude apps and Claude Code**, Anthropic's current advice is to start with Opus for most
 coding and knowledge work, lower the **effort** before you switch to a smaller model, use Sonnet for
 bounded, well-defined tasks, and treat Fable as an escalation for the hardest problems. Admins can
-limit models and cap effort per role.
+limit models and cap effort per role. On Pro you choose yourself: click the model name next to the
+send button, then **Effort**. Higher effort is more thorough, takes longer and uses up your usage
+limit faster.
 
 In the **API**, you pay per token, so each task ("route") deserves its own choice:
 
@@ -239,7 +269,7 @@ flowchart TD
 
 ![Model choice](images/model_choice_ladder.svg)
 
-API list prices per million tokens (input / output), checked 13 December 2026:
+API list prices per million tokens (input / output), checked 19 December 2026:
 
 | Model | Input | Output | Note |
 |---|---|---|---|
@@ -247,10 +277,17 @@ API list prices per million tokens (input / output), checked 13 December 2026:
 | Claude Sonnet 5.5 | $2 | $10 | |
 | Claude Opus 5.5 | $4 | $20 | |
 | Claude Fable 5.2 | $8 | $40 | |
+| Claude Sonnet 5.6 | $2 | $10 | Released 21 December 2026, same price as Sonnet 5.5 |
+| Claude Opus 5.6 | $4 | $20 | Released 21 December 2026, same price as Opus 5.5 |
 
 Batch processing is half price. Higher effort means more thinking tokens, so it costs more.
 
-**Try it:** Lab 1. You'll find a task where Opus at low effort is cheaper than Sonnet at high effort.
+**Re-test when a new model ships, for real:** Opus 5.6 and Sonnet 5.6 came out on 21 December 2026
+at the same prices as the 5.5 models. Same price doesn't mean same accuracy on your task, so a route
+that runs on a 5.5 model gets its test set re-run before it moves. On the 5.6 models thinking can't
+be turned off, so effort is the only control. See [December 2026 updates](December_2026_Updates.md#1-new-models-claude-opus-56-and-sonnet-56-21-december).
+
+**Try it:** Pro Lab P1, then Lab 1. You'll find a task where Opus at low effort is cheaper than Sonnet at high effort.
 
 ---
 

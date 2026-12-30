@@ -3,6 +3,13 @@
 **Time:** 20 minutes. **You need:** `pip install -r ../../requirements.txt` (the Anthropic SDK and the
 OpenTelemetry SDK). No API key: a local stand-in answers the calls.
 
+> **Topic:** 10.1 (optional extension). **Plan:** none needed; a local stand-in answers. `--live` needs a
+> Claude Console API account, which Pro does not include.
+>
+> **Goal:** see the Anthropic SDK create OpenTelemetry spans by itself.
+> **Done when:** the output shows `anthropic.messages.create` nested under `answer_question`, with the same
+> trace id in the `traceparent` header.
+
 In Lab A you wrote your own tracer to learn what a span is. In production you don't: you use
 **OpenTelemetry**, the open standard that Datadog, Grafana, Honeycomb, New Relic and the rest all accept.
 The Anthropic Python SDK creates a span for every API call by itself, as soon as your program registers an

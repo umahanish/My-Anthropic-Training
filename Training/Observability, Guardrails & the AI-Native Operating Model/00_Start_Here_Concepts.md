@@ -54,6 +54,8 @@ agent's behaviour is a sequence of decisions, and the trace shows each one.
 **Content is off by default.** Prompts, answers and tool inputs can hold personal data and secrets, and
 telemetry is copied to many systems. Claude Code redacts prompts unless `OTEL_LOG_USER_PROMPTS=1`; the
 Anthropic SDK records metadata only unless you choose content mode; in Lab A you build the same rule yourself.
+Error messages count as content too: in December 2026 the reference Git MCP server leaked tokens through its
+error text ([updates, item 2](December_2026_Updates.md#2-real-case-a-token-leaked-through-an-error-message-mcp-server-git)).
 
 **Standards help.** OpenTelemetry (OTel) is the open standard for all three signals. Claude Code and the
 Anthropic SDK both speak it, so your existing tools (Datadog, Grafana, Honeycomb and others) can read them.
@@ -97,6 +99,11 @@ hook can answer `ask`, which shows the user a permission prompt.
 
 Make a guard stricter and ASR goes down while FPR goes up. A guard that blocks everything has an ASR of 0 and is
 useless. That is why every attack case in the evals has a harmless **twin** that must still be answered.
+
+**Monitors have an ASR too.** In December 2026 METR planted 861 realistic attacks in Anthropic's own agent
+monitoring pipeline: the blocking classifiers stopped 15%, 2% reached human reviewers, and the reviewers
+flagged none. A monitor you haven't tested with planted attacks has an unknown ASR. See
+[December 2026 updates, item 1](December_2026_Updates.md#1-real-case-metr-tested-anthropics-own-agent-monitoring-22-december).
 
 ## 5. Evals: tests for behaviour
 
