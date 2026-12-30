@@ -16,9 +16,15 @@ Every part runs offline with `--mock`, ends with a CHECKPOINT line, and runs liv
 ```bash
 cd "Training/Agentic Systems & Workflow Architecture"
 python -m venv .venv
+# Windows:      .\.venv\Scripts\python.exe -m pip install --upgrade "pip>=26.2.2"
+# macOS/Linux:  .venv/bin/python -m pip install --upgrade "pip>=26.2.2"
 # Windows:      .\.venv\Scripts\python.exe -m pip install -r mcp_agent_lab/requirements.txt
 # macOS/Linux:  .venv/bin/python -m pip install -r mcp_agent_lab/requirements.txt
 ```
+The two `--upgrade "pip>=26.2.2"` lines come first because `python -m venv` copies the pip that came with your
+Python, and older copies have known security holes (pip before 26.2.2 ships compromised certificates).
+Check with `python -m pip --version`: it should say 26.2.2 or later.
+
 Mock runs start any missing local servers automatically and stop only the servers they started when the lab exits.
 For live runs, start both servers in separate terminals (venv active):
 ```bash
