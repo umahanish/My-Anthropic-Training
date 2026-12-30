@@ -1,6 +1,7 @@
 # Lab B: Observe and guard Claude Code itself
 
 **Time:** 60 minutes. **You need:** Claude Code (signed in), Python 3.10+. Part B3 needs macOS, Linux or WSL2.
+Check `claude --version` first: the hook's `"onFailure": "block"` needs Claude Code 2.1.295 or later.
 
 > **Topics:** 10.1 (B1) and 10.2 (B2, B3). **Plan:** Claude Pro is enough. Claude Code is included in Pro,
 > and the docs say OpenTelemetry export "works on every setup". Part B2's tests run with Python alone.
@@ -138,6 +139,10 @@ copy settings.windows.example.json .claude\settings.json           # Windows (us
 
 The settings use exec form (`"command": "python3", "args": [...]`) and `"onFailure": "block"`, so if the hook
 crashes or cannot start, the tool call is blocked rather than let through.
+
+> **Windows:** the Windows file runs `python`. If `python --version` fails in your terminal and only `py --version`
+> works, change `"command": "python"` to `"command": "py"` in `.claude\settings.json`. Otherwise the hook can't
+> start and, because of `"onFailure": "block"`, every Bash and Read call is blocked.
 
 **Step 3. Try it.** Start `claude` in `labs/claude_code` (keep telemetry on from B1) and ask:
 
