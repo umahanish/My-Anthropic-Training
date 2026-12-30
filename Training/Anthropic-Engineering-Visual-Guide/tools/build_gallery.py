@@ -1,4 +1,4 @@
-"""Draws the one-page gallery of all 20 Anthropic engineering articles as a single SVG poster.
+"""Draws the one-page gallery of all 22 Anthropic engineering articles as a single SVG poster.
 
     python tools/build_gallery.py            # writes gallery/engineering-gallery.svg
     python tools/build_gallery.py --check    # exits 1 if the committed SVG is out of date
@@ -30,6 +30,7 @@ CHAPTERS = [
     ("3", "Harnesses", "Keeping long work on track and measured", "#7c3aed", "#f5f3ff"),
     ("4", "Safety", "Limits that hold even when the model is wrong", "#b91c1c", "#fef2f2"),
     ("5", "At scale", "What happens with thousands of agents", "#15803d", "#f0fdf4"),
+    ("6", "Memory and teams", "Added December 2026: remembering, and working as an organisation", "#0f766e", "#f0fdfa"),
 ]
 
 # number, short title, what it shows, why students need it, status, module, card file (or None)
@@ -74,6 +75,10 @@ TILES = [
      "Writing the code was quick; proving it behaves the same was the job.", "New", "9", "19-messages-api-to-rust"),
     ("20", "Redesigning source control", "Thin clients, regional caches and a server that does the heavy work.",
      "What thousands of agent merges a day do to your platform.", "New", "9", "20-redesigning-source-control"),
+    ("21", "Agent memory and dreaming", "Memory in layers, and an offline pass that checks notes against the log.",
+     "A wrong note is trusted forever unless something checks it.", "New", "8", "21-agent-memory-and-dreaming"),
+    ("22", "Scaling agents at Anthropic", "Tens of thousands of agents in teams, with identity, sandboxes and checks.",
+     "Real evidence of what breaks when every engineer runs ten agents.", "New", "9", "22-scaling-agents-at-anthropic"),
 ]
 
 
@@ -290,6 +295,25 @@ def sketch(n, tint, accent):
         s += [box(180, 50, 62, 30, "Regional|cache", "#ffffff", size=9), arrow(242, 65, 258, 65)]
         s += [box(258, 40, 58, 50, "Server|history|merges", tint, size=9, stroke=accent)]
         s += [text(208, 110, "fetch only what you need", 9, accent, bold=True)]
+    elif n == "21":
+        layers = [("4. loaded every session", tint), ("3. wiki pages", "#ffffff"), ("2. notes", "#ffffff"),
+                  ("1. transcripts", "#f3f4f6")]
+        for i, (label, fill) in enumerate(layers):
+            w = 130 + i * 20
+            s += [box(100 - w / 2, 4 + i * 30, w, 24, label, fill, size=9, bold=i == 0)]
+        s += [box(212, 22, 104, 76, "Dreaming|check against log|fix notes|prune wiki", "#fef3c7", size=9, stroke=accent)]
+        s += [path("M192,104 Q236,118 256,98", accent), text(250, 128, "offline", 9, accent, bold=True)]
+        s += [path("M212,40 Q194,22 168,16", accent)]
+        s += [path("M212,70 Q192,72 176,74", accent)]
+    elif n == "22":
+        s += [box(2, 46, 56, 34, "Person|sets goals", "#ffffff", size=9), arrow(58, 63, 82, 63)]
+        s += [box(82, 14, 128, 98, "", tint, r=10), text(146, 28, "team of 10+", 10, accent, bold=True)]
+        for r in range(3):
+            for c in range(4):
+                s += [circle(104 + c * 28, 50 + r * 22, 8, "", "#ffffff")]
+        s += [arrow(210, 40, 232, 30), box(232, 14, 84, 28, "agents check|agents", "#ffffff", size=9)]
+        s += [arrow(210, 86, 232, 96), box(232, 82, 84, 36, "identity|sandbox|compartments", "#fee2e2", size=9)]
+        s += [text(146, 128, "about 43,000 agents at once", 9, MUTED, italic=True)]
     return "".join(s)
 
 
@@ -348,8 +372,8 @@ def build() -> str:
     height = HEADER_H + rows * (BAND_H + TILE_H + GAP) + FOOTER_H
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}" '
            f'font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" '
-           f'aria-label="Gallery of 20 Anthropic engineering articles, drawn as sketches">',
-           "<title>Anthropic engineering, one page: 20 articles as sketches</title>",
+           f'aria-label="Gallery of 22 Anthropic engineering articles, drawn as sketches">',
+           "<title>Anthropic engineering, one page: 22 articles as sketches</title>",
            "<defs>",
            '<marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
            '<path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>',
@@ -361,7 +385,7 @@ def build() -> str:
            "</defs>",
            f'<rect width="{WIDTH}" height="{height}" fill="{PAPER}"/>',
            text(MARGIN, 64, "Anthropic engineering, one page", 34, INK, anchor="start", bold=True),
-           text(MARGIN, 96, "20 articles, each as one sketch: what it shows, why you need it, and where the course teaches it.",
+           text(MARGIN, 96, "22 articles, each as one sketch: what it shows, why you need it, and where the course teaches it.",
                 16, MUTED, anchor="start"),
            text(MARGIN, 124, "Original sketches for teaching. Each tile links to its full article on anthropic.com from gallery.md.",
                 13, MUTED, anchor="start", italic=True)]
@@ -378,8 +402,8 @@ def build() -> str:
                 text(MARGIN + 16, y + 24, f"Chapter {num}. {name}", 18, accent, anchor="start", bold=True),
                 text(MARGIN + 40 + len(f"Chapter {num}. {name}") * 11, y + 24, tag, 14, MUTED, anchor="start", italic=True)]
         y += BAND_H
-        for i in range(COLS):
-            out.append(tile(MARGIN + i * (TILE_W + GAP), y, TILES[c * COLS + i], chapter))
+        for i, t in enumerate(TILES[c * COLS:(c + 1) * COLS]):
+            out.append(tile(MARGIN + i * (TILE_W + GAP), y, t, chapter))
         y += TILE_H + GAP
     out.append(text(WIDTH / 2, height - 30,
                     "Status: Taught = already in My-Anthropic-Training · Partly = part of it is taught · "

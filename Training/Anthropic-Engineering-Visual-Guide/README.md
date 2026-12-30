@@ -1,21 +1,23 @@
-# Anthropic Engineering, visual guide: 20 articles mapped to this course
+# Anthropic Engineering, visual guide: 22 articles mapped to this course
 
 Anthropic's engineering team publishes long, free write-ups of how they build agents, tools, evals and
-the infrastructure behind Claude. This folder turns 20 of them into a one-page map and short visual
+the infrastructure behind Claude. This folder turns 22 of them into a one-page map and short visual
 cards that fit the ten modules of this programme.
 
-- **Six of the 20 are already taught** in the modules. The table below links to the exact file.
+- **Six of the 22 are already taught** in the modules. The table below links to the exact file.
 - **Four are partly taught.** Each has a card that adds the missing part.
-- **Ten are new to the course.** Each has a card.
+- **Twelve are new to the course.** Each has a card.
 
 Every card has the same shape: one line, a diagram, how it works, numbers worth quoting, the
 architect's takeaway, a 10-minute teaching plan and two check questions with answers. Every card links
 to the original article. The diagrams and text are our own summaries, written for this course; read the
 original for detail and quote numbers from it.
 
-All 20 articles were checked on anthropic.com on December 18, 2026.
+Articles 01 to 20 were checked on anthropic.com on December 18, 2026, and articles 21 and 22 on December 26, 2026.
+Article 22 is a report from the Anthropic Institute rather than the engineering blog; it is here because it is the
+best evidence so far of what running agents at company scale looks like.
 
-**One-page gallery:** [gallery.md](gallery.md) shows all 20 articles as one poster of small sketches, each
+**One-page gallery:** [gallery.md](gallery.md) shows all 22 articles as one poster of small sketches, each
 with what it shows, why students need it and where the course teaches it. Use it for the first-day
 overview, as a module opener or as a printed revision sheet. The map below stays the guide to the course
 workflow.
@@ -51,6 +53,7 @@ flowchart LR
         A16["16 Confidential inference"]
         A19["19 Messages API to Rust"]
         A20["20 Source control at agent scale"]
+        A22["22 Scaling agents at Anthropic"]
     end
     subgraph M8["Module 8 · Agentic systems"]
         direction TB
@@ -59,6 +62,7 @@ flowchart LR
         A09["09 Long-running agent harness"]
         A10["10 Planner, generator, evaluator"]
         A11["11 Managed Agents"]
+        A21["21 Agent memory and dreaming"]
     end
     subgraph M7["Module 7 · Claude Code"]
         direction TB
@@ -84,12 +88,12 @@ flowchart LR
     classDef added fill:#dbeafe,stroke:#1d4ed8,color:#111;
     class A01,A04,A08,A11,A12,A13 covered;
     class A02,A03,A05,A14 partial;
-    class A06,A07,A09,A10,A15,A16,A17,A18,A19,A20 added;
+    class A06,A07,A09,A10,A15,A16,A17,A18,A19,A20,A21,A22 added;
 ```
 
-## Four big ideas that run through all 20
+## Four big ideas that run through all 22
 
-Students remember four ideas better than twenty articles. Each article is an example of at least one.
+Students remember four ideas better than twenty-two articles. Each article is an example of at least one.
 
 ```mermaid
 flowchart LR
@@ -98,14 +102,14 @@ flowchart LR
     I3(["3. Hard limits beat good intentions<br/>contain the environment"])
     I4(["4. State lives outside the model<br/>files, logs, git, sessions"])
     I1 --- C03["03 Context engineering"] & C04["04 Contextual retrieval"] & C06["06 Advanced tool use"] & C07["07 Code execution with MCP"] & C08["08 Agent Skills"] & C02["02 Multi-agent research"]
-    I2 --- C01["01 Effective agents"] & C05["05 Writing agent tools"] & C10["10 Planner, generator, evaluator"] & C12["12 Demystifying evals"] & C17["17 Infrastructure noise"] & C19["19 Messages API to Rust"]
+    I2 --- C01["01 Effective agents"] & C05["05 Writing agent tools"] & C10["10 Planner, generator, evaluator"] & C12["12 Demystifying evals"] & C17["17 Infrastructure noise"] & C19["19 Messages API to Rust"] & C22["22 Scaling agents"]
     I3 --- C13["13 Sandboxing"] & C14["14 Auto mode"] & C15["15 Containing Claude"] & C16["16 Confidential inference"]
-    I4 --- C09["09 Long-running harness"] & C11["11 Managed Agents"] & C18["18 C compiler"] & C20["20 Source control"]
+    I4 --- C09["09 Long-running harness"] & C11["11 Managed Agents"] & C18["18 C compiler"] & C20["20 Source control"] & C21["21 Agent memory"]
     classDef idea fill:#fde2cc,stroke:#c2410c,color:#111;
     class I1,I2,I3,I4 idea;
 ```
 
-## All 20, with where to teach them
+## All 22, with where to teach them
 
 | # | Article (original) | Published | Home module | Status | Teach from |
 |---|---|---|---|---|---|
@@ -129,6 +133,8 @@ flowchart LR
 | 18 | [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/research/building-c-compiler) | Feb 2026 | 7 | New | [Card 18](cards/18-parallel-claudes-c-compiler.md) |
 | 19 | [Migrating our Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust) | Nov 2026 | 9 | New | [Card 19](cards/19-messages-api-to-rust.md) |
 | 20 | [Redesigning source control at Anthropic](https://www.anthropic.com/research/redesigning-source-control) | Oct 2026 | 9 | New | [Card 20](cards/20-redesigning-source-control.md) |
+| 21 | [The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory) | Nov 2026 | 8 | New | [Card 21](cards/21-agent-memory-and-dreaming.md) |
+| 22 | [Evidence from scaling agents at Anthropic](https://www.anthropic.com/institute/scaling-agents) (Anthropic Institute) | Dec 2026 | 9 | New | [Card 22](cards/22-scaling-agents-at-anthropic.md) |
 
 ## Suggested order inside each module
 
@@ -137,8 +143,8 @@ flowchart LR
 | 4 | 03 | Before the context management part of the project |
 | 6 | 05, 06, 07 | After the capstone server works: "now you have 50 servers" |
 | 7 | 14 (what auto mode does), 18 | 18 as the closing case study |
-| 8 | 02, 09, 10 | 02 after Lab 5, 10 after Lab 6, 09 before the capstone |
-| 9 | 16, 19, 20 | Security and data residency (16), then migration and platform case studies |
+| 8 | 02, 09, 21, 10 | 02 after Lab 5, 10 after Lab 6, 09 and then 21 before the capstone |
+| 9 | 16, 19, 20, 22 | Security and data residency (16), then migration and platform case studies, then 22 as the operating-model evidence |
 | 10 | 17, 14 (how it is built), 15 | 17 in Lab C, then 14 and 15 to close the guardrails section |
 
 ## Checking this folder
@@ -147,8 +153,8 @@ flowchart LR
 python run_all_checks.py
 ```
 
-Run it inside this folder. It checks, with no network and no API key, that all 20 articles appear in the
+Run it inside this folder. It checks, with no network and no API key, that all 22 articles appear in the
 table with an anthropic.com link, that every card has a diagram, a source link and both check questions,
-and that every relative link resolves. It also checks that the gallery lists all 20 articles with the same
-links and that the poster has 20 tiles and matches `tools/build_gallery.py`.
+and that every relative link resolves. It also checks that the gallery lists all 22 articles with the same
+links and that the poster has 22 tiles and matches `tools/build_gallery.py`.
 `programme/run_all_checks.py` runs it too.

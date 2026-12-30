@@ -1,22 +1,22 @@
-# Anthropic Engineering, one page: all 20 articles as sketches
+# Anthropic Engineering, one page: all 22 articles as sketches
 
-This page adds a second way to see the same 20 articles. The [README map](README.md) shows the course
+This page adds a second way to see the same 22 articles. The [README map](README.md) shows the course
 workflow: which article belongs to which module and in what order. This gallery shows the articles
 themselves: one small sketch per article, with what it shows and why a student should care, all on one
 poster.
 
 Nothing in the README or the cards has changed. The gallery sits beside them.
 
-![All 20 Anthropic engineering articles as sketches, in five chapters](gallery/engineering-gallery.svg)
+![All 22 Anthropic engineering articles as sketches, in six chapters](gallery/engineering-gallery.svg)
 
 [Open the poster on its own](gallery/engineering-gallery.svg) for zooming, or use the
-[PNG copy](gallery/engineering-gallery.png) (1592 × 2270) in slides.
+[PNG copy](gallery/engineering-gallery.png) (1592 × 2680) in slides.
 
 ## What it is for
 
 | Purpose | Why it helps |
 |---|---|
-| **See the whole field at once** | Students meet these ideas one module at a time and rarely see how they connect. Five chapters, from how an agent is put together to what thousands of agents do to a platform, give them the big picture in one glance |
+| **See the whole field at once** | Students meet these ideas one module at a time and rarely see how they connect. Six chapters, from how an agent is put together to how agents remember and work as teams, give them the big picture in one glance |
 | **Remember the idea, not the article** | Each article is long. A sketch of boxes and arrows is what students recall in a design review or an interview, and it points them back to the full text |
 | **Know why it matters** | Every tile has a "Why" line. It answers the question students always ask: "why do I need this for my own work?" |
 | **Know what is already taught** | The green, amber and blue badges show what the course already covers, what it covers in part, and what has a new card. Trainers can see the gaps without reading the table |
@@ -35,11 +35,11 @@ Nothing in the README or the cards has changed. The gallery sits beside them.
 | | [README map](README.md#the-map-where-each-article-sits-in-the-course) | This gallery |
 |---|---|---|
 | Answers | Where does this article sit in the course? | What does this article say, and why should I care? |
-| Shape | A workflow by module, 4 to 10 | A poster in five chapters by topic |
+| Shape | A workflow by module, 4 to 10 | A poster in six chapters by topic |
 | One tile shows | Number and short name | A sketch, the idea in one line, why it matters, status and module |
 | Best for | Planning the programme | Teaching, revision and the first-day overview |
 
-## All 20 tiles
+## All 22 tiles
 
 ### Chapter 1. Agent patterns: how an agent is put together
 
@@ -86,6 +86,13 @@ Nothing in the README or the cards has changed. The gallery sits beside them.
 | 19 | [Migrating our Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust) | Replay live traffic through old and new code and compare fingerprints. | Writing the code was quick; proving it behaves the same was the job. | Module 9, new: [Card 19](cards/19-messages-api-to-rust.md) |
 | 20 | [Redesigning source control at Anthropic](https://www.anthropic.com/research/redesigning-source-control) | Thin clients, regional caches and a server that does the heavy work. | What thousands of agent merges a day do to your platform. | Module 9, new: [Card 20](cards/20-redesigning-source-control.md) |
 
+### Chapter 6. Memory and teams: added December 2026, remembering and working as an organisation
+
+| # | Article (original) | What the sketch shows | Why students need it | Teach it from |
+|---|---|---|---|---|
+| 21 | [The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory) | Memory in layers, and an offline pass that checks notes against the log. | A wrong note is trusted forever unless something checks it. | Module 8, new: [Card 21](cards/21-agent-memory-and-dreaming.md) |
+| 22 | [Evidence from scaling agents at Anthropic](https://www.anthropic.com/institute/scaling-agents) | Tens of thousands of agents in teams, with identity, sandboxes and checks. | Real evidence of what breaks when every engineer runs ten agents. | Module 9, new: [Card 22](cards/22-scaling-agents-at-anthropic.md) |
+
 ## How the poster was made
 
 The poster is drawn by [`tools/build_gallery.py`](tools/build_gallery.py), a short Python script with no
@@ -99,6 +106,6 @@ To change a tile, edit its line in `TILES` (or its sketch in `sketch()`), then r
 python tools/build_gallery.py
 ```
 
-To make a new PNG for slides, open the SVG in a browser and take a screenshot at 1592 × 2270, or use
-any headless browser. `python run_all_checks.py` checks that the poster has all 20 tiles and matches the
+To make a new PNG for slides, open the SVG in a browser and take a screenshot at 1592 × 2680, or use
+any headless browser. `python run_all_checks.py` checks that the poster has all 22 tiles and matches the
 script.
