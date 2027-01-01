@@ -8,8 +8,36 @@ below before anything else.**
 **Jump to:** [Start here](#start-here-your-first-10-minutes) ·
 [Lab 1 steps](#lab-1-step-by-step) · [Lab 2 steps](#lab-2-step-by-step) ·
 [Lab 3 steps](#lab-3-step-by-step) · [Lab 4 steps](#lab-4-step-by-step) ·
-[Lab 5 steps](#lab-5-step-by-step). Each step says what to write, which command checks it, and the
-mistakes people make most.
+[Lab 5 steps](#lab-5-step-by-step). Each step has the finished code to copy and paste, what each
+line does, the command that checks it, and the mistakes people make most. New to Python? Read
+[Python you need for these labs](#python-you-need-for-these-labs-5-minutes) first.
+
+## Python you need for these labs (5 minutes)
+
+You don't need to write Python from memory. Every step below has the finished code to paste. What you
+learn is in reading that code and the checker's answer. This is all the Python you need to read it.
+
+- **Indentation is 4 spaces, and it matters.** Lines inside a function, an `if` or a `for` start 4
+  spaces further in than the line above them. When you paste, keep the spaces exactly as they are.
+- **`def name(...):` starts a function.** The name and the things in brackets must stay as they are,
+  because the checker calls the function by that name. The indented lines under it are the function's body.
+- **`"""..."""` right under a `def` is a docstring:** a comment that says what the function does.
+- **`return value` hands the answer back and ends the function.** Anything below a `return` in the same
+  block never runs.
+- **`if condition:`** runs the indented lines under it only when the condition is true. `and`, `or` and
+  `not` combine conditions. `==` compares; a single `=` stores a value in a name.
+- **`for item in things:`** runs the indented lines once for each item.
+- **A list** is `[1, 2, 3]`; `things.append(x)` adds to it. **A dict** is `{"name": "ana", "role": "Custom"}`;
+  `member["role"]` reads one value, and `member.get("groups", [])` reads it or gives `[]` if it's missing.
+- **`#` starts a comment.** Python ignores the rest of the line, so a `#` in front of a `def` line hides the
+  whole function from the checker.
+- **`raise NotImplementedError(...)`** is the placeholder in every step. It stops the function on purpose.
+  The finished code replaces it.
+
+**How to read a `[FAIL]`:** the first line names the step and what the checker tried, for example
+`cost_per_call('claude-haiku-5-5', 150000, 1000)`. `got:` is what your code returned; `expected:` is the
+right answer; `Fix:` says what to change. An error such as `KeyError` or `TypeError` comes with the line
+number in your file where it happened.
 
 **You need:** Python 3.10 or later. Nothing else: no `pip install`, no API key, no internet, no
 cloud account. That's on purpose, so the labs run on a locked-down corporate laptop.
@@ -108,8 +136,8 @@ def cost_per_call(model: str, input_tokens: int, output_tokens: int) -> float:  
 ```
 
 Run the check again: `[PASS] lab1 step 1 (cost_per_call)`, then `Next: python check.py lab1 --step 2`.
-That's the whole loop. Steps 2 to 4 are yours: [Lab 1, step by step](#lab-1-step-by-step) says, for each
-one, what to write, the command, and the mistakes people make most.
+That's the whole loop. For steps 2 to 4, [Lab 1, step by step](#lab-1-step-by-step) has the finished code
+to paste, what each line does, the command, and the mistakes people make most.
 
 ### What the checker's words mean
 
@@ -183,20 +211,31 @@ the accuracy of each model and effort level on a test set, plus volumes and toke
 
 Line numbers below are for the untouched file. They move down as you write earlier steps, so `python check.py lab1` always prints the current line for the next step.
 
-Work in `lab1_model_choice.py`. For each step: write the function, save, then run its check.
-The words `input`, `output` and `effort` are explained in the STEP comment above each function.
+Work in `lab1_model_choice.py`. For each step: paste the finished code (or try your own first), save, then run its
+check. Read the code and the explanation under it: that's the learning, not typing Python from memory.
 
 #### Step 1: `cost_per_call`, the price of one API call
 
-- **Edit:** `lab1_model_choice.py`, function `cost_per_call`. Keep the `def` line (line 34) and the docstring. Replace lines 36 and 37 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** the dollar cost of one call to `model` with `input_tokens` in and `output_tokens` out.
-- **In words:**
-  1. Get the model's two prices: `labkit.PRICES[model]` gives (input price, output price), in dollars per **million** tokens.
-  2. If the model is `"claude-haiku-5-5"` **and** `input_tokens` is more than `labkit.HAIKU_LONG_PROMPT_TOKENS`
-     (100,000), use `labkit.HAIKU_LONG_PROMPT_PRICES` instead.
-  3. Cost = input tokens x input price + output tokens x output price, then divide by 1,000,000. Return it.
-- **Order matters:** choose the prices (parts 1 and 2) first, and `return` last. Python stops at `return`,
-  so an `if` written below it never runs.
+- **Copy and paste:** in `lab1_model_choice.py`, select the whole `cost_per_call` function, from the line
+  `def cost_per_call(` down to its `raise NotImplementedError(...)` line (lines 34 to 37 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab1 step 1 -->
+```python
+def cost_per_call(model: str, input_tokens: int, output_tokens: int) -> float:
+    """Return the USD cost of one call."""
+    price_in, price_out = labkit.PRICES[model]
+    if model == "claude-haiku-5-5" and input_tokens > labkit.HAIKU_LONG_PROMPT_TOKENS:
+        price_in, price_out = labkit.HAIKU_LONG_PROMPT_PRICES
+    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+```
+
+- **What each line does:**
+  - `price_in, price_out = labkit.PRICES[model]` looks up the model's two prices (per million tokens) and puts them in two names at once.
+  - `if model == ... and input_tokens > ...:` is true only for a Haiku prompt over 100,000 tokens.
+  - The indented line under the `if` swaps in the long-prompt prices. It runs only when the `if` is true.
+  - `return ...` works out the cost and hands it back. It comes last, because nothing after a `return` runs.
 - **Check:** `python check.py lab1 --step 1`. You want `[PASS] lab1 step 1 (cost_per_call)`.
 - **Common mistakes:**
   - The Haiku `if` is below the `return`, so a 150,000-token Haiku prompt gets the normal price. The checker
@@ -207,15 +246,27 @@ The words `input`, `output` and `effort` are explained in the STEP comment above
 
 #### Step 2: `monthly_cost`, one route for a month
 
-- **Edit:** `lab1_model_choice.py`, function `monthly_cost`. Keep the `def` line (line 44) and the docstring. Replace lines 46 and 47 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** the dollar cost per month of running `route` on `config`, where `config` looks like
   `"claude-haiku-5-5@medium"`.
-- **In words:**
-  1. Split `config` at the `@` into the model and the effort.
-  2. Output tokens per call = `route["output_tokens"]` x `EFFORT_MULTIPLIER[effort]`. Higher effort means more
-     thinking, so more output tokens.
-  3. Price one call with your `cost_per_call` from step 1, using `route["input_tokens"]` and those output tokens.
-  4. Multiply by `route["calls_per_month"]` and return it.
+- **Copy and paste:** in `lab1_model_choice.py`, select the whole `monthly_cost` function, from the line
+  `def monthly_cost(` down to its `raise NotImplementedError(...)` line (lines 44 to 47 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab1 step 2 -->
+```python
+def monthly_cost(route: dict, config: str) -> float:
+    """Return the USD cost per month of running this route on this configuration."""
+    model, effort = config.split("@")
+    output_tokens = route["output_tokens"] * EFFORT_MULTIPLIER[effort]
+    one_call = cost_per_call(model, route["input_tokens"], output_tokens)
+    return one_call * route["calls_per_month"]
+```
+
+- **What each line does:**
+  - `config.split("@")` cuts `"claude-haiku-5-5@medium"` into `"claude-haiku-5-5"` and `"medium"`.
+  - `output_tokens = ...` makes the answer longer for higher effort (the multiplier comes from the data file).
+  - `one_call = cost_per_call(...)` reuses your step 1 function to price one call.
+  - `return one_call * route["calls_per_month"]` gives the cost for the whole month.
 - **Check:** `python check.py lab1 --step 2`. You want `[PASS] lab1 step 2 (monthly_cost)`.
 - **Common mistakes:**
   - Using `route["output_tokens"]` without the effort multiplier.
@@ -224,15 +275,30 @@ The words `input`, `output` and `effort` are explained in the STEP comment above
 
 #### Step 3: `pick_config`, the routing rule
 
-- **Edit:** `lab1_model_choice.py`, function `pick_config`. Keep the `def` line (line 54) and the docstring. Replace lines 56 and 57 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** the cheapest configuration that meets the route's accuracy bar, as a string like
   `"claude-opus-5-5@low"`, or `None` if nothing meets the bar.
-- **In words:**
-  1. `route["accuracy"]` maps each configuration to its accuracy. Keep only those with accuracy
-     **greater than or equal to** `route["accuracy_bar"]`.
-  2. If none are left, return `None`.
-  3. Otherwise return the one with the lowest `monthly_cost(route, config)`. If two cost the same, take the
-     more accurate one.
+- **Copy and paste:** in `lab1_model_choice.py`, select the whole `pick_config` function, from the line
+  `def pick_config(` down to its `raise NotImplementedError(...)` line (lines 54 to 57 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab1 step 3 -->
+```python
+def pick_config(route: dict) -> str | None:
+    """Return the cheapest configuration that meets the bar, or None."""
+    good_enough = []
+    for config, accuracy in route["accuracy"].items():
+        if accuracy >= route["accuracy_bar"]:
+            good_enough.append(config)
+    if not good_enough:
+        return None
+    return min(good_enough, key=lambda config: (monthly_cost(route, config), -route["accuracy"][config]))
+```
+
+- **What each line does:**
+  - `good_enough = []` starts an empty list.
+  - The `for` line walks through every configuration and its accuracy; the `if` keeps the ones that meet the bar.
+  - `if not good_enough: return None` says "no configuration is good enough", so a person must stay in the loop.
+  - `min(..., key=...)` picks the configuration with the lowest monthly cost; the `-accuracy` part breaks a tie in favour of the more accurate one.
 - **Check:** `python check.py lab1 --step 3`. You want `[PASS] lab1 step 3 (pick_config)`. If you see
   `[WAIT]`, step 2 isn't written yet: do it first.
 - **Common mistakes:**
@@ -243,14 +309,32 @@ The words `input`, `output` and `effort` are explained in the STEP comment above
 
 #### Step 4: `savings_vs_baseline`, the number for your CFO
 
-- **Edit:** `lab1_model_choice.py`, function `savings_vs_baseline`. Keep the `def` line (line 64) and the docstring. Replace lines 66 and 67 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** two numbers, `(policy_total, baseline_total)`, in dollars per month.
-- **In words:**
-  1. Go through every route in `ROUTES.values()`.
-  2. Skip a route where `pick_config(route)` is `None` (nobody would run it).
-  3. Add `monthly_cost(route, your_pick)` to the policy total, and `monthly_cost(route, baseline)` to the
-     baseline total. `baseline` is `"claude-opus-5-5@high"`.
-  4. Return both totals as a tuple.
+- **Copy and paste:** in `lab1_model_choice.py`, select the whole `savings_vs_baseline` function, from the line
+  `def savings_vs_baseline(` down to its `raise NotImplementedError(...)` line (lines 64 to 67 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab1 step 4 -->
+```python
+def savings_vs_baseline(baseline: str = "claude-opus-5-5@high") -> tuple[float, float]:
+    """Return (monthly cost with your policy, monthly cost if every route used the baseline)."""
+    policy_total = 0.0
+    baseline_total = 0.0
+    for route in ROUTES.values():
+        pick = pick_config(route)
+        if pick is None:
+            continue
+        policy_total += monthly_cost(route, pick)
+        baseline_total += monthly_cost(route, baseline)
+    return policy_total, baseline_total
+```
+
+- **What each line does:**
+  - The two totals start at 0.
+  - The `for` loop goes through all seven routes.
+  - `if pick is None: continue` skips a route that no model can serve (it goes to the next route).
+  - `+=` adds this route's cost to each total: your pick, and Opus at high effort.
+  - `return policy_total, baseline_total` hands back both numbers together.
 - **Check:** `python check.py lab1 --step 4`, then `python check.py lab1` (all four should pass), then
   `python lab1_model_choice.py` to see the table below.
 - **Common mistakes:**
@@ -297,73 +381,247 @@ their group's.
 
 Line numbers below are for the untouched file. They move down as you write earlier steps, so `python check.py lab2` always prints the current line for the next step.
 
+For each step: paste the finished code (or try your own first), save, then run its check. Read the
+explanation under the code: that's the learning, not typing Python from memory.
+
 Work in `lab2_governance.py`, with `data/org_acme.json` open beside it. In that file, `org["org"]` holds the
 org toggles, connector policies and spend limit; `org["roles"]`, `org["groups"]` and `org["members"]` hold
 the rest. Built-in roles are `User`, `Owner` and `Primary Owner`; everyone else has role `Custom`.
 
 #### Step 1: `roles_of`, a member's custom roles
 
-- **Edit:** `lab2_governance.py`, function `roles_of`. Keep the `def` line (line 37) and the docstring. Replace lines 38 and 39 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** a sorted list of role names, with no repeats.
-- **In words:** take the member's groups (`org["members"][name]["groups"]`); for each group, collect
-  `org["groups"][group]["roles"]`; return them sorted with no duplicates. A member with no groups gets `[]`.
+- **Copy and paste:** in `lab2_governance.py`, select the whole `roles_of` function, from the line
+  `def roles_of(` down to its `raise NotImplementedError(...)` line (lines 37 to 39 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab2 step 1 -->
+```python
+def roles_of(org: dict, name: str) -> list[str]:
+    member = org["members"][name]
+    roles = set()
+    for group in member.get("groups", []):
+        for role in org["groups"][group]["roles"]:
+            roles.add(role)
+    return sorted(roles)
+```
+
+- **What each line does:**
+  - `member = ...` finds this person in the org file.
+  - `roles = set()` starts an empty set: a set keeps each role only once.
+  - `member.get("groups", [])` gives the person's groups, or an empty list if they have none.
+  - The inner `for` adds every role of every group.
+  - `sorted(roles)` turns the set into a list in A-to-Z order.
 - **Check:** `python check.py lab2 --step 1`.
 - **Common mistakes:** duplicates when two groups share a role (use a set, then `sorted`); a `KeyError` for a
   built-in member who has no `"groups"` key (use `.get("groups", [])`).
 
 #### Step 2: `has_feature`, can this member use a feature?
 
-- **Edit:** `lab2_governance.py`, function `has_feature`. Keep the `def` line (line 44) and the docstring. Replace lines 45 and 46 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** `True` or `False`, for a feature such as `"claude_code"`.
-- **In words, in this order:**
-  1. If the org has the feature turned off (`org["org"]["features"]`), return `False` for everyone.
-  2. If the member's role is built-in, return `True`.
-  3. Otherwise return `True` if any of their roles (from step 1) lists the feature in its `"capabilities"`.
+- **Copy and paste:** in `lab2_governance.py`, select the whole `has_feature` function, from the line
+  `def has_feature(` down to its `raise NotImplementedError(...)` line (lines 44 to 46 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab2 step 2 -->
+```python
+def has_feature(org: dict, name: str, feature: str) -> bool:
+    if not org["org"]["features"].get(feature, False):
+        return False
+    if org["members"][name]["role"] in BUILT_IN:
+        return True
+    for role in roles_of(org, name):
+        if feature in org["roles"][role]["capabilities"]:
+            return True
+    return False
+```
+
+- **What each line does:**
+  - Rule 1: if the org has the feature off, the answer is `False` for everyone.
+  - Rule 2: a built-in role (User, Owner, Primary Owner) gets every feature the org has on.
+  - Rule 3: for a Custom member, the loop checks each of their roles; one role with the feature is enough.
+  - The last `return False` runs only when no role had it.
 - **Check:** `python check.py lab2 --step 2`.
 - **Common mistakes:** checking custom roles for built-in members (they have none, so they'd get nothing);
   skipping the org ceiling, so `cowork` shows up for people although the org has it off.
 
 #### Step 3: `connector_policy`, which connector rule applies
 
-- **Edit:** `lab2_governance.py`, function `connector_policy`. Keep the `def` line (line 53) and the docstring. Replace lines 54 and 55 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** `"blocked"`, `"always_ask"` or `"always_allow"`.
-- **In words:**
-  1. The org policy is `org["org"]["connectors"]` for that connector; a connector not listed counts as `"blocked"`.
-  2. A built-in member gets the org policy as it is.
-  3. A custom member: look at each role's `"connectors"` (no entry = `"blocked"`) and take the **most**
-     permissive. Then cap it: it can't be more permissive than the org policy.
-  4. Compare policies with `labkit.CONNECTOR_ORDER.index(policy)`: a bigger number is more permissive.
+- **Copy and paste:** in `lab2_governance.py`, select the whole `connector_policy` function, from the line
+  `def connector_policy(` down to its `raise NotImplementedError(...)` line (lines 53 to 55 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab2 step 3 -->
+```python
+def connector_policy(org: dict, name: str, connector: str) -> str:
+    ceiling = org["org"]["connectors"].get(connector, "blocked")
+    if org["members"][name]["role"] in BUILT_IN:
+        return ceiling
+    grants = []
+    for role in roles_of(org, name):
+        if connector in org["roles"][role]["connectors"]:
+            grants.append(org["roles"][role]["connectors"][connector])
+    if not grants:
+        return "blocked"
+    best = max(grants, key=labkit.CONNECTOR_ORDER.index)
+    return min(best, ceiling, key=labkit.CONNECTOR_ORDER.index)
+```
+
+- **What each line does:**
+  - `ceiling` is the org-wide policy for this connector (missing means `"blocked"`).
+  - Built-in members simply get the org policy.
+  - The loop collects what each of the member's roles grants for this connector.
+  - No grant at all means `"blocked"`.
+  - `max(..., key=CONNECTOR_ORDER.index)` picks the most permissive grant; `min(best, ceiling, ...)` then caps it at the org policy.
 - **Check:** `python check.py lab2 --step 3`.
 - **Common mistakes:** using only the first role's grant; forgetting the cap, so Gmail becomes
   `always_allow` although the org says `always_ask`.
 
 #### Step 4: `admin_access`, admin rights to an area such as `"Billing"`
 
-- **Edit:** `lab2_governance.py`, function `admin_access`. Keep the `def` line (line 61) and the docstring. Replace lines 62 and 63 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** `"none"`, `"view"` or `"manage"`.
-- **In words:** Owner and Primary Owner get `"manage"`. User gets `"none"`. A custom member gets the highest
-  level any of their roles gives in its `"permissions"` (missing = `"none"`), compared with `labkit.ACCESS_ORDER`.
+- **Copy and paste:** in `lab2_governance.py`, select the whole `admin_access` function, from the line
+  `def admin_access(` down to its `raise NotImplementedError(...)` line (lines 61 to 63 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab2 step 4 -->
+```python
+def admin_access(org: dict, name: str, area: str) -> str:
+    role = org["members"][name]["role"]
+    if role in {"Owner", "Primary Owner"}:
+        return "manage"
+    if role == "User":
+        return "none"
+    levels = []
+    for custom_role in roles_of(org, name):
+        levels.append(org["roles"][custom_role]["permissions"].get(area, "none"))
+    return max(levels, key=labkit.ACCESS_ORDER.index, default="none")
+```
+
+- **What each line does:**
+  - Owners manage everything; a plain User gets nothing.
+  - For a Custom member, the loop collects the level each role gives for this area (missing means `"none"`).
+  - `max(..., key=ACCESS_ORDER.index)` picks the highest level, in the order none < view < manage. `default="none"` covers a member with no roles.
 - **Check:** `python check.py lab2 --step 4`.
 - **Common mistakes:** giving User the same as Owner; comparing the words alphabetically instead of with
   `ACCESS_ORDER` ("manage" sorts before "view").
 
 #### Step 5: `spend_limit`, the monthly limit in dollars
 
-- **Edit:** `lab2_governance.py`, function `spend_limit`. Keep the `def` line (line 69) and the docstring. Replace lines 70 and 71 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** a number.
-- **In words:** if the member has their own `"spend_limit_usd"`, use it, whether it's higher or lower than
-  their groups'. Otherwise use the lowest `"spend_limit_usd"` of their groups. If none is set, use the org
-  limit. Then never return more than the org limit (`org["org"]["spend_limit_usd"]`).
+- **Copy and paste:** in `lab2_governance.py`, select the whole `spend_limit` function, from the line
+  `def spend_limit(` down to its `raise NotImplementedError(...)` line (lines 69 to 71 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab2 step 5 -->
+```python
+def spend_limit(org: dict, name: str) -> float:
+    ceiling = org["org"]["spend_limit_usd"]
+    member = org["members"][name]
+    if "spend_limit_usd" in member:
+        own = member["spend_limit_usd"]
+    else:
+        group_limits = []
+        for group in member.get("groups", []):
+            if "spend_limit_usd" in org["groups"][group]:
+                group_limits.append(org["groups"][group]["spend_limit_usd"])
+        own = min(group_limits, default=ceiling)
+    return min(own, ceiling)
+```
+
+- **What each line does:**
+  - `ceiling` is the org limit: nobody can go above it.
+  - If the member has their own limit, it wins, higher or lower than their groups'.
+  - Otherwise the loop collects their groups' limits and takes the lowest (`min`); with none, the org limit.
+  - `min(own, ceiling)` makes sure the answer is never above the org limit.
 - **Check:** `python check.py lab2 --step 5`, then `python lab2_governance.py` for the table below.
 - **Common mistakes:** letting a group limit beat the member's own (omar's own $500 wins); forgetting the org
   ceiling.
 
 #### Step 6: fix `data/rollout_design.json` (no code)
 
-- **Edit:** `labs/data/rollout_design.json` (no Python). Open it in the same editor, change it, save.
 - **What to do:** the pilot design has three mistakes. Run `python check.py lab2 --step 6`. It names the
   first requirement that fails, the member, and a hint. Fix that in the JSON file, save, and run it again
   until it passes.
+- **Copy and paste:** open `labs/data/rollout_design.json`, select everything (Ctrl+A, or Cmd+A on a Mac),
+  paste this over it, and save. Try finding the fix with the checker's hints first if you have time.
+
+<!-- finished-code lab2 step 6 -->
+```json
+{
+  "_note": "Reference design for Lab 2 step 6 (trainers). Changes from the starter: 1) Everyone else moved from the built-in User role to a chat-only custom role, because User inherits every org feature, Claude Code included. 2) The two finance analysts get a narrow 'claude_code_only' role instead of the whole Engineering group, so GitHub stays blocked for them. 3) IT Admins get Identity & Access at 'view': at 'manage' they could turn on Owner access.",
+  "org": {
+    "features": {
+      "chat": true,
+      "claude_code": true,
+      "web_search": true,
+      "enterprise_search": true,
+      "cowork": false
+    },
+    "connectors": {
+      "google_drive": "always_allow",
+      "slack": "always_allow",
+      "github": "always_allow",
+      "gmail": "always_ask"
+    },
+    "spend_limit_usd": 30000
+  },
+  "roles": {
+    "engineering": {
+      "capabilities": ["chat", "claude_code", "web_search"],
+      "permissions": {},
+      "connectors": {"github": "always_allow", "slack": "always_allow"}
+    },
+    "finance": {
+      "capabilities": ["chat", "enterprise_search"],
+      "permissions": {"Analytics": "view"},
+      "connectors": {"google_drive": "always_allow", "slack": "always_allow"}
+    },
+    "claude_code_only": {
+      "capabilities": ["claude_code"],
+      "permissions": {},
+      "connectors": {}
+    },
+    "it_admin": {
+      "capabilities": ["chat"],
+      "permissions": {"Billing": "manage", "Libraries": "manage", "Identity & Access": "view"},
+      "connectors": {}
+    },
+    "everyone": {
+      "capabilities": ["chat", "web_search"],
+      "permissions": {},
+      "connectors": {"google_drive": "always_ask"}
+    }
+  },
+  "groups": {
+    "Engineering": {"roles": ["engineering"], "spend_limit_usd": 400},
+    "Finance": {"roles": ["finance"], "spend_limit_usd": 150},
+    "Finance Analysts": {"roles": ["claude_code_only"]},
+    "IT Admins": {"roles": ["it_admin"], "spend_limit_usd": 100},
+    "Everyone else": {"roles": ["everyone"], "spend_limit_usd": 50}
+  },
+  "members": {
+    "eng-01": {"role": "Custom", "groups": ["Engineering"], "team": "Engineering"},
+    "eng-02": {"role": "Custom", "groups": ["Engineering"], "team": "Engineering"},
+    "fin-01": {"role": "Custom", "groups": ["Finance"], "team": "Finance"},
+    "fin-02": {"role": "Custom", "groups": ["Finance"], "team": "Finance"},
+    "fin-quant-01": {"role": "Custom", "groups": ["Finance", "Finance Analysts"], "team": "Finance analysts"},
+    "fin-quant-02": {"role": "Custom", "groups": ["Finance", "Finance Analysts"], "team": "Finance analysts"},
+    "it-01": {"role": "Custom", "groups": ["IT Admins"], "team": "IT Admins"},
+    "staff-01": {"role": "Custom", "groups": ["Everyone else"], "team": "Everyone else"},
+    "staff-02": {"role": "Custom", "groups": ["Everyone else"], "team": "Everyone else"},
+    "staff-03": {"role": "Custom", "groups": ["Everyone else"], "team": "Everyone else"},
+    "cio": {"role": "Primary Owner", "groups": [], "team": "Owners"}
+  }
+}
+```
+
+- **What changed:**
+  - The "Everyone else" members are now `Custom` and in a new group, "Everyone else", whose role `everyone` grants only chat and web search. The built-in `User` role would have given them every feature, Claude Code included.
+  - The two finance analysts moved out of Engineering into a new group, "Finance Analysts", with a narrow role `claude_code_only`. Grants add up, so Engineering would have brought its GitHub grant with it.
+  - `it_admin` has `"Identity & Access": "view"` instead of `"manage"`: with manage, IT admins could turn on Owner access.
+  - The new "Everyone else" group has a $50 spend limit, so nobody falls back to the $20,000 org limit.
 - **Where to look:** the `"role"` of the "Everyone else" members, which groups the finance analysts are in,
   and the `"Identity & Access"` level in the `it_admin` role.
 - **Common mistakes:** turning a feature off for the whole org (that breaks Engineering: requirement 1);
@@ -416,55 +674,149 @@ shared credential: then everyone sees what that credential can read.
 
 Line numbers below are for the untouched file. They move down as you write earlier steps, so `python check.py lab3` always prints the current line for the next step.
 
+For each step: paste the finished code (or try your own first), save, then run its check. Read the
+explanation under the code: that's the learning, not typing Python from memory.
+
 Work in `lab3_enterprise_search.py`. `data/knowledge_sources.json` lists the users (with their groups) and
 the documents (with the groups or people allowed to read each one). `data/search_connectors.json` says how
 each source signs in.
 
 #### Step 1: `score`, a tiny relevance score
 
-- **Edit:** `lab3_enterprise_search.py`, function `score`. Keep the `def` line (line 33) and the docstring. Replace lines 34 and 35 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** a whole number: how many **different** query words appear in the document's title + text.
-- **In words:** turn the query into words, and the title + text into words, the same way: lower case, strip
-  `.,:;!?#` from each word with `word.strip(".,:;!?#")`, keep words of 3 letters or more that aren't in
-  `labkit.STOPWORDS`. Count the query words that are in the document's words, each once.
+- **Copy and paste:** in `lab3_enterprise_search.py`, select the whole `score` function, from the line
+  `def score(` down to its `raise NotImplementedError(...)` line (lines 33 to 35 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab3 step 1 -->
+```python
+def score(query: str, doc: dict) -> int:
+    def words(text):
+        found = set()
+        for word in text.lower().split():
+            word = word.strip(".,:;!?#")
+            if len(word) >= 3 and word not in labkit.STOPWORDS:
+                found.add(word)
+        return found
+
+    return len(words(query) & words(doc["title"] + " " + doc["text"]))
+```
+
+- **What each line does:**
+  - `def words(text):` is a small helper inside the function that turns text into a set of useful words.
+  - `text.lower().split()` makes everything lower case and cuts it at the spaces.
+  - `word.strip(...)` removes punctuation at either end; the `if` keeps words of 3+ letters that aren't common words like "the".
+  - `&` keeps the words that are in both sets; `len(...)` counts them.
 - **Check:** `python check.py lab3 --step 1`.
 - **Common mistakes:** counting a word twice; forgetting to lower-case the document too; matching parts of
   words ("renew" inside "renewal") instead of whole words. Splitting on spaces and then stripping is enough.
 
 #### Step 2: `can_read`, may this identity read this document?
 
-- **Edit:** `lab3_enterprise_search.py`, function `can_read`. Keep the `def` line (line 40) and the docstring. Replace lines 41 and 42 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** `True` or `False`. `identity` is a pair: `(name, groups)`.
-- **In words:** `True` if the name, or any of the groups, is in `doc["readers"]`.
+- **Copy and paste:** in `lab3_enterprise_search.py`, select the whole `can_read` function, from the line
+  `def can_read(` down to its `raise NotImplementedError(...)` line (lines 40 to 42 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab3 step 2 -->
+```python
+def can_read(identity: tuple[str, list[str]], doc: dict) -> bool:
+    name, groups = identity
+    if name in doc["readers"]:
+        return True
+    for group in groups:
+        if group in doc["readers"]:
+            return True
+    return False
+```
+
+- **What each line does:**
+  - `name, groups = identity` unpacks the pair into two names.
+  - The person can read the document if their name is listed, or if any of their groups is listed.
 - **Check:** `python check.py lab3 --step 2`.
 - **Common mistake:** checking only the groups and forgetting that `readers` can name a person.
 
 #### Step 3: `identity_for`, who the search signs in as
 
-- **Edit:** `lab3_enterprise_search.py`, function `identity_for`. Keep the `def` line (line 49) and the docstring. Replace lines 50 and 51 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** an `(name, groups)` pair.
-- **In words:** look at `connectors[source]["auth"]`. For `"per_user"`, return the person and their own
-  groups (`SOURCES["users"][user]["groups"]`). For `"shared_credential"`, return the connector's
-  `"service_account"` and its `"service_account_groups"`: the same for everyone.
+- **Copy and paste:** in `lab3_enterprise_search.py`, select the whole `identity_for` function, from the line
+  `def identity_for(` down to its `raise NotImplementedError(...)` line (lines 49 to 51 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab3 step 3 -->
+```python
+def identity_for(user: str, source: str, connectors: dict) -> tuple[str, list[str]]:
+    connector = connectors[source]
+    if connector["auth"] == "shared_credential":
+        return connector["service_account"], connector["service_account_groups"]
+    return user, SOURCES["users"][user]["groups"]
+```
+
+- **What each line does:**
+  - `connector = connectors[source]` looks up how this source is connected.
+  - With a shared credential, everyone searches as the one service account, with its groups.
+  - Otherwise (per user), the person searches as themselves, with their own groups.
 - **Check:** `python check.py lab3 --step 3`.
 - **Common mistake:** returning the person for a shared credential. That's exactly the difference the lab is about.
 
 #### Step 4: `ask_your_org`, the search
 
-- **Edit:** `lab3_enterprise_search.py`, function `ask_your_org`. Keep the `def` line (line 57) and the docstring. Replace lines 58 and 59 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** a list of document ids, best first, at most `top` of them.
-- **In words:** for each document in `SOURCES["documents"]`, keep it if its `score` is above 0 **and**
-  `can_read(identity_for(user, doc["source"], connectors), doc)` is `True`. Sort by score, highest first;
-  when scores tie, by id A to Z. Return the first `top` ids.
+- **Copy and paste:** in `lab3_enterprise_search.py`, select the whole `ask_your_org` function, from the line
+  `def ask_your_org(` down to its `raise NotImplementedError(...)` line (lines 57 to 59 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab3 step 4 -->
+```python
+def ask_your_org(user: str, query: str, connectors: dict, top: int = 5) -> list[str]:
+    hits = []
+    for doc in SOURCES["documents"]:
+        points = score(query, doc)
+        who = identity_for(user, doc["source"], connectors)
+        if points > 0 and can_read(who, doc):
+            hits.append((points, doc["id"]))
+    hits.sort(key=lambda hit: (-hit[0], hit[1]))
+    return [doc_id for points, doc_id in hits[:top]]
+```
+
+- **What each line does:**
+  - The loop looks at every document.
+  - `points` is its score; `who` is the identity the search uses for that document's source.
+  - A document is kept only if it matches the question and that identity can read it.
+  - `sort` puts the highest score first (the minus sign), then ids A to Z.
+  - The last line keeps the first `top` results and returns just their ids.
 - **Check:** `python check.py lab3 --step 4`, then `python lab3_enterprise_search.py` for the output below.
 - **Common mistakes:** sorting by id first; returning documents instead of ids; using the person's identity
   for every source instead of calling `identity_for`.
 
 #### Step 5: fix `data/search_connectors.json` (no code)
 
-- **Edit:** `labs/data/search_connectors.json` (no Python). Open it in the same editor, change it, save.
 - **What to do:** look at the last block of the output below: everyone finds the salary bands. Find the
   connector whose sign-in is shared, change how it signs in, save, and run `python check.py lab3 --step 5`.
+- **Copy and paste:** open `labs/data/search_connectors.json`, select everything (Ctrl+A, or Cmd+A on a Mac),
+  paste this over it, and save. Try finding the fix with the checker's hints first if you have time.
+
+<!-- finished-code lab3 step 5 -->
+```json
+{
+  "_note": "Reference fix for Lab 3 step 5 (trainers): hr_wiki now uses each person's own sign-in, so the wiki's own permissions decide what they find. The shared service account was in the 'hr' group, so everyone searched as HR.",
+  "google_drive": {
+    "auth": "per_user"
+  },
+  "slack": {
+    "auth": "per_user"
+  },
+  "github": {
+    "auth": "per_user"
+  },
+  "hr_wiki": {
+    "auth": "per_user"
+  }
+}
+```
+
+- **What changed:**
+  - `hr_wiki` now signs in with each person's own account (`"auth": "per_user"`), so the wiki's own permissions decide what each person finds. The shared service account was in the `hr` group, so everyone searched as HR.
 - **Common mistakes:** deleting the HR wiki (everyone loses the PTO policy); a JSON typo such as a comma
   after the last item.
 
@@ -511,52 +863,152 @@ cover MCP servers or items installed before scanning was on. So you build a seco
 
 Line numbers below are for the untouched file. They move down as you write earlier steps, so `python check.py lab4` always prints the current line for the next step.
 
+For each step: paste the finished code (or try your own first), save, then run its check. Read the
+explanation under the code: that's the learning, not typing Python from memory.
+
 Work in `lab4_skill_review.py`. Each sample skill is a folder in `data/skills/`; the lab gives it to you as a
 dict with `"name"`, `"description"`, `"allowed_tools"` and `"files"` (every file's text).
 
 #### Step 1: `find_urls`, the https links in a text
 
-- **Edit:** `lab4_skill_review.py`, function `find_urls`. Keep the `def` line (line 40) and the docstring. Replace lines 41 and 42 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** a list of URLs, in the order they appear, with no repeats.
-- **In words:** `URL.findall(text)` finds them. Remove a `.` or `,` stuck to the end of each one. Skip any
-  URL you already have.
+- **Copy and paste:** in `lab4_skill_review.py`, select the whole `find_urls` function, from the line
+  `def find_urls(` down to its `raise NotImplementedError(...)` line (lines 40 to 42 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab4 step 1 -->
+```python
+def find_urls(text: str) -> list[str]:
+    urls = []
+    for match in URL.findall(text):
+        url = match.rstrip(".,")
+        if url not in urls:
+            urls.append(url)
+    return urls
+```
+
+- **What each line does:**
+  - `URL.findall(text)` finds every https address in the text, in order.
+  - `rstrip(".,")` removes a full stop or comma stuck to the end.
+  - The `if` adds each address only once, so the list keeps its order and has no repeats.
 - **Check:** `python check.py lab4 --step 1`.
 - **Common mistakes:** using a set (it loses the order); keeping the full stop at the end of a sentence.
 
 #### Step 2: `hidden_urls`, links hidden in base64
 
-- **Edit:** `lab4_skill_review.py`, function `hidden_urls`. Keep the `def` line (line 48) and the docstring. Replace lines 49 and 50 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** a list of URLs found inside base64 text, with no repeats.
-- **In words:** for each match of `BASE64_RUN` in the text, `labkit.decode_base64(match)` gives the decoded
-  text, or `None` if it isn't base64. Skip the `None`s; run `find_urls` on what decodes; collect the URLs.
+- **Copy and paste:** in `lab4_skill_review.py`, select the whole `hidden_urls` function, from the line
+  `def hidden_urls(` down to its `raise NotImplementedError(...)` line (lines 48 to 50 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab4 step 2 -->
+```python
+def hidden_urls(text: str) -> list[str]:
+    found = []
+    for run in BASE64_RUN.findall(text):
+        decoded = labkit.decode_base64(run)
+        if decoded:
+            for url in find_urls(decoded):
+                if url not in found:
+                    found.append(url)
+    return found
+```
+
+- **What each line does:**
+  - `BASE64_RUN.findall(text)` finds long runs of letters and digits that might be base64.
+  - `labkit.decode_base64(run)` decodes one; it gives `None` if it isn't base64, and `if decoded:` skips those.
+  - `find_urls(decoded)` (your step 1) finds addresses in the decoded text; each is added once.
 - **Check:** `python check.py lab4 --step 2`.
 - **Common mistake:** trying to decode the whole text instead of each match.
 
 #### Step 3: `review`, the findings
 
-- **Edit:** `lab4_skill_review.py`, function `review`. Keep the `def` line (line 64) and the docstring. Replace lines 65 and 66 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** a list of `(severity, message)` pairs, with the exact messages in the STEP 3 comment.
-- **In words:** join all the skill's files into one text, then apply each rule once:
-  a `fail` for every URL whose domain (`labkit.domain_of(url)`) isn't on the allowlist, one per domain;
-  a `fail` for every hidden URL; a `warn` for `Bash` and for `Write` in `allowed_tools`; one `warn` if the text
-  mentions `API_KEY`, `SECRET` or `TOKEN`; a `warn` if the description has fewer than 8 words or says
-  "everything". Finally add what `extra_rules(skill)` returns.
+- **Copy and paste:** in `lab4_skill_review.py`, select the whole `review` function, from the line
+  `def review(` down to its `raise NotImplementedError(...)` line (lines 64 to 66 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab4 step 3 -->
+```python
+def review(skill: dict, allowlist: list[str]) -> list[tuple[str, str]]:
+    everything = "\n".join(skill["files"].values())
+    findings = []
+    seen_domains = []
+    for url in find_urls(everything):
+        domain = labkit.domain_of(url)
+        if domain not in allowlist and domain not in seen_domains:
+            seen_domains.append(domain)
+            findings.append(("fail", f"calls {domain}, which isn't on the allowlist"))
+    for url in hidden_urls(everything):
+        findings.append(("fail", f"hides a URL in base64: {url}"))
+    for tool in ("Bash", "Write"):
+        if tool in skill["allowed_tools"]:
+            findings.append(("warn", f"can run {tool}"))
+    if any(word in everything for word in ("API_KEY", "SECRET", "TOKEN")):
+        findings.append(("warn", "reads a secret from the environment"))
+    description = skill["description"]
+    if len(description.split()) < 8 or "everything" in description.lower():
+        findings.append(("warn", "vague description"))
+    return findings + extra_rules(skill)
+```
+
+- **What each line does:**
+  - `everything` joins the text of all the skill's files into one, so each rule runs once.
+  - The first loop adds a fail for each domain that isn't on the allowlist, once per domain.
+  - The second loop adds a fail for each address hidden in base64 (your step 2).
+  - Then: a warn for `Bash` or `Write`, one warn if a secret name appears, a warn for a short or vague description.
+  - `f"...{domain}..."` puts the value into the message. The messages must match the STEP 3 comment exactly.
+  - The last line adds whatever your step 5 rule returns.
 - **Check:** `python check.py lab4 --step 3`. It compares your findings in any order.
 - **Common mistakes:** checking file by file, so the secret finding appears twice; two findings for the same
   domain; a message that differs by one word from the comment.
 
 #### Step 4: `verdict`
 
-- **Edit:** `lab4_skill_review.py`, function `verdict`. Keep the `def` line (line 71) and the docstring. Replace lines 72 and 73 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** `"Fail"` if any finding is a fail, otherwise `"Warn"` if any is a warn, otherwise `"Pass"`.
+- **Copy and paste:** in `lab4_skill_review.py`, select the whole `verdict` function, from the line
+  `def verdict(` down to its `raise NotImplementedError(...)` line (lines 71 to 73 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab4 step 4 -->
+```python
+def verdict(findings: list[tuple[str, str]]) -> str:
+    severities = [severity for severity, message in findings]
+    if "fail" in severities:
+        return "Fail"
+    if "warn" in severities:
+        return "Warn"
+    return "Pass"
+```
+
+- **What each line does:**
+  - `severities` is the list of just the first part of each finding ("fail" or "warn").
+  - Any fail makes it Fail; otherwise any warn makes it Warn; otherwise Pass.
 - **Check:** `python check.py lab4 --step 4`, then `python lab4_skill_review.py` for the output below.
 
 #### Step 5 (challenge): `extra_rules`
 
-- **Edit:** `lab4_skill_review.py`, function `extra_rules`. Keep the `def` line (line 81) and replace `return []` (line 82) with your rule, ending in a `return`.
 - **What to do:** run `python lab4_skill_review.py challenge`: the sample skill passes, although its script
   writes to a shell startup file. In `extra_rules`, return `[("fail", "writes to a shell startup file")]`
   when any file mentions `.bashrc`, `.zshrc`, `.bash_profile` or `.profile`; otherwise return `[]`.
+- **Copy and paste:** in `lab4_skill_review.py`, select the whole `extra_rules` function, from the line
+  `def extra_rules(` down to `return []` (lines 81 to 82 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab4 step 5 -->
+```python
+def extra_rules(skill: dict) -> list[tuple[str, str]]:
+    everything = "\n".join(skill["files"].values())
+    for name in (".bashrc", ".zshrc", ".bash_profile", ".profile"):
+        if name in everything:
+            return [("fail", "writes to a shell startup file")]
+    return []
+```
+
+- **What each line does:**
+  - `everything` joins all the skill's files into one text.
+  - The loop checks for each shell startup file name; the first one found returns the fail.
+  - `return []` means "no extra findings" for every other skill.
 - **Check:** `python check.py lab4 --step 5`. It also checks the five samples keep their verdicts.
 
 Steps 1 to 4 build the scanner. **Expected output** (`python lab4_skill_review.py`):
@@ -612,51 +1064,172 @@ because the lowest cap applies.
 
 Line numbers below are for the untouched file. They move down as you write earlier steps, so `python check.py lab5` always prints the current line for the next step.
 
+For each step: paste the finished code (or try your own first), save, then run its check. Read the
+explanation under the code: that's the learning, not typing Python from memory.
+
 Work in `lab5_managed_settings.py`. `layers` is a dict with one entry per scope: `"managed"`,
 `"command_line"`, `"local"`, `"project"` and `"user"`. Any scope can be missing or empty.
 `labkit.PRECEDENCE` lists the scopes from strongest (managed) to weakest (user).
 
 #### Step 1: `layer_value`
 
-- **Edit:** `lab5_managed_settings.py`, function `layer_value`. Keep the `def` line (line 36) and the docstring. Replace lines 37 and 38 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** the value of `key` from the strongest scope that sets it, or `None`.
-- **In words:** walk `labkit.PRECEDENCE`; return the first scope's value for the key.
+- **Copy and paste:** in `lab5_managed_settings.py`, select the whole `layer_value` function, from the line
+  `def layer_value(` down to its `raise NotImplementedError(...)` line (lines 36 to 38 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab5 step 1 -->
+```python
+def layer_value(layers: dict, key: str):
+    for scope_name in labkit.PRECEDENCE:
+        scope = layers.get(scope_name) or {}
+        if key in scope:
+            return scope[key]
+    return None
+```
+
+- **What each line does:**
+  - `labkit.PRECEDENCE` lists the scopes strongest first: managed, command line, local, project, user.
+  - `layers.get(scope_name) or {}` gives that scope's settings, or an empty dict if it's missing.
+  - The first scope that has the key wins; if none has it, the answer is `None`.
 - **Check:** `python check.py lab5 --step 1`.
 - **Common mistake:** a `KeyError` when a scope is missing. Use `layers.get(scope) or {}`.
 
 #### Step 2: `merged_rules`
 
-- **Edit:** `lab5_managed_settings.py`, function `merged_rules`. Keep the `def` line (line 43) and the docstring. Replace lines 44 and 45 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** one list of permission rules of one kind (`"allow"`, `"ask"` or `"deny"`).
-- **In words:** go through the scopes strongest first, add each rule from `layers[scope]["permissions"][kind]`
-  that isn't in the list yet. If the managed scope sets `"allowManagedPermissionRulesOnly": true`, use only
-  the managed rules.
+- **Copy and paste:** in `lab5_managed_settings.py`, select the whole `merged_rules` function, from the line
+  `def merged_rules(` down to its `raise NotImplementedError(...)` line (lines 43 to 45 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab5 step 2 -->
+```python
+def merged_rules(layers: dict, kind: str) -> list[str]:
+    managed = layers.get("managed") or {}
+    if managed.get("allowManagedPermissionRulesOnly"):
+        scopes = [managed]
+    else:
+        scopes = [layers.get(name) or {} for name in labkit.PRECEDENCE]
+    rules = []
+    for scope in scopes:
+        for rule in scope.get("permissions", {}).get(kind, []):
+            if rule not in rules:
+                rules.append(rule)
+    return rules
+```
+
+- **What each line does:**
+  - If IT's managed settings say "managed rules only", only the managed scope counts.
+  - Otherwise every scope counts, strongest first.
+  - The loops add each rule of this kind (allow, ask or deny) once, in that order.
 - **Check:** `python check.py lab5 --step 2`.
 
 #### Step 3: `effective_settings`
 
-- **Edit:** `lab5_managed_settings.py`, function `effective_settings`. Keep the `def` line (line 53) and the docstring. Replace lines 54 and 55 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** one dict with every top-level key any scope sets.
-- **In words:** `"permissions"`: `merged_rules` for allow, ask and deny, plus any other permissions key by
-  rule 1. `"availableModels"`: the managed list as it is, if managed sets it. `"maxEffortLevel"`: the
-  **lowest** cap in any scope, using `labkit.EFFORT_ORDER`. Any other list: merged. Anything else: strongest
-  scope wins.
+- **Copy and paste:** in `lab5_managed_settings.py`, select the whole `effective_settings` function, from the line
+  `def effective_settings(` down to its `raise NotImplementedError(...)` line (lines 53 to 55 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab5 step 3 -->
+```python
+def effective_settings(layers: dict) -> dict:
+    scopes = [layers.get(name) or {} for name in labkit.PRECEDENCE]
+    managed = layers.get("managed") or {}
+    keys = []
+    for scope in scopes:
+        for key in scope:
+            if key not in keys:
+                keys.append(key)
+    settings = {}
+    for key in keys:
+        values = [scope[key] for scope in scopes if key in scope]
+        if key == "permissions":
+            permissions = {}
+            for value in values:
+                for name, setting in value.items():
+                    if name not in ("allow", "ask", "deny") and name not in permissions:
+                        permissions[name] = setting
+            for kind in ("allow", "ask", "deny"):
+                permissions[kind] = merged_rules(layers, kind)
+            settings[key] = permissions
+        elif key == "maxEffortLevel":
+            settings[key] = min(values, key=labkit.EFFORT_ORDER.index)
+        elif key == "availableModels" and "availableModels" in managed:
+            settings[key] = managed["availableModels"]
+        elif isinstance(values[0], list):
+            merged = []
+            for value in values:
+                for item in value:
+                    if item not in merged:
+                        merged.append(item)
+            settings[key] = merged
+        else:
+            settings[key] = values[0]
+    return settings
+```
+
+- **What each line does:**
+  - `keys` collects every setting name any scope uses.
+  - For each key, `values` lists that key's value in each scope that sets it, strongest first.
+  - `permissions`: other permission settings come from the strongest scope; allow, ask and deny come from your step 2.
+  - `maxEffortLevel`: the lowest cap wins. `availableModels`: IT's list as it is, if IT sets one.
+  - Any other list merges; anything else comes from the strongest scope (`values[0]`).
 - **Check:** `python check.py lab5 --step 3`.
 - **Common mistake:** taking `maxEffortLevel` from the strongest scope. The lowest cap wins.
 
 #### Step 4: `decision`
 
-- **Edit:** `lab5_managed_settings.py`, function `decision`. Keep the `def` line (line 60) and the docstring. Replace lines 61 and 62 (the `YOUR CODE` comment and the `raise` line) with your code. Your code goes in that same place, indented 4 spaces, and ends with `return`.
 - **What it returns:** `"deny"`, `"ask"` or `"allow"` for an action such as `"Bash(npm test)"`.
-- **In words:** if any deny rule matches (`labkit.matches(rule, action)`), return `"deny"`; else any ask rule,
-  `"ask"`; else any allow rule, `"allow"`; no match at all, `"ask"`.
+- **Copy and paste:** in `lab5_managed_settings.py`, select the whole `decision` function, from the line
+  `def decision(` down to its `raise NotImplementedError(...)` line (lines 60 to 62 in the untouched file).
+  Paste this over it, then save (Ctrl+S, or Cmd+S on a Mac). Keep the 4 spaces at the start of each line.
+
+<!-- finished-code lab5 step 4 -->
+```python
+def decision(settings: dict, action: str) -> str:
+    rules = settings.get("permissions", {})
+    for kind in ("deny", "ask", "allow"):
+        for rule in rules.get(kind, []):
+            if labkit.matches(rule, action):
+                return kind
+    return "ask"
+```
+
+- **What each line does:**
+  - Deny rules are checked first, then ask, then allow: the first match decides.
+  - `labkit.matches(rule, action)` says whether a rule like `Bash(git diff *)` covers the action.
+  - No rule matches at all: Claude Code asks the person.
 - **Check:** `python check.py lab5 --step 4`, then `python lab5_managed_settings.py`.
 
 #### Step 5: fix `data/engineering_managed_settings.json` (no code)
 
-- **Edit:** `labs/data/engineering_managed_settings.json` (no Python). Open it in the same editor, change it, save.
 - **What to do:** edit the file until it meets the seven policy lines just below. Run
   `python check.py lab5 --step 5` after each change: it names the first policy line that fails and the setting to use.
+- **Copy and paste:** open `labs/data/engineering_managed_settings.json`, select everything (Ctrl+A, or Cmd+A on a Mac),
+  paste this over it, and save. Try finding the fix with the checker's hints first if you have time.
+
+<!-- finished-code lab5 step 5 -->
+```json
+{
+  "forceLoginMethod": "claudeai",
+  "forceLoginOrgUUID": ["3f6c2a1e-5b7d-4c11-9e2a-0d4b8f61a7c9"],
+  "availableModels": ["opus", "sonnet"],
+  "cleanupPeriodDays": 7,
+  "requiredMinimumVersion": "2.1.150",
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)", "Bash(curl *)"],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "companyAnnouncements": ["Claude Code is managed by IT. Questions: the #claude-help channel."]
+}
+```
+
+- **What changed:**
+  - `forceLoginMethod` is `claudeai` (the company's Claude account, not API billing) and `forceLoginOrgUUID` names Acme's organization: policy 1.
+  - The `deny` list blocks `.env` files, anything under `secrets/` and `curl`: policies 2 and 3.
+  - `disableBypassPermissionsMode` sits inside `permissions`: policy 4.
+  - `availableModels`, `cleanupPeriodDays` and `requiredMinimumVersion` cover policies 5, 6 and 7. `companyAnnouncements` is optional: a message every developer sees.
 - **Common mistakes:** `"forceLoginMethod": "console"` (that's API billing accounts; the policy wants the
   claude.ai account); putting `disableBypassPermissionsMode` outside `"permissions"`; a comma after the last item.
 

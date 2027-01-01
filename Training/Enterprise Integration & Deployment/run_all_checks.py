@@ -181,6 +181,37 @@ def check_student_paths() -> None:
         student_json_and_answers(copy)
 
 
+FINISHED = re.compile(r"<!-- finished-code (lab\d) step (\d) -->\n```(python|json)\n(.*?)\n```", re.S)
+JSON_STEPS = {("lab2", "6"): "rollout_design.json", ("lab3", "5"): "search_connectors.json",
+              ("lab5", "5"): "engineering_managed_settings.json"}
+
+
+def paste_function(text: str, code: str) -> str:
+    """Replace the function that `code` defines, from its def line to its last line, as a student would."""
+    name = code.split("(", 1)[0].split()[-1]
+    node = next(n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == name)
+    lines = text.splitlines()
+    lines[node.lineno - 1:node.end_lineno] = code.splitlines()
+    return "\n".join(lines) + "\n"
+
+
+def check_readme_code() -> None:
+    """Paste every finished-code block from labs/README.md into a fresh copy, in order, and check each step."""
+    blocks = FINISHED.findall((LABS / "README.md").read_text(encoding="utf-8"))
+    record(len(blocks) == 25, f"labs/README.md has finished code for all 25 steps (found {len(blocks)})")
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / "Enterprise Integration & Deployment" / "labs"
+        shutil.copytree(LABS, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        for lab, step, kind, code in blocks:
+            if kind == "json":
+                (copy / "data" / JSON_STEPS[lab, step]).write_text(code + "\n", encoding="utf-8")
+            else:
+                path = copy / f"{LAB_FILES[lab]}.py"
+                path.write_text(paste_function(path.read_text(encoding="utf-8"), code), encoding="utf-8")
+            scenario(copy, f"README finished code for {lab} step {step} passes", [CHECK, lab, "--step", step],
+                     [f"[PASS] {lab} step {step}"], 0)
+
+
 def check_scripts() -> None:
     scripts = [
         (["solutions/lab1_model_choice.py"], LABS, "Your policy: $345.62/month"),
@@ -240,6 +271,7 @@ def main() -> int:
     check_solutions()
     check_starters()
     check_student_paths()
+    check_readme_code()
     check_scripts()
     check_skill_zip()
     check_files()
