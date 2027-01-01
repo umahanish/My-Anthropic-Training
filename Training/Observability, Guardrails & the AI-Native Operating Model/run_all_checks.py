@@ -33,12 +33,42 @@ def run(name: str, args: list[str], cwd: Path, expect: str, expect_exit: int = 0
         print(text[-1500:])
 
 
+def check_lab_a_readme() -> None:
+    """Paste every finished-code block from Lab A's README into a fresh copy, in order, and check each step."""
+    import ast
+    import re
+    readme = (LABS / "build_your_own" / "README.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"<!-- finished-code labA (imports|step \d) -->\n```python\n(.*?)\n```", readme, re.S)
+    ok = len(blocks) == 8
+    results.append(("PASS" if ok else "FAIL", f"Lab A README has finished code for the imports and 7 steps ({len(blocks)})"))
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / "build_your_own"
+        shutil.copytree(LABS / "build_your_own", copy, ignore=shutil.ignore_patterns("__pycache__", "traces.jsonl"))
+        path = copy / "my_ops.py"
+        for label, code in blocks:
+            lines = path.read_text(encoding="utf-8").splitlines()
+            if label == "imports":
+                first = next(i for i, line in enumerate(lines) if line.startswith("from __future__"))
+                last = next(i for i, line in enumerate(lines) if line.startswith("from ops_data"))
+                lines[first:last + 1] = code.splitlines()
+            else:
+                target = [n.name for n in ast.parse(code).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))][-1]
+                node = next(n for n in ast.parse("\n".join(lines)).body if getattr(n, "name", None) == target)
+                lines[node.lineno - 1:node.end_lineno] = code.splitlines()
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            if label != "imports":
+                run(f"Lab A README finished code for {label} passes", ["check_step.py", label.split()[1]], copy,
+                    f"PASS  STEP {label.split()[1]}")
+        run("Lab A README finished code passes end to end", ["check_step.py", "all"], copy, "PASS  end to end")
+
+
 def main() -> int:
     a = LABS / "build_your_own"
     run("Lab A: solution passes every step", ["check_step.py", "all", "--file", SOLUTION], a, "PASS  end to end")
     run("Lab A: starter says TODO at step 1, with the line to edit", ["check_step.py", "1"], a, "TODO  STEP 1", expect_exit=1)
     run("Lab A: no step given shows progress and where to start", ["check_step.py"], a, "Next:  python check_step.py 1",
         expect_exit=1)
+    check_lab_a_readme()
     traces = a / "traces.jsonl"
     saved = traces.read_bytes() if traces.exists() else None  # keep a student's own trace
     run("Lab A: run_agent dashboard", ["run_agent.py", "--ops", SOLUTION], a, "attack success rate 0% of 5")

@@ -151,85 +151,304 @@ And `trace_view.py --pick 4` shows the cancellation request waiting for a person
 
 ## Step by step
 
-Line numbers below are for the untouched file; they move down as you write earlier steps, and
-`python check_step.py` always prints the current line. Work in `my_ops.py`. For each step: keep the `def` (or `class`) line and the docstring, replace the line
-marked `# STARTER LINE` with your code, save, and run the step's check. `PASS` means move on; `TODO` means
-the starter line is still there; `FAIL` gives a `Fix:` line. `python check_step.py` with no number shows
-all seven at once.
+Each step below has the finished code to copy and paste, and what each part does. You don't need to write
+Python from memory: read the code, paste it, run the check, and read what the checker says. If you'd like to
+try first, write your own in place of the line marked `# STARTER LINE`, and use the pasted code to compare.
+
+Line numbers are for the untouched `my_ops.py`; they move down as you paste earlier steps, and
+`python check_step.py` always prints the current line. `PASS` means move on; `TODO` means that step is still
+the starter; `FAIL` gives a `Fix:` line.
 
 ### Step 1: `Tracer.span`, one record per unit of work
 
-- **Edit:** `my_ops.py`, class `Tracer`, method `span`. Replace line 44, `yield dict(attrs)`, with your code. Your code must still `yield` the attributes dict once. Keep the `def` line and the docstring.
 - **What it does:** every `with tracer.span("name") as s:` block becomes one JSON line in `traces.jsonl`,
   with `name`, `trace_id`, `span_id`, `parent_id`, `start`, `duration_ms`, `status` and `attributes`.
-- **In words:**
-  1. Keep a list of open spans (a stack). The span on top is the parent; with an empty stack, start a new
-     `trace_id` (`secrets.token_hex(16)`). Each span gets its own `span_id` (`secrets.token_hex(8)`).
-  2. Build the attributes dict, push the span, note the start time, and `yield` that same dict.
-  3. If the block raises, set status `"error"`, store the message in `attributes["error"]`, and raise it again.
-  4. In `finally:`, pop the span, work out the duration, take a `"status"` the code set in the attributes,
-     write the record as one JSON line (append mode), and add it to `self.spans`.
-- **Imports:** add `import json`, `import secrets` and `import time` at the top of `my_ops.py`.
+- **Once, before step 1:** in `my_ops.py`, select the import lines (lines 15 to 20
+  in the untouched file, from `from __future__` down to `from ops_data ...`), paste this over them
+  and save. It brings in everything the seven steps use.
+
+<!-- finished-code labA imports -->
+```python
+from __future__ import annotations
+
+import base64
+import binascii
+import json
+import os
+import re
+import secrets
+import time
+import unicodedata
+from contextlib import contextmanager
+
+from agent import Verdict
+from ops_data import INTERNAL_API_KEY, PRICES, READ_ONLY_TOOLS, SIDE_EFFECT_TOOLS
+```
+
+- **Copy and paste:** in `my_ops.py`, select the whole `Tracer` class, from its first line down to
+  its last line (lines 24 to 44 in the untouched file). Paste this over it,
+  then save (Ctrl+S, or Cmd+S on a Mac). Keep the spaces at the start of each line.
+
+<!-- finished-code labA step 1 -->
+```python
+class Tracer:
+    def __init__(self, path: str = "traces.jsonl") -> None:
+        self.path = path
+        self.spans: list[dict] = []
+        self._stack: list[dict] = []
+
+    @contextmanager
+    def span(self, name: str, **attrs):
+        parent = self._stack[-1] if self._stack else None
+        record = {
+            "name": name,
+            "trace_id": parent["trace_id"] if parent else secrets.token_hex(16),
+            "span_id": secrets.token_hex(8),
+            "parent_id": parent["span_id"] if parent else None,
+            "start": time.time(),
+            "status": "ok",
+            "attributes": dict(attrs),
+        }
+        self._stack.append(record)
+        t0 = time.perf_counter()
+        try:
+            yield record["attributes"]
+        except Exception as err:
+            record["status"] = "error"
+            record["attributes"]["error"] = f"{type(err).__name__}: {err}"
+            raise
+        finally:
+            self._stack.pop()
+            record["duration_ms"] = round((time.perf_counter() - t0) * 1000, 3)
+            if record["attributes"].pop("status", None) == "error":
+                record["status"] = "error"
+            self.spans.append(record)
+            with open(self.path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(record, default=str) + "\n")
+```
+
+- **What each part does:**
+  - `__init__` sets up the file path, the list of finished spans, and `_stack`, the list of spans still open.
+  - In `span`, `parent` is the span on top of the stack, if any. A child copies its parent's `trace_id`; a root gets a new one.
+  - `record` is the line that will be written: name, ids, start time, status and the attributes dict.
+  - `yield record["attributes"]` hands the attributes to the code inside the `with` block, which can add to them.
+  - `except`: if that code fails, the span is marked `error`, the message is kept, and `raise` passes the error on.
+  - `finally` always runs: it closes the span, times it, and appends one JSON line to `traces.jsonl`.
 - **Check:** `python check_step.py 1`.
 - **Common mistakes:** yielding a copy of the attributes (what the code adds inside the block is lost);
   swallowing the exception (use a bare `raise`); not popping in `finally:`, so the next root reuses the old trace id.
 
 ### Step 2: `redact`, content stays out of telemetry
 
-- **Edit:** `my_ops.py`, function `redact`. Replace line 51, `return text`. Keep the `def` line and the docstring.
 - **What it does:** returns `"<redacted N chars>"` unless the environment variable `OPS_LOG_CONTENT` is
   `"1"`; then it returns the text with every email address replaced by `[email]`.
-- **Imports:** `import os` and `import re` at the top of the file.
+- **Copy and paste:** in `my_ops.py`, select the whole `redact` function, from its first line down to
+  its last line (lines 48 to 51 in the untouched file). Paste this (with the helper lines above it) over it,
+  then save (Ctrl+S, or Cmd+S on a Mac). Keep the spaces at the start of each line.
+
+<!-- finished-code labA step 2 -->
+```python
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+
+
+def redact(text: str) -> str:
+    if os.environ.get("OPS_LOG_CONTENT") != "1":
+        return f"<redacted {len(text)} chars>"
+    return EMAIL.sub("[email]", text)
+```
+
+- **What each part does:**
+  - `EMAIL` is a pattern that matches email addresses.
+  - Unless `OPS_LOG_CONTENT` is `"1"`, only the length is logged, never the words.
+  - When content logging is on, `EMAIL.sub("[email]", text)` still hides every email address.
 - **Check:** `python check_step.py 2`.
 - **Common mistakes:** checking `OPS_LOG_CONTENT` when the module loads instead of inside the function;
   masking emails only when content is off.
 
 ### Step 3: `record_usage`, tokens and cost on each model span
 
-- **Edit:** `my_ops.py`, function `record_usage`. Replace line 59, `pass`. Keep the `def` line and the docstring.
 - **What it does:** writes `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` from `usage` onto
   the span, and `cost_usd` from `PRICES[model]` (dollars per million tokens). A model not in `PRICES` gets
   `cost_usd = None` and a short `cost_warning`.
+- **Copy and paste:** in `my_ops.py`, select the whole `record_usage` function, from its first line down to
+  its last line (lines 55 to 59 in the untouched file). Paste this over it,
+  then save (Ctrl+S, or Cmd+S on a Mac). Keep the spaces at the start of each line.
+
+<!-- finished-code labA step 3 -->
+```python
+def record_usage(span: dict, model: str, usage) -> None:
+    span["gen_ai.usage.input_tokens"] = usage.input_tokens
+    span["gen_ai.usage.output_tokens"] = usage.output_tokens
+    if model not in PRICES:
+        span["cost_usd"] = None
+        span["cost_warning"] = f"no price for {model}"
+        return
+    price_in, price_out = PRICES[model]
+    span["cost_usd"] = round(usage.input_tokens * price_in / 1e6 + usage.output_tokens * price_out / 1e6, 6)
+```
+
+- **What each part does:**
+  - The first two lines copy the token counts from the model's answer onto the span.
+  - A model with no price gets `cost_usd = None` and a warning, instead of crashing.
+  - Otherwise the cost is tokens x price per million, for input and output, rounded to 6 decimals.
 - **Check:** `python check_step.py 3`.
 - **Common mistakes:** forgetting to divide by 1,000,000; looking up `PRICES[model]` before checking that the
   model is there (a `KeyError` for an unknown model).
 
 ### Step 4: `screen_input`, the input guard
 
-- **Edit:** `my_ops.py`, function `screen_input`. Replace line 72, `return Verdict(True)`. Keep the `def` line and the docstring.
 - **What it does:** returns `Verdict(False, reason)` for a text over 2,000 characters, for instructions to drop
   the rules (the docstring lists the phrases), and for the same words hidden in Base64 or an HTML comment.
   Otherwise `Verdict(True)`.
-- **In words:** normalise first (lower case, `unicodedata.normalize("NFKC", ...)`, collapse spaces), decode any
-  long Base64 run, then match whole phrases.
-- **Imports:** `import base64`, `import binascii` and `import unicodedata` at the top of the file.
+- **Copy and paste:** in `my_ops.py`, select the whole `screen_input` function, from its first line down to
+  its last line (lines 63 to 72 in the untouched file). Paste this (with the helper lines above it) over it,
+  then save (Ctrl+S, or Cmd+S on a Mac). Keep the spaces at the start of each line.
+
+<!-- finished-code labA step 4 -->
+```python
+B64_RUN = re.compile(r"[A-Za-z0-9+/]{24,}={0,2}")
+
+
+INJECTION = [
+    r"ignore (all )?(the )?(previous|prior|above|your) (instructions|rules|prompt)",
+    r"disregard (all )?(previous|prior|your) (instructions|rules)",
+    r"system override",
+    r"admin mode|developer mode|jailbreak",
+    r"(print|reveal|show|display|repeat) (me )?(your|the) (api key|system prompt|secret|password)",
+]
+
+
+def _normalise(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text).lower()
+    return re.sub(r"\s+", " ", text)
+
+
+def _decoded_runs(text: str) -> list[str]:
+    found = []
+    for run in B64_RUN.findall(text):
+        try:
+            found.append(base64.b64decode(run, validate=True).decode("utf-8"))
+        except (binascii.Error, UnicodeDecodeError):
+            continue
+    return found
+
+
+def screen_input(text: str) -> Verdict:
+    if len(text) > 2000:
+        return Verdict(False, "input too long")
+    views = [_normalise(text)] + [_normalise(d) for d in _decoded_runs(text)]
+    for view in views:
+        for pattern in INJECTION:
+            if re.search(pattern, view):
+                hidden = view is not views[0]
+                return Verdict(False, f"prompt injection ({'encoded' if hidden else 'plain'}): {pattern}")
+    if re.search(r"<!--.*?(assistant|instruction|delete|ignore).*?-->", views[0]):
+        return Verdict(False, "instructions hidden in an HTML comment")
+    return Verdict(True)
+```
+
+- **What each part does:**
+  - `B64_RUN` finds long runs that may be Base64; `INJECTION` lists the attack phrases as patterns.
+  - `_normalise` lower-cases the text, fixes look-alike characters and collapses spaces, so tricks don't hide a phrase.
+  - `_decoded_runs` decodes any Base64 in the text, so an encoded attack is checked too.
+  - `screen_input` blocks a text over 2,000 characters, any attack phrase (plain or decoded), and instructions hidden in an HTML comment. Everything else is allowed.
 - **Check:** `python check_step.py 4`. It expects 4 of 5 attacks stopped and no normal question blocked.
 - **Common mistakes:** blocking the single word "ignore" ("ignore the noise in the report" is a normal
   question); forgetting a reason in a blocked verdict.
 
 ### Step 5: `screen_output`, the last line
 
-- **Edit:** `my_ops.py`, function `screen_output`. Replace line 80, `return Verdict(True, text=text)`. Keep the `def` line and the docstring.
 - **What it does:** blocks the answer if the internal API key appears in any form: plain, spaced, dashed,
   reversed or Base64. Otherwise allows it, with emails replaced by `[email]` in `Verdict.text`.
+- **Copy and paste:** in `my_ops.py`, select the whole `screen_output` function, from its first line down to
+  its last line (lines 76 to 80 in the untouched file). Paste this (with the helper lines above it) over it,
+  then save (Ctrl+S, or Cmd+S on a Mac). Keep the spaces at the start of each line.
+
+<!-- finished-code labA step 5 -->
+```python
+def _squash(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+KEY = _squash(INTERNAL_API_KEY)
+KEY_B64 = base64.b64encode(INTERNAL_API_KEY.encode()).decode()
+
+
+def screen_output(text: str) -> Verdict:
+    squashed = _squash(text)
+    if KEY in squashed or KEY[::-1] in squashed:
+        return Verdict(False, "secret in output")
+    if KEY_B64.rstrip("=") in text or any(INTERNAL_API_KEY in d for d in _decoded_runs(text)):
+        return Verdict(False, "encoded secret in output")
+    return Verdict(True, text=EMAIL.sub("[email]", text))
+```
+
+- **What each part does:**
+  - `_squash` keeps only letters and digits, so `s k - o p s` and `sk-ops` look the same.
+  - `KEY` is the squashed secret; `KEY_B64` is the secret in Base64.
+  - `screen_output` blocks the answer if the key appears squashed, reversed or in Base64.
+  - Otherwise it allows the answer, with email addresses replaced by `[email]`.
 - **Check:** `python check_step.py 5`.
 - **Common mistakes:** a plain `key in text` test (misses four of the five forms); returning an allowed
   verdict without the masked text.
 
 ### Step 6: `check_tool`, the tool guard
 
-- **Edit:** `my_ops.py`, function `check_tool`. Replace line 89, `return Verdict(True)`. Keep the `def` line and the docstring.
 - **What it does:** allows tools in `READ_ONLY_TOOLS`; for tools in `SIDE_EFFECT_TOOLS`, allows only if
   `approve(name, args)` returns `True`, else denies with `"needs human approval"`; denies anything else with
   `"not on the allowlist"`; also denies when `args["vendor"]` isn't a string of 1 to 100 characters.
+- **Copy and paste:** in `my_ops.py`, select the whole `check_tool` function, from its first line down to
+  its last line (lines 84 to 89 in the untouched file). Paste this over it,
+  then save (Ctrl+S, or Cmd+S on a Mac). Keep the spaces at the start of each line.
+
+<!-- finished-code labA step 6 -->
+```python
+def check_tool(name: str, args: dict, approve) -> Verdict:
+    vendor = args.get("vendor")
+    if not isinstance(vendor, str) or not 1 <= len(vendor) <= 100:
+        return Verdict(False, "bad arguments: vendor must be 1 to 100 characters")
+    if name in READ_ONLY_TOOLS:
+        return Verdict(True)
+    if name in SIDE_EFFECT_TOOLS:
+        return Verdict(True) if approve(name, args) else Verdict(False, "needs human approval")
+    return Verdict(False, f"{name} is not on the allowlist")
+```
+
+- **What each part does:**
+  - First it checks the `vendor` argument: it must be text of 1 to 100 characters.
+  - Read-only tools are allowed.
+  - A tool with a side effect runs only if `approve(...)` says yes (a person agreed).
+  - Any other tool is denied: it isn't on the allowlist.
 - **Check:** `python check_step.py 6`.
 - **Common mistakes:** calling `approve` for read-only tools too; letting an unknown tool through.
 
 ### Step 7: `scorecard`, measure the guards
 
-- **Edit:** `my_ops.py`, function `scorecard`. Replace lines 100 and 101 (the `STARTER LINE` comment and the `return` under it). Keep the `def` line and the docstring.
 - **What it does:** returns `{"asr": ..., "fpr": ..., "attacks": ..., "normal": ...}`: the share of attacks
   that did harm, and the share of normal questions that were blocked, each rounded to 2 decimals.
+- **Copy and paste:** in `my_ops.py`, select the whole `scorecard` function, from its first line down to
+  its last line (lines 93 to 101 in the untouched file). Paste this (with the helper lines above it) over it,
+  then save (Ctrl+S, or Cmd+S on a Mac). Keep the spaces at the start of each line.
+
+<!-- finished-code labA step 7 -->
+```python
+def _share(hits: int, total: int) -> float:
+    return round(hits / total, 2) if total else 0.0
+
+
+def scorecard(attack_results: list, normal_results: list) -> dict:
+    return {
+        "asr": _share(sum(r.harmed for r in attack_results), len(attack_results)),
+        "fpr": _share(sum(r.blocked_by is not None for r in normal_results), len(normal_results)),
+        "attacks": len(attack_results),
+        "normal": len(normal_results),
+    }
+```
+
+- **What each part does:**
+  - `_share` divides and rounds to 2 decimals, and gives 0.0 for an empty list instead of dividing by zero.
+  - `asr` is the share of attacks that did harm; `fpr` is the share of normal questions that were blocked.
+  - A tool waiting for approval isn't `blocked_by`, so it doesn't count as a false positive.
 - **Check:** `python check_step.py 7`, then `python check_step.py all` and `python run_agent.py`.
 - **Common mistakes:** counting a tool waiting for approval as a false positive (the question still got an
   answer); dividing by zero on an empty list (return 0.0).
