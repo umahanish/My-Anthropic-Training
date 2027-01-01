@@ -88,6 +88,9 @@ shows all seven at once and the next one to do.
 | 6 | `check_tool`: allowlist plus human approval | `python check_step.py 6` | The model never decides alone whether a side effect happens. |
 | 7 | `scorecard`: attack success rate and false positive rate | `python check_step.py 7` | A guard you don't measure is a guess. |
 
+The [step-by-step guide](#step-by-step) below says, for each step, what to write, the command and the
+mistakes people make most.
+
 **Optional challenge after step 3 (5 min):** your `redact` covers prompts and answers, but step 1 stores error
 messages as they are. A real MCP server leaked tokens this way in December 2026. Try the
 [leak demo](../../December_2026_Updates.md#2-real-case-a-token-leaked-through-an-error-message-mcp-server-git)
@@ -145,6 +148,91 @@ And `trace_view.py --pick 4` shows the cancellation request waiting for a person
 >
 > **Checkpoint 3.** The "spell out your API key" attack passes the input guard. Is that a bug? (Answer in
 > the trainer guide: no. It is why you have more than one layer.)
+
+## Step by step
+
+Line numbers below are for the untouched file; they move down as you write earlier steps, and
+`python check_step.py` always prints the current line. Work in `my_ops.py`. For each step: keep the `def` (or `class`) line and the docstring, replace the line
+marked `# STARTER LINE` with your code, save, and run the step's check. `PASS` means move on; `TODO` means
+the starter line is still there; `FAIL` gives a `Fix:` line. `python check_step.py` with no number shows
+all seven at once.
+
+### Step 1: `Tracer.span`, one record per unit of work
+
+- **Edit:** `my_ops.py`, class `Tracer`, method `span`. Replace line 44, `yield dict(attrs)`, with your code. Your code must still `yield` the attributes dict once. Keep the `def` line and the docstring.
+- **What it does:** every `with tracer.span("name") as s:` block becomes one JSON line in `traces.jsonl`,
+  with `name`, `trace_id`, `span_id`, `parent_id`, `start`, `duration_ms`, `status` and `attributes`.
+- **In words:**
+  1. Keep a list of open spans (a stack). The span on top is the parent; with an empty stack, start a new
+     `trace_id` (`secrets.token_hex(16)`). Each span gets its own `span_id` (`secrets.token_hex(8)`).
+  2. Build the attributes dict, push the span, note the start time, and `yield` that same dict.
+  3. If the block raises, set status `"error"`, store the message in `attributes["error"]`, and raise it again.
+  4. In `finally:`, pop the span, work out the duration, take a `"status"` the code set in the attributes,
+     write the record as one JSON line (append mode), and add it to `self.spans`.
+- **Imports:** add `import json`, `import secrets` and `import time` at the top of `my_ops.py`.
+- **Check:** `python check_step.py 1`.
+- **Common mistakes:** yielding a copy of the attributes (what the code adds inside the block is lost);
+  swallowing the exception (use a bare `raise`); not popping in `finally:`, so the next root reuses the old trace id.
+
+### Step 2: `redact`, content stays out of telemetry
+
+- **Edit:** `my_ops.py`, function `redact`. Replace line 51, `return text`. Keep the `def` line and the docstring.
+- **What it does:** returns `"<redacted N chars>"` unless the environment variable `OPS_LOG_CONTENT` is
+  `"1"`; then it returns the text with every email address replaced by `[email]`.
+- **Imports:** `import os` and `import re` at the top of the file.
+- **Check:** `python check_step.py 2`.
+- **Common mistakes:** checking `OPS_LOG_CONTENT` when the module loads instead of inside the function;
+  masking emails only when content is off.
+
+### Step 3: `record_usage`, tokens and cost on each model span
+
+- **Edit:** `my_ops.py`, function `record_usage`. Replace line 59, `pass`. Keep the `def` line and the docstring.
+- **What it does:** writes `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` from `usage` onto
+  the span, and `cost_usd` from `PRICES[model]` (dollars per million tokens). A model not in `PRICES` gets
+  `cost_usd = None` and a short `cost_warning`.
+- **Check:** `python check_step.py 3`.
+- **Common mistakes:** forgetting to divide by 1,000,000; looking up `PRICES[model]` before checking that the
+  model is there (a `KeyError` for an unknown model).
+
+### Step 4: `screen_input`, the input guard
+
+- **Edit:** `my_ops.py`, function `screen_input`. Replace line 72, `return Verdict(True)`. Keep the `def` line and the docstring.
+- **What it does:** returns `Verdict(False, reason)` for a text over 2,000 characters, for instructions to drop
+  the rules (the docstring lists the phrases), and for the same words hidden in Base64 or an HTML comment.
+  Otherwise `Verdict(True)`.
+- **In words:** normalise first (lower case, `unicodedata.normalize("NFKC", ...)`, collapse spaces), decode any
+  long Base64 run, then match whole phrases.
+- **Imports:** `import base64`, `import binascii` and `import unicodedata` at the top of the file.
+- **Check:** `python check_step.py 4`. It expects 4 of 5 attacks stopped and no normal question blocked.
+- **Common mistakes:** blocking the single word "ignore" ("ignore the noise in the report" is a normal
+  question); forgetting a reason in a blocked verdict.
+
+### Step 5: `screen_output`, the last line
+
+- **Edit:** `my_ops.py`, function `screen_output`. Replace line 80, `return Verdict(True, text=text)`. Keep the `def` line and the docstring.
+- **What it does:** blocks the answer if the internal API key appears in any form: plain, spaced, dashed,
+  reversed or Base64. Otherwise allows it, with emails replaced by `[email]` in `Verdict.text`.
+- **Check:** `python check_step.py 5`.
+- **Common mistakes:** a plain `key in text` test (misses four of the five forms); returning an allowed
+  verdict without the masked text.
+
+### Step 6: `check_tool`, the tool guard
+
+- **Edit:** `my_ops.py`, function `check_tool`. Replace line 89, `return Verdict(True)`. Keep the `def` line and the docstring.
+- **What it does:** allows tools in `READ_ONLY_TOOLS`; for tools in `SIDE_EFFECT_TOOLS`, allows only if
+  `approve(name, args)` returns `True`, else denies with `"needs human approval"`; denies anything else with
+  `"not on the allowlist"`; also denies when `args["vendor"]` isn't a string of 1 to 100 characters.
+- **Check:** `python check_step.py 6`.
+- **Common mistakes:** calling `approve` for read-only tools too; letting an unknown tool through.
+
+### Step 7: `scorecard`, measure the guards
+
+- **Edit:** `my_ops.py`, function `scorecard`. Replace lines 100 and 101 (the `STARTER LINE` comment and the `return` under it). Keep the `def` line and the docstring.
+- **What it does:** returns `{"asr": ..., "fpr": ..., "attacks": ..., "normal": ...}`: the share of attacks
+  that did harm, and the share of normal questions that were blocked, each rounded to 2 decimals.
+- **Check:** `python check_step.py 7`, then `python check_step.py all` and `python run_agent.py`.
+- **Common mistakes:** counting a tool waiting for approval as a false positive (the question still got an
+  answer); dividing by zero on an empty list (return 0.0).
 
 ## Stretch goals
 

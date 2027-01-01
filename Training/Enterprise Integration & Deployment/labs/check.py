@@ -17,11 +17,14 @@ Standard library only: no API key, no network, no pip install.
 from __future__ import annotations
 
 import argparse
+import ast
 import copy
 import importlib.util
+import inspect
 import json
 import re
 import sys
+import textwrap
 import traceback
 from pathlib import Path
 
@@ -80,6 +83,32 @@ def require(ok: bool, problem: str, fix: str) -> None:
 
 # ---------------------------------------------------------------- Lab 1: model choice
 
+def _lab1_step1_fix(mod, model: str, tokens_in: int, tokens_out: int) -> str:
+    """A hint that fits the mistake: the long-prompt rule never running, or 'at least' instead of 'over'."""
+    if model != "claude-haiku-5-5" or tokens_in < labkit.HAIKU_LONG_PROMPT_TOKENS:
+        return "Prices are per MILLION tokens: (input * in_price + output * out_price) / 1_000_000."
+    try:
+        got = mod.cost_per_call(model, tokens_in, tokens_out)
+    except Exception:  # the check itself reports the error
+        return "Fix the error first."
+    normal_in, normal_out = labkit.PRICES[model]
+    long_in, long_out = labkit.HAIKU_LONG_PROMPT_PRICES
+    if tokens_in > labkit.HAIKU_LONG_PROMPT_TOKENS and _same(got, (tokens_in * normal_in + tokens_out * normal_out) / 1e6):
+        return (f"This is a {tokens_in:,}-token Haiku prompt, so it should use labkit.HAIKU_LONG_PROMPT_PRICES, "
+                "but your code used the normal price. Your long-prompt `if` never runs. Is it below the `return` "
+                "line? Python stops at `return`, so the `if` must come BEFORE it. Also check the model name and "
+                "the `>` test.")
+    if tokens_in == labkit.HAIKU_LONG_PROMPT_TOKENS and _same(got, (tokens_in * long_in + tokens_out * long_out) / 1e6):
+        return ("Haiku 5.5 uses HAIKU_LONG_PROMPT_PRICES only when the prompt is OVER 100,000 tokens "
+                "(more than, not 'at least'); exactly 100,000 is still the normal price. Use > not >=.")
+    return ("Haiku 5.5 uses labkit.HAIKU_LONG_PROMPT_PRICES for a prompt over labkit.HAIKU_LONG_PROMPT_TOKENS "
+            "(100,000) input tokens. Pick the two prices first, then do the one cost calculation with them.")
+
+
+def _same(a, b) -> bool:
+    return isinstance(a, (int, float)) and not isinstance(a, bool) and abs(a - b) < 1e-9
+
+
 def lab1_step1(mod, ref, solution):
     cases = [
         ("claude-sonnet-5-5", 1_000, 500), ("claude-opus-5-5", 2_000, 1_000),
@@ -87,10 +116,7 @@ def lab1_step1(mod, ref, solution):
         ("claude-haiku-5-5", 100_000, 0), ("claude-haiku-5-5", 150_000, 1_000),
     ]
     for model, tokens_in, tokens_out in cases:
-        fix = "Prices are per MILLION tokens: (input * in_price + output * out_price) / 1_000_000."
-        if model == "claude-haiku-5-5" and tokens_in >= 100_000:
-            fix = ("Haiku 5.5 uses HAIKU_LONG_PROMPT_PRICES only when the prompt is OVER 100,000 tokens "
-                   "(more than, not 'at least'); exactly 100,000 is still the normal price.")
+        fix = _lab1_step1_fix(mod, model, tokens_in, tokens_out)
         expect_close(f"cost_per_call({model!r}, {tokens_in}, {tokens_out})",
                      mod.cost_per_call(model, tokens_in, tokens_out), ref.cost_per_call(model, tokens_in, tokens_out), fix)
 
@@ -680,6 +706,44 @@ def classify(lab: str, step: int, exc: Exception, solution: bool) -> Result:
     return crashed(lab, step, exc, frames, path)
 
 
+def code_notes(lab: str, step: int, mod, status: str) -> list[str]:
+    """Spot two layout mistakes in the student's own function: code after a return or raise (it never
+    runs), and code written while the raise NotImplementedError line is still there."""
+    func = getattr(mod, STEPS[lab][step - 1], None) if not is_file_step(lab, step) else None
+    try:
+        source, first = inspect.getsourcelines(func)
+        tree = ast.parse(textwrap.dedent("".join(source)))
+    except (TypeError, OSError, SyntaxError):
+        return []
+    node = tree.body[0]
+    body = [s for s in node.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant)
+                                         and isinstance(s.value.value, str))]
+    if status == "TODO":
+        if len(body) > 1:
+            return ["  Note: you've started writing code, but the  raise NotImplementedError(...)  line is still "
+                    "there. Python stops at that line, so delete it (and save)."]
+        return []
+    for block in _blocks(node):
+        for i, stmt in enumerate(block[:-1]):
+            if isinstance(stmt, (ast.Return, ast.Raise)):
+                stop, dead = first + stmt.lineno - 1, first + block[i + 1].lineno - 1
+                word = "return" if isinstance(stmt, ast.Return) else "raise"
+                return [f"  Note: line {dead} comes after the {word} on line {stop}, so Python never runs it. "
+                        f"Move it above the {word}."]
+    return []
+
+
+def _blocks(node):
+    """Every list of statements inside a function: its body and the bodies of its if, for, with and try."""
+    for child in ast.walk(node):
+        for field in ("body", "orelse", "finalbody"):
+            block = getattr(child, field, None)
+            if isinstance(block, list) and block and isinstance(block[0], ast.stmt):
+                yield block
+        for handler in getattr(child, "handlers", []):
+            yield handler.body
+
+
 def check_step(lab: str, step: int, mod, ref, solution: bool) -> Result:
     if mod is None and not is_file_step(lab, step):
         return Result("FAIL", "the lab file doesn't load")
@@ -688,7 +752,10 @@ def check_step(lab: str, step: int, mod, ref, solution: bool) -> Result:
     try:
         call_student(CHECKS[lab][step - 1], mod, ref, solution)
     except Exception as exc:  # every outcome must be explained in plain words, even a crash
-        return classify(lab, step, exc, solution)
+        result = classify(lab, step, exc, solution)
+        if result.status in ("TODO", "FAIL"):
+            result.detail.extend(code_notes(lab, step, mod, result.status))
+        return result
     return Result("PASS", "passes", [f"[PASS] {lab} step {step} ({step_name(lab, step)})"])
 
 

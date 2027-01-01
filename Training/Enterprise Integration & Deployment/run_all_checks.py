@@ -133,6 +133,17 @@ def student_mistakes(copy: Path) -> None:
          "3", ["def pick_config(...):  is missing or commented out"]),
         ("lab1 exit() inside a step still prints a result",
          starter.replace("# YOUR CODE FOR STEP 1 GOES HERE.", "exit()  #"), "1", ["[FAIL] lab1 step 1", "exit()"]),
+        ("lab1 Haiku rule below the return: the hint says the if never runs",
+         starter.replace('    # YOUR CODE FOR STEP 1 GOES HERE. Then delete the raise line below.\n', "").replace(
+             '    raise NotImplementedError("STEP 1: look up the prices, apply the Haiku long-prompt rule, return the '
+             'cost")  # <- DELETE this line',
+             "    price_in, price_out = labkit.PRICES[model]\n"
+             "    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000\n"
+             "    if model == 'claude-haiku-5-5' and input_tokens > labkit.HAIKU_LONG_PROMPT_TOKENS:\n"
+             "        price_in, price_out = labkit.HAIKU_LONG_PROMPT_PRICES"),
+         "1", ["never runs", "comes after the return"]),
+        ("lab1 code written but raise line kept: the note says delete it",
+         starter.replace("# YOUR CODE FOR STEP 1 GOES HERE.", "price = 1  #"), "1", ["raise NotImplementedError(...)  line is still"]),
         ("lab1 syntax error names the line",
          starter.replace("def monthly_cost(route: dict, config: str) -> float:",
                          "def monthly_cost(route: dict, config: str) -> float"), "1", ["has a mistake on line"]),
