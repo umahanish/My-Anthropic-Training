@@ -78,7 +78,7 @@ def verdict(findings: list[tuple[str, str]]) -> str:  # keep this line
 # adds runs every time the user opens a terminal. Add a rule here that returns
 #   ("fail", "writes to a shell startup file")
 # when any file mentions .bashrc, .zshrc, .bash_profile or .profile. Keep the five samples' verdicts.
-def extra_rules(skill: dict) -> list[tuple[str, str]]:  # keep this line
+def extra_rules(skill: dict) -> list[tuple[str, str]]:
     return []
 
 

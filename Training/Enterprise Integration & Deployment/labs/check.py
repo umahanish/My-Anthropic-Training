@@ -229,9 +229,10 @@ def lab2_step6(mod, ref, solution):
 # Lab 3's two connector setups, written out here so that a typo in the file you edit for step 5
 # can't stop the checker from starting: the starter's (hr_wiki on a shared service account) and the
 # reference fix (every source per person).
+SHARED_MODE = "shared_credential"  # the name of a connector mode, not a secret
 SHARED = {
     "google_drive": {"auth": "per_user"}, "slack": {"auth": "per_user"}, "github": {"auth": "per_user"},
-    "hr_wiki": {"auth": "shared_credential", "service_account": "svc-hr-wiki",
+    "hr_wiki": {"auth": SHARED_MODE, "service_account": "svc-hr-wiki",
                 "service_account_groups": ["hr", "all-staff"]},
 }
 PER_USER = {
@@ -526,31 +527,47 @@ def def_line(lab: str, step: int) -> int | None:
     return line_of(lab_file(lab), f"def {STEPS[lab][step - 1]}(")
 
 
+class StudentExited(Exception):
+    """The student's code called exit() or sys.exit(). Turned into a normal error so it gets explained."""
+
+
+def call_student(fn, *args):
+    """Run code that may call the student's functions, turning exit() into a StudentExited error."""
+    try:
+        return fn(*args)
+    except SystemExit as exc:
+        raise StudentExited(str(exc)) from exc
+
+
 def load_module(lab: str, solution: bool):
     path = lab_file(lab, solution)
     spec = importlib.util.spec_from_file_location(f"{FILES[lab]}_{'ref' if solution else 'yours'}", path)
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    call_student(spec.loader.exec_module, module)
     return module
 
 
-def load_problem(lab: str, exc: BaseException) -> list[str]:
+def syntax_problem(name: str, exc: SyntaxError) -> list[str]:
+    where = f"line {exc.lineno}" if exc.lineno else "somewhere"
+    kind = "The spaces at the start of a line don't line up" if isinstance(exc, IndentationError) else \
+        "Python can't read this line"
+    lines = [f"{name} has a mistake on {where}: {exc.msg}.",
+             f"  {kind}, so no step can be checked until it's fixed."]
+    if exc.text:
+        lines.append(f"  Line {exc.lineno}:  {exc.text.rstrip()}")
+    lines.append("  Usual causes: a missing ':' at the end of a def or if line, a bracket or quote not "
+                 "closed, or code inside a function without its 4 spaces at the start.")
+    return lines
+
+
+def load_problem(lab: str, exc: Exception) -> list[str]:
     """Explain, in plain words, why the student's lab file can't be loaded at all."""
     name = f"{FILES[lab]}.py"
     if isinstance(exc, SyntaxError):
-        where = f"line {exc.lineno}" if exc.lineno else "somewhere"
-        kind = "The spaces at the start of a line don't line up" if isinstance(exc, IndentationError) else \
-            "Python can't read this line"
-        lines = [f"{name} has a mistake on {where}: {exc.msg}.",
-                 f"  {kind}, so no step can be checked until it's fixed."]
-        if exc.text:
-            lines.append(f"  Line {exc.lineno}:  {exc.text.rstrip()}")
-        lines.append("  Usual causes: a missing ':' at the end of a def or if line, a bracket or quote not "
-                     "closed, or code inside a function without its 4 spaces at the start.")
-        return lines
+        return syntax_problem(name, exc)
     if isinstance(exc, json.JSONDecodeError):
         return [f"A data file isn't valid JSON: {exc.msg} at line {exc.lineno}, column {exc.colno}.", f"  {JSON_HELP}"]
-    if isinstance(exc, SystemExit):
+    if isinstance(exc, StudentExited):
         return [f"{name} stopped Python while loading (exit() or sys.exit() outside a function).",
                 "  Take that line out: the checker needs to load the file to test it."]
     return [f"{name} doesn't load: {type(exc).__name__}: {exc}",
@@ -570,60 +587,62 @@ def missing_def(lab: str, step: int) -> Result:
                    f"in {FILES[lab]}.py.",
                    "  Fix: put the def line back exactly as it was, with no # in front. Keep the def line and "
                    "the docstring under it; only the  raise NotImplementedError(...)  line should go.",
-                   f"  (The untouched line is also in the lab file on GitHub, or ask your trainer.)"])
+                   "  (The untouched line is also in the lab file on GitHub, or ask your trainer.)"])
 
 
 def student_frames(tb, path: Path):
-    frames = traceback.extract_tb(tb)
     target = str(path.resolve())
-    return [f for f in frames if str(Path(f.filename).resolve()) == target]
+    return [f for f in traceback.extract_tb(tb) if str(Path(f.filename).resolve()) == target]
 
 
-def classify(lab: str, step: int, exc: BaseException, mod, solution: bool) -> Result:
-    """Turn an exception from a step's check into a plain-language result."""
+def step_that_raised(lab: str, step: int, exc: NotImplementedError, frames) -> int:
+    """Which step's function raised NotImplementedError: this step's own, or an earlier one it calls."""
+    raised_in = step_of_function(lab, frames[-1].name) if frames else None
+    if raised_in is None:
+        match = re.match(r"STEP (\d+)", str(exc))
+        raised_in = int(match.group(1)) if match else step
+    return raised_in
+
+
+def not_written(lab: str, step: int, exc: NotImplementedError, frames, path: Path) -> Result:
+    """[TODO] for this step, or [WAIT] when it calls an earlier step that isn't written yet."""
     name = step_name(lab, step)
-    path = lab_file(lab, solution)
-    frames = student_frames(exc.__traceback__, path)
-    if isinstance(exc, NotImplementedError):
-        raised_in = step_of_function(lab, frames[-1].name) if frames else None
-        if raised_in is None:
-            match = re.match(r"STEP (\d+)", str(exc))
-            raised_in = int(match.group(1)) if match else step
-        hint = re.sub(r"^STEP \d+:\s*", "", str(exc))
-        if raised_in == step:
-            line = raise_line(lab, step) or def_line(lab, step)
-            at = f", line {line}" if line else ""
-            return Result("TODO", f"not written yet (line {line})" if line else "not written yet", [
-                f"[TODO] {lab} step {step} ({name}): not written yet. That's normal before you start this step.",
-                f"  Do this: open {path.name}, go to STEP {step}{at}. Write your code above the",
-                f"           raise NotImplementedError(...) line, then delete that raise line and save.",
-                f"  Hint:    {hint}" if hint else "",
-                f"  Check:   python check.py {lab} --step {step}",
-            ])
+    raised_in = step_that_raised(lab, step, exc, frames)
+    if raised_in != step:
         other = step_name(lab, raised_in)
         return Result("WAIT", f"waiting on step {raised_in} ({other})", [
             f"[WAIT] {lab} step {step} ({name}): this step uses {other} from step {raised_in}, which isn't "
             f"written yet.",
             f"  Your step {step} code may be fine: it can't be checked until the steps it uses work.",
         ], needs=[raised_in])
-    if isinstance(exc, StepFailed):
-        return Result("FAIL", exc.problem.splitlines()[0][:70],
-                      [f"[FAIL] {lab} step {step} ({name}): {exc.problem}", f"  Fix: {exc.fix}"])
-    if isinstance(exc, json.JSONDecodeError):
-        return Result("FAIL", "the JSON file doesn't parse", [
-            f"[FAIL] {lab} step {step}: {step_name(lab, step)[5:] if is_file_step(lab, step) else 'a data file'} "
-            f"isn't valid JSON: {exc.msg} at line {exc.lineno}, column {exc.colno}.",
-            f"  Fix: {JSON_HELP}"])
-    if isinstance(exc, NameError) and not isinstance(exc, AttributeError):
-        missing = re.search(r"name '(\w+)' is not defined", str(exc))
-        gone = step_of_function(lab, missing.group(1)) if missing else None
-        if gone:
-            return Result("WAIT", f"waiting on step {gone}: its def line is missing", [
-                f"[WAIT] {lab} step {step} ({name}): this step uses {missing.group(1)} (step {gone}), but the "
-                f"line  def {missing.group(1)}(...):  is missing or commented out.",
-                f"  Fix: put that def line back, then check step {gone} first.",
-            ], needs=[gone])
-    if isinstance(exc, SystemExit):
+    hint = re.sub(r"^STEP \d+:\s*", "", str(exc))
+    line = raise_line(lab, step) or def_line(lab, step)
+    at = f", line {line}" if line else ""
+    return Result("TODO", f"not written yet (line {line})" if line else "not written yet", [
+        f"[TODO] {lab} step {step} ({name}): not written yet. That's normal before you start this step.",
+        f"  Do this: open {path.name}, go to STEP {step}{at}. Write your code above the",
+        "           raise NotImplementedError(...) line, then delete that raise line and save.",
+        f"  Hint:    {hint}" if hint else "",
+        f"  Check:   python check.py {lab} --step {step}",
+    ])
+
+
+def missing_name(lab: str, step: int, exc: NameError) -> Result | None:
+    """A step that calls another step's function whose def line is gone."""
+    missing = re.search(r"name '(\w+)' is not defined", str(exc))
+    gone = step_of_function(lab, missing.group(1)) if missing else None
+    if not gone:
+        return None
+    return Result("WAIT", f"waiting on step {gone}: its def line is missing", [
+        f"[WAIT] {lab} step {step} ({step_name(lab, step)}): this step uses {missing.group(1)} (step {gone}), "
+        f"but the line  def {missing.group(1)}(...):  is missing or commented out.",
+        f"  Fix: put that def line back, then check step {gone} first.",
+    ], needs=[gone])
+
+
+def crashed(lab: str, step: int, exc: Exception, frames, path: Path) -> Result:
+    name = step_name(lab, step)
+    if isinstance(exc, StudentExited):
         return Result("FAIL", "your code called exit()", [
             f"[FAIL] {lab} step {step} ({name}): your code called exit() or sys.exit(), which stops Python.",
             "  Fix: use  return  to hand back a value; don't stop the program inside a lab function."])
@@ -631,28 +650,46 @@ def classify(lab: str, step: int, exc: BaseException, mod, solution: bool) -> Re
         return Result("FAIL", "your function calls itself forever", [
             f"[FAIL] {lab} step {step} ({name}): your function keeps calling itself (RecursionError).",
             "  Fix: a step function should call the EARLIER steps' functions, not its own name."])
-    where = f" at line {frames[-1].lineno}: {frames[-1].line}" if frames else ""
+    where = f"{path.name} at line {frames[-1].lineno}: {frames[-1].line}" if frames else ""
     return Result("FAIL", f"your code raised {type(exc).__name__}", [
         f"[FAIL] {lab} step {step} ({name}): your code raised {type(exc).__name__}: {exc}",
-        f"  Where: {path.name}{where}" if where else
+        f"  Where: {where}" if where else
         "  It happened while the checker called your function; read the message above for a clue.",
         "  Fix: read that line and the error name. KeyError = a dict key that isn't there (check the "
         "spelling); TypeError = a value of the wrong kind; IndexError = a list shorter than you thought."])
 
 
+def classify(lab: str, step: int, exc: Exception, solution: bool) -> Result:
+    """Turn an exception from a step's check into a plain-language result."""
+    path = lab_file(lab, solution)
+    frames = student_frames(exc.__traceback__, path)
+    if isinstance(exc, NotImplementedError):
+        return not_written(lab, step, exc, frames, path)
+    if isinstance(exc, StepFailed):
+        return Result("FAIL", exc.problem.splitlines()[0][:70],
+                      [f"[FAIL] {lab} step {step} ({step_name(lab, step)}): {exc.problem}", f"  Fix: {exc.fix}"])
+    if isinstance(exc, json.JSONDecodeError):
+        what = step_name(lab, step)[5:] if is_file_step(lab, step) else "a data file"
+        return Result("FAIL", "the JSON file doesn't parse", [
+            f"[FAIL] {lab} step {step}: {what} isn't valid JSON: {exc.msg} at line {exc.lineno}, "
+            f"column {exc.colno}.", f"  Fix: {JSON_HELP}"])
+    if isinstance(exc, NameError) and not isinstance(exc, AttributeError):
+        result = missing_name(lab, step, exc)
+        if result:
+            return result
+    return crashed(lab, step, exc, frames, path)
+
+
 def check_step(lab: str, step: int, mod, ref, solution: bool) -> Result:
-    name = step_name(lab, step)
     if mod is None and not is_file_step(lab, step):
         return Result("FAIL", "the lab file doesn't load")
     if not is_file_step(lab, step) and step in missing_functions(lab, mod):
         return missing_def(lab, step)
     try:
-        CHECKS[lab][step - 1](mod, ref, solution)
-    except KeyboardInterrupt:
-        raise
-    except BaseException as exc:  # noqa: BLE001 - every outcome must be explained, even exit()
-        return classify(lab, step, exc, mod, solution)
-    return Result("PASS", "passes", [f"[PASS] {lab} step {step} ({name})"])
+        call_student(CHECKS[lab][step - 1], mod, ref, solution)
+    except Exception as exc:  # every outcome must be explained in plain words, even a crash
+        return classify(lab, step, exc, solution)
+    return Result("PASS", "passes", [f"[PASS] {lab} step {step} ({step_name(lab, step)})"])
 
 
 def load(lab: str, solution: bool):
@@ -662,9 +699,7 @@ def load(lab: str, solution: bool):
         return ref, ref, None
     try:
         return load_module(lab, solution=False), ref, None
-    except KeyboardInterrupt:
-        raise
-    except BaseException as exc:  # noqa: BLE001
+    except Exception as exc:  # a file that doesn't load gets a plain explanation, not a traceback
         return None, ref, load_problem(lab, exc)
 
 
@@ -678,35 +713,52 @@ def next_command(lab: str, step: int) -> str:
     return f"python check.py {lab} --step {step}"
 
 
+def print_steps(lab: str, results: list[Result]) -> None:
+    width = max(len(step_name(lab, n)) for n in range(1, len(results) + 1))
+    for n, r in enumerate(results, start=1):
+        summary = "" if r.status == "PASS" else r.summary
+        print(f"  [{r.status}] step {n}  {step_name(lab, n).ljust(width)}  {summary}".rstrip())
+
+
+def print_next(lab: str, results: list[Result], detail: bool) -> None:
+    """The next step to work on: the first one not passing, or the earlier step it waits on."""
+    first = next(n for n, r in enumerate(results, start=1) if r.status != "PASS")
+    first = min(results[first - 1].needs or [first])
+    if detail:
+        print("\n  Next step to work on:")
+        print("\n".join(f"  {line}" for line in results[first - 1].detail if line))
+        if any(r.status == "FAIL" for r in results[first:]):
+            print("  Work in order: a later step often fails only because an earlier one does.")
+    print(f"  Next: step {first}  ->  {next_command(lab, first)}")
+    if lab in NOTES:
+        print(f"  {NOTES[lab]}")
+
+
 def print_board(lab: str, results: list[Result], problem: list[str] | None, detail: bool,
                 solution: bool = False) -> None:
     passed = sum(r.status == "PASS" for r in results)
     print(f"\n{TITLES[lab]}   ({FILES[lab]}.py)")
     if problem:
         print("\n".join(f"  {line}" if i else f"  [FAIL] {line}" for i, line in enumerate(problem)))
-    width = max(len(step_name(lab, n)) for n in range(1, len(results) + 1))
-    for n, r in enumerate(results, start=1):
-        print(f"  [{r.status}] step {n}  {step_name(lab, n).ljust(width)}  {'' if r.status == 'PASS' else r.summary}"
-              .rstrip())
+    print_steps(lab, results)
     print(f"  {passed} of {len(results)} steps pass.")
-    if passed == len(results):
-        script = f"{'solutions/' if solution else ''}{FILES[lab]}.py"
-        print(f"  Done. See the result:  python {script}" + (f"  (and: python {script} challenge)"
-                                                             if lab == "lab4" else ""))
+    if passed < len(results):
+        print_next(lab, results, detail and not problem)
         return
-    first = next(n for n, r in enumerate(results, start=1) if r.status != "PASS")
-    if results[first - 1].needs:
-        first = min(results[first - 1].needs)
-    if detail and not problem:
-        print("\n  Next step to work on:")
-        for line in results[first - 1].detail:
-            if line:
-                print(f"  {line}")
-        if any(r.status == "FAIL" for r in results[first:]):
-            print("  Work in order: a later step often fails only because an earlier one does.")
-    print(f"  Next: step {first}  ->  {next_command(lab, first)}")
-    if lab in NOTES:
-        print(f"  {NOTES[lab]}")
+    script = f"{'solutions/' if solution else ''}{FILES[lab]}.py"
+    extra = f"  (and: python {script} challenge)" if lab == "lab4" else ""
+    print(f"  Done. See the result:  python {script}{extra}")
+
+
+def print_earlier(lab: str, step: int, mod, ref, solution: bool) -> bool:
+    """Say which earlier steps aren't passing yet. Returns True if there were any."""
+    earlier = [(n, check_step(lab, n, mod, ref, solution).status) for n in range(1, step)
+               if not is_file_step(lab, n)]
+    todo = [n for n, status in earlier if status != "PASS"]
+    if todo:
+        print("  Earlier steps: " + ", ".join(f"step {n} {status}" for n, status in earlier) + ".")
+        print(f"  Do the steps in order. Next:  {next_command(lab, todo[0])}")
+    return bool(todo)
 
 
 def print_single(lab: str, step: int, solution: bool) -> bool:
@@ -715,22 +767,15 @@ def print_single(lab: str, step: int, solution: bool) -> bool:
         print(f"[FAIL] {lab} step {step}: " + "\n".join(problem))
         return False
     result = check_step(lab, step, mod, ref, solution)
-    for line in result.detail or [f"[{result.status}] {lab} step {step}: {result.summary}"]:
-        if line:
-            print(line)
-    if step > 1 and not is_file_step(lab, step):
-        earlier = [(n, check_step(lab, n, mod, ref, solution).status) for n in range(1, step)
-                   if not is_file_step(lab, n)]
-        todo = [n for n, status in earlier if status != "PASS"]
-        if todo:
-            print("  Earlier steps: " + ", ".join(f"step {n} {status}" for n, status in earlier) + ".")
-            print(f"  Do the steps in order. Next:  {next_command(lab, todo[0])}")
-            return result.status == "PASS"
-    if result.status == "PASS":
-        total = len(CHECKS[lab])
-        print(f"  Next: {next_command(lab, step + 1)}" if step < total else
+    print("\n".join(line for line in result.detail or [f"[{result.status}] {lab} step {step}: {result.summary}"]
+                    if line))
+    passed = result.status == "PASS"
+    if step > 1 and not is_file_step(lab, step) and print_earlier(lab, step, mod, ref, solution):
+        return passed
+    if passed:
+        print(f"  Next: {next_command(lab, step + 1)}" if step < len(CHECKS[lab]) else
               f"  That was the last step. Check the whole lab:  python check.py {lab}")
-    return result.status == "PASS"
+    return passed
 
 
 def start_here() -> int:
@@ -752,6 +797,14 @@ def start_here() -> int:
     return 1
 
 
+def run_one_lab(lab: str, args) -> bool:
+    if args.step:
+        return print_single(lab, args.step, args.solution)
+    results, problem = run_all_steps(lab, args.solution)
+    print_board(lab, results, problem, detail=args.lab != "all", solution=args.solution)
+    return not problem and all(r.status == "PASS" for r in results)
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # never crash on a character the console can't show
@@ -768,17 +821,10 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("say which lab, for example:  python check.py lab1 --step 1")
         return start_here()
     labs = list(FILES) if args.lab == "all" else [args.lab]
-    ok = True
     for lab in labs:
-        count = len(CHECKS[lab])
-        if args.step and not 1 <= args.step <= count:
-            parser.error(f"{lab} has steps 1 to {count}")
-        if args.step:
-            ok = print_single(lab, args.step, args.solution) and ok
-        else:
-            results, problem = run_all_steps(lab, args.solution)
-            print_board(lab, results, problem, detail=args.lab != "all", solution=args.solution)
-            ok = ok and not problem and all(r.status == "PASS" for r in results)
+        if args.step and not 1 <= args.step <= len(CHECKS[lab]):
+            parser.error(f"{lab} has steps 1 to {len(CHECKS[lab])}")
+    ok = all([run_one_lab(lab, args) for lab in labs])
     if args.lab == "all" and not args.step:
         print("\nAll labs pass." if ok else "\nRun  python check.py labN  for the next step of a lab.")
     return 0 if ok else 1
