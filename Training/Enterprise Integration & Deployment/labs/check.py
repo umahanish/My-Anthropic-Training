@@ -681,8 +681,32 @@ def crashed(lab: str, step: int, exc: Exception, frames, path: Path) -> Result:
         f"[FAIL] {lab} step {step} ({name}): your code raised {type(exc).__name__}: {exc}",
         f"  Where: {where}" if where else
         "  It happened while the checker called your function; read the message above for a clue.",
-        "  Fix: read that line and the error name. KeyError = a dict key that isn't there (check the "
-        "spelling); TypeError = a value of the wrong kind; IndexError = a list shorter than you thought."])
+        f"  Fix: {error_hint(exc)}"])
+
+
+def error_hint(exc: Exception) -> str:
+    """What the most common Python errors mean, in plain words, with the usual cause."""
+    if isinstance(exc, NameError) and not isinstance(exc, AttributeError):
+        missing = re.search(r"name '(\w+)' is not defined", str(exc))
+        name = missing.group(1) if missing else "that name"
+        return (f"NameError means the code uses `{name}` but never set it. Check the spelling matches the line "
+                f"where you created it (for example out_tokens vs output_tokens), and that that line comes first.")
+    hints = {
+        AttributeError: "AttributeError means a value doesn't have the thing you asked for: a misspelled name after "
+                        "a dot (labkit.PRICE instead of labkit.PRICES), or .split() on something that isn't text.",
+        KeyError: "KeyError means the dict has no such key. Check the spelling and the quotes, and use "
+                  ".get(key, default) when the key can be missing.",
+        TypeError: "TypeError means a value of the wrong kind: adding text to a number, calling a function with "
+                   "too many or too few values, or using None where a number was expected.",
+        IndexError: "IndexError means the list is shorter than you thought: the position you asked for isn't there.",
+        ValueError: "ValueError means the right kind of value but the wrong content, for example "
+                    "a, b = text.split(\"@\") on text with no @ in it.",
+        ZeroDivisionError: "ZeroDivisionError means you divided by 0: check for an empty list first.",
+    }
+    for kind, hint in hints.items():
+        if isinstance(exc, kind):
+            return hint
+    return "read the line above and the error name, change the code, and check again."
 
 
 def classify(lab: str, step: int, exc: Exception, solution: bool) -> Result:

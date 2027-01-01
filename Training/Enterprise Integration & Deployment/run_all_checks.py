@@ -144,6 +144,13 @@ def student_mistakes(copy: Path) -> None:
          "1", ["never runs", "comes after the return"]),
         ("lab1 code written but raise line kept: the note says delete it",
          starter.replace("# YOUR CODE FOR STEP 1 GOES HERE.", "price = 1  #"), "1", ["raise NotImplementedError(...)  line is still"]),
+        ("lab1 NameError from a spelling mix-up is explained",
+         swap(starter, solution, ["cost_per_call"]).replace(
+             '    # YOUR CODE FOR STEP 2 GOES HERE. Then delete the raise line below.\n', "").replace(
+             '    raise NotImplementedError("STEP 2: use cost_per_call and the effort multiplier")  # <- DELETE this line',
+             '    model, effort = config.split("@")\n    out_tokens = route["output_tokens"] * EFFORT_MULTIPLIER[effort]\n'
+             '    return cost_per_call(model, route["input_tokens"], output_tokens) * route["calls_per_month"]'),
+         "2", ["NameError means the code uses `output_tokens` but never set it"]),
         ("lab1 syntax error names the line",
          starter.replace("def monthly_cost(route: dict, config: str) -> float:",
                          "def monthly_cost(route: dict, config: str) -> float"), "1", ["has a mistake on line"]),

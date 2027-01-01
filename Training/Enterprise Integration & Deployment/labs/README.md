@@ -36,8 +36,16 @@ learn is in reading that code and the checker's answer. This is all the Python y
 
 **How to read a `[FAIL]`:** the first line names the step and what the checker tried, for example
 `cost_per_call('claude-haiku-5-5', 150000, 1000)`. `got:` is what your code returned; `expected:` is the
-right answer; `Fix:` says what to change. An error such as `KeyError` or `TypeError` comes with the line
-number in your file where it happened.
+right answer; `Fix:` says what to change. An error comes with the line number in your file where it
+happened. The ones you'll meet most:
+
+- `NameError`: a name used but never set. Usually a spelling difference, such as `out_tokens` on one line and
+  `output_tokens` on another. Use one spelling everywhere.
+- `KeyError`: a dict key that isn't there. Check the spelling and the quotes.
+- `AttributeError`: a misspelled name after a dot, such as `labkit.PRICE` instead of `labkit.PRICES`.
+- `TypeError`: a value of the wrong kind, such as adding text to a number.
+- `IndentationError` or `SyntaxError`: Python can't read the file: spaces at the start of a line that don't
+  line up, or a missing `:` or bracket. The checker names the line.
 
 **You need:** Python 3.10 or later. Nothing else: no `pip install`, no API key, no internet, no
 cloud account. That's on purpose, so the labs run on a locked-down corporate laptop.
