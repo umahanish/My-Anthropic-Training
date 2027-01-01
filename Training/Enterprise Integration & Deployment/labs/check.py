@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Check your Module 9 lab work, one step at a time.
 
+    python check.py                   where to start, and how far you are in every lab
     python check.py lab1 --step 1     check one step
-    python check.py lab1              check every step of one lab, stopping at the first problem
+    python check.py lab1              your progress in one lab, and what to do next
     python check.py all               check every lab
     python check.py all --solution    check the reference solutions (trainers)
 
-Each failing check says what it tried, what it got, what it expected, and what to fix.
+Every run prints a line for each step it checks:
+    [PASS]  the step works: move on
+    [TODO]  the step isn't written yet (its raise NotImplementedError line is still there)
+    [WAIT]  the step uses an earlier step that isn't written yet: do that one first
+    [FAIL]  the step runs but gives a wrong answer: it says what it tried, what it got, and what to fix
 Standard library only: no API key, no network, no pip install.
 """
 from __future__ import annotations
@@ -15,6 +20,7 @@ import argparse
 import copy
 import importlib.util
 import json
+import re
 import sys
 import traceback
 from pathlib import Path
@@ -41,29 +47,30 @@ class StepFailed(Exception):
         self.fix = fix
 
 
-def load_module(lab: str, solution: bool):
-    folder = LABS / "solutions" if solution else LABS
-    path = folder / f"{FILES[lab]}.py"
-    spec = importlib.util.spec_from_file_location(f"{FILES[lab]}_{'ref' if solution else 'yours'}", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def data_file(name: str, solution: bool) -> dict:
     """A JSON file the student edits: labs/data/<name>, or the reference copy in solutions/."""
     path = (LABS / "solutions" / name) if solution else (labkit.DATA / name)
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+NONE_HINT = ("\n  Note: your function returned None. That usually means it has no `return` line, or the "
+             "`return` sits inside an `if` that didn't run.")
+
+
+def _mismatch(label: str, got, expected, fix: str) -> StepFailed:
+    if got is None and expected is not None:
+        fix += NONE_HINT
+    return StepFailed(f"{label}\n    got:      {got!r}\n    expected: {expected!r}", fix)
+
+
 def expect(label: str, got, expected, fix: str) -> None:
     if got != expected:
-        raise StepFailed(f"{label}\n    got:      {got!r}\n    expected: {expected!r}", fix)
+        raise _mismatch(label, got, expected, fix)
 
 
 def expect_close(label: str, got: float, expected: float, fix: str) -> None:
-    if not isinstance(got, (int, float)) or abs(got - expected) > 1e-6:
-        raise StepFailed(f"{label}\n    got:      {got!r}\n    expected: {expected!r}", fix)
+    if isinstance(got, bool) or not isinstance(got, (int, float)) or abs(got - expected) > 1e-6:
+        raise _mismatch(label, got, expected, fix)
 
 
 def require(ok: bool, problem: str, fix: str) -> None:
@@ -219,10 +226,18 @@ def lab2_step6(mod, ref, solution):
 
 # ---------------------------------------------------------------- Lab 3: enterprise search
 
-# Lab 3's connector setups, read from the data files: the starter's (hr_wiki on a shared service
-# account) and the reference fix (every source per person).
-SHARED = {k: v for k, v in labkit.load_json("search_connectors.json").items() if not k.startswith("_")}
-PER_USER = {k: v for k, v in data_file("search_connectors.json", True).items() if not k.startswith("_")}
+# Lab 3's two connector setups, written out here so that a typo in the file you edit for step 5
+# can't stop the checker from starting: the starter's (hr_wiki on a shared service account) and the
+# reference fix (every source per person).
+SHARED = {
+    "google_drive": {"auth": "per_user"}, "slack": {"auth": "per_user"}, "github": {"auth": "per_user"},
+    "hr_wiki": {"auth": "shared_credential", "service_account": "svc-hr-wiki",
+                "service_account_groups": ["hr", "all-staff"]},
+}
+PER_USER = {
+    "google_drive": {"auth": "per_user"}, "slack": {"auth": "per_user"}, "github": {"auth": "per_user"},
+    "hr_wiki": {"auth": "per_user"},
+}
 QUERIES = labkit.LAB3_QUESTIONS + ["Nimbus renewal", "the and for", "PTO, policy!", "billing-service README"]
 
 
@@ -429,57 +444,349 @@ CHECKS = {
     "lab5": [lab5_step1, lab5_step2, lab5_step3, lab5_step4, lab5_step5],
 }
 
+# What each step asks you to write: a function in the lab file, or ("file", path) for a step where you
+# edit a JSON file instead of writing code.
+STEPS = {
+    "lab1": ["cost_per_call", "monthly_cost", "pick_config", "savings_vs_baseline"],
+    "lab2": ["roles_of", "has_feature", "connector_policy", "admin_access", "spend_limit",
+             ("file", "data/rollout_design.json")],
+    "lab3": ["score", "can_read", "identity_for", "ask_your_org", ("file", "data/search_connectors.json")],
+    "lab4": ["find_urls", "hidden_urls", "review", "verdict", "extra_rules"],
+    "lab5": ["layer_value", "merged_rules", "effective_settings", "decision",
+             ("file", "data/engineering_managed_settings.json")],
+}
 
-def run_step(lab: str, step: int, mod, ref, solution: bool) -> bool:
-    label = f"{lab} step {step}"
+TITLES = {
+    "lab1": "Lab 1: choose the model with data",
+    "lab2": "Lab 2: who gets what in an Enterprise org",
+    "lab3": "Lab 3: why Ask Your Org gives different people different answers",
+    "lab4": "Lab 4: review a skill before people install it",
+    "lab5": "Lab 5 (homework): Claude Code managed settings",
+}
+
+# A short line shown under a lab's progress list.
+NOTES = {
+    "lab2": "Not a coder? Step 6 is a JSON edit that works on its own:  python check.py lab2 --step 6",
+    "lab3": "Not a coder? Step 5 is a JSON edit that works on its own:  python check.py lab3 --step 5",
+    "lab4": "Step 5 is a challenge: do steps 1 to 4 first.",
+    "lab5": "Not a coder? Step 5 is a JSON edit that works on its own:  python check.py lab5 --step 5",
+}
+
+RAISE_LINE = re.compile(r'raise NotImplementedError\("STEP (\d+)')
+JSON_HELP = ("JSON is strict: no comma after the last item, no comments, and double quotes (\") around every "
+             "name and text value. The error points at the line just after the problem.")
+
+
+class Result:
+    """What happened when one step was checked."""
+
+    def __init__(self, status: str, summary: str, detail: list[str] | None = None, needs: list[int] | None = None):
+        self.status = status      # PASS, TODO, WAIT or FAIL
+        self.summary = summary    # one line for the progress list
+        self.detail = detail or []
+        self.needs = needs or []  # earlier steps this one is waiting on
+
+
+def lab_file(lab: str, solution: bool = False) -> Path:
+    return (LABS / "solutions" if solution else LABS) / f"{FILES[lab]}.py"
+
+
+def step_name(lab: str, step: int) -> str:
+    what = STEPS[lab][step - 1]
+    return f"edit {what[1]}" if isinstance(what, tuple) else what
+
+
+def is_file_step(lab: str, step: int) -> bool:
+    return isinstance(STEPS[lab][step - 1], tuple)
+
+
+def step_of_function(lab: str, name: str) -> int | None:
+    for number, what in enumerate(STEPS[lab], start=1):
+        if what == name:
+            return number
+    return None
+
+
+def line_of(path: Path, pattern: str) -> int | None:
+    try:
+        for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if pattern in text:
+                return number
+    except OSError:
+        pass
+    return None
+
+
+def raise_line(lab: str, step: int) -> int | None:
+    """The line of STEP n's raise NotImplementedError in the student's file, if it's still there."""
+    return line_of(lab_file(lab), f'raise NotImplementedError("STEP {step}')
+
+
+def def_line(lab: str, step: int) -> int | None:
+    return line_of(lab_file(lab), f"def {STEPS[lab][step - 1]}(")
+
+
+def load_module(lab: str, solution: bool):
+    path = lab_file(lab, solution)
+    spec = importlib.util.spec_from_file_location(f"{FILES[lab]}_{'ref' if solution else 'yours'}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_problem(lab: str, exc: BaseException) -> list[str]:
+    """Explain, in plain words, why the student's lab file can't be loaded at all."""
+    name = f"{FILES[lab]}.py"
+    if isinstance(exc, SyntaxError):
+        where = f"line {exc.lineno}" if exc.lineno else "somewhere"
+        kind = "The spaces at the start of a line don't line up" if isinstance(exc, IndentationError) else \
+            "Python can't read this line"
+        lines = [f"{name} has a mistake on {where}: {exc.msg}.",
+                 f"  {kind}, so no step can be checked until it's fixed."]
+        if exc.text:
+            lines.append(f"  Line {exc.lineno}:  {exc.text.rstrip()}")
+        lines.append("  Usual causes: a missing ':' at the end of a def or if line, a bracket or quote not "
+                     "closed, or code inside a function without its 4 spaces at the start.")
+        return lines
+    if isinstance(exc, json.JSONDecodeError):
+        return [f"A data file isn't valid JSON: {exc.msg} at line {exc.lineno}, column {exc.colno}.", f"  {JSON_HELP}"]
+    if isinstance(exc, SystemExit):
+        return [f"{name} stopped Python while loading (exit() or sys.exit() outside a function).",
+                "  Take that line out: the checker needs to load the file to test it."]
+    return [f"{name} doesn't load: {type(exc).__name__}: {exc}",
+            f"  Code outside the functions runs as soon as the file loads. Look at what you added outside "
+            f"a def in {name}."]
+
+
+def missing_functions(lab: str, mod) -> list[int]:
+    return [n for n, what in enumerate(STEPS[lab], start=1)
+            if not isinstance(what, tuple) and not callable(getattr(mod, what, None))]
+
+
+def missing_def(lab: str, step: int) -> Result:
+    name = STEPS[lab][step - 1]
+    return Result("FAIL", f"the 'def {name}(' line is missing",
+                  [f"[FAIL] {lab} step {step} ({name}): the line  def {name}(...):  is missing or commented out "
+                   f"in {FILES[lab]}.py.",
+                   "  Fix: put the def line back exactly as it was, with no # in front. Keep the def line and "
+                   "the docstring under it; only the  raise NotImplementedError(...)  line should go.",
+                   f"  (The untouched line is also in the lab file on GitHub, or ask your trainer.)"])
+
+
+def student_frames(tb, path: Path):
+    frames = traceback.extract_tb(tb)
+    target = str(path.resolve())
+    return [f for f in frames if str(Path(f.filename).resolve()) == target]
+
+
+def classify(lab: str, step: int, exc: BaseException, mod, solution: bool) -> Result:
+    """Turn an exception from a step's check into a plain-language result."""
+    name = step_name(lab, step)
+    path = lab_file(lab, solution)
+    frames = student_frames(exc.__traceback__, path)
+    if isinstance(exc, NotImplementedError):
+        raised_in = step_of_function(lab, frames[-1].name) if frames else None
+        if raised_in is None:
+            match = re.match(r"STEP (\d+)", str(exc))
+            raised_in = int(match.group(1)) if match else step
+        hint = re.sub(r"^STEP \d+:\s*", "", str(exc))
+        if raised_in == step:
+            line = raise_line(lab, step) or def_line(lab, step)
+            at = f", line {line}" if line else ""
+            return Result("TODO", f"not written yet (line {line})" if line else "not written yet", [
+                f"[TODO] {lab} step {step} ({name}): not written yet. That's normal before you start this step.",
+                f"  Do this: open {path.name}, go to STEP {step}{at}. Write your code above the",
+                f"           raise NotImplementedError(...) line, then delete that raise line and save.",
+                f"  Hint:    {hint}" if hint else "",
+                f"  Check:   python check.py {lab} --step {step}",
+            ])
+        other = step_name(lab, raised_in)
+        return Result("WAIT", f"waiting on step {raised_in} ({other})", [
+            f"[WAIT] {lab} step {step} ({name}): this step uses {other} from step {raised_in}, which isn't "
+            f"written yet.",
+            f"  Your step {step} code may be fine: it can't be checked until the steps it uses work.",
+        ], needs=[raised_in])
+    if isinstance(exc, StepFailed):
+        return Result("FAIL", exc.problem.splitlines()[0][:70],
+                      [f"[FAIL] {lab} step {step} ({name}): {exc.problem}", f"  Fix: {exc.fix}"])
+    if isinstance(exc, json.JSONDecodeError):
+        return Result("FAIL", "the JSON file doesn't parse", [
+            f"[FAIL] {lab} step {step}: {step_name(lab, step)[5:] if is_file_step(lab, step) else 'a data file'} "
+            f"isn't valid JSON: {exc.msg} at line {exc.lineno}, column {exc.colno}.",
+            f"  Fix: {JSON_HELP}"])
+    if isinstance(exc, NameError) and not isinstance(exc, AttributeError):
+        missing = re.search(r"name '(\w+)' is not defined", str(exc))
+        gone = step_of_function(lab, missing.group(1)) if missing else None
+        if gone:
+            return Result("WAIT", f"waiting on step {gone}: its def line is missing", [
+                f"[WAIT] {lab} step {step} ({name}): this step uses {missing.group(1)} (step {gone}), but the "
+                f"line  def {missing.group(1)}(...):  is missing or commented out.",
+                f"  Fix: put that def line back, then check step {gone} first.",
+            ], needs=[gone])
+    if isinstance(exc, SystemExit):
+        return Result("FAIL", "your code called exit()", [
+            f"[FAIL] {lab} step {step} ({name}): your code called exit() or sys.exit(), which stops Python.",
+            "  Fix: use  return  to hand back a value; don't stop the program inside a lab function."])
+    if isinstance(exc, RecursionError):
+        return Result("FAIL", "your function calls itself forever", [
+            f"[FAIL] {lab} step {step} ({name}): your function keeps calling itself (RecursionError).",
+            "  Fix: a step function should call the EARLIER steps' functions, not its own name."])
+    where = f" at line {frames[-1].lineno}: {frames[-1].line}" if frames else ""
+    return Result("FAIL", f"your code raised {type(exc).__name__}", [
+        f"[FAIL] {lab} step {step} ({name}): your code raised {type(exc).__name__}: {exc}",
+        f"  Where: {path.name}{where}" if where else
+        "  It happened while the checker called your function; read the message above for a clue.",
+        "  Fix: read that line and the error name. KeyError = a dict key that isn't there (check the "
+        "spelling); TypeError = a value of the wrong kind; IndexError = a list shorter than you thought."])
+
+
+def check_step(lab: str, step: int, mod, ref, solution: bool) -> Result:
+    name = step_name(lab, step)
+    if mod is None and not is_file_step(lab, step):
+        return Result("FAIL", "the lab file doesn't load")
+    if not is_file_step(lab, step) and step in missing_functions(lab, mod):
+        return missing_def(lab, step)
     try:
         CHECKS[lab][step - 1](mod, ref, solution)
-    except NotImplementedError as exc:
-        print(f"[TODO] {label}: not written yet. {exc}")
-        return False
-    except StepFailed as exc:
-        print(f"[FAIL] {label}: {exc.problem}\n  Fix: {exc.fix}")
-        return False
-    except Exception as exc:  # show the student's own error, briefly
-        frames = [f for f in traceback.extract_tb(exc.__traceback__) if FILES[lab] in f.filename]
-        where = f" (line {frames[-1].lineno}: {frames[-1].line})" if frames else ""
-        print(f"[FAIL] {label}: your code raised {type(exc).__name__}: {exc}{where}")
-        return False
-    print(f"[PASS] {label}")
-    return True
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001 - every outcome must be explained, even exit()
+        return classify(lab, step, exc, mod, solution)
+    return Result("PASS", "passes", [f"[PASS] {lab} step {step} ({name})"])
 
 
-def run_lab(lab: str, steps: list[int], solution: bool) -> bool:
+def load(lab: str, solution: bool):
+    """Load the reference and the student's module. Returns (mod, ref, problem lines or None)."""
     ref = load_module(lab, solution=True)
+    if solution:
+        return ref, ref, None
     try:
-        mod = ref if solution else load_module(lab, solution=False)
-    except Exception as exc:
-        print(f"[FAIL] {lab}: {FILES[lab]}.py doesn't load: {type(exc).__name__}: {exc}")
+        return load_module(lab, solution=False), ref, None
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001
+        return None, ref, load_problem(lab, exc)
+
+
+def run_all_steps(lab: str, solution: bool):
+    mod, ref, problem = load(lab, solution)
+    results = [check_step(lab, n, mod, ref, solution) for n in range(1, len(CHECKS[lab]) + 1)]
+    return results, problem
+
+
+def next_command(lab: str, step: int) -> str:
+    return f"python check.py {lab} --step {step}"
+
+
+def print_board(lab: str, results: list[Result], problem: list[str] | None, detail: bool,
+                solution: bool = False) -> None:
+    passed = sum(r.status == "PASS" for r in results)
+    print(f"\n{TITLES[lab]}   ({FILES[lab]}.py)")
+    if problem:
+        print("\n".join(f"  {line}" if i else f"  [FAIL] {line}" for i, line in enumerate(problem)))
+    width = max(len(step_name(lab, n)) for n in range(1, len(results) + 1))
+    for n, r in enumerate(results, start=1):
+        print(f"  [{r.status}] step {n}  {step_name(lab, n).ljust(width)}  {'' if r.status == 'PASS' else r.summary}"
+              .rstrip())
+    print(f"  {passed} of {len(results)} steps pass.")
+    if passed == len(results):
+        script = f"{'solutions/' if solution else ''}{FILES[lab]}.py"
+        print(f"  Done. See the result:  python {script}" + (f"  (and: python {script} challenge)"
+                                                             if lab == "lab4" else ""))
+        return
+    first = next(n for n, r in enumerate(results, start=1) if r.status != "PASS")
+    if results[first - 1].needs:
+        first = min(results[first - 1].needs)
+    if detail and not problem:
+        print("\n  Next step to work on:")
+        for line in results[first - 1].detail:
+            if line:
+                print(f"  {line}")
+        if any(r.status == "FAIL" for r in results[first:]):
+            print("  Work in order: a later step often fails only because an earlier one does.")
+    print(f"  Next: step {first}  ->  {next_command(lab, first)}")
+    if lab in NOTES:
+        print(f"  {NOTES[lab]}")
+
+
+def print_single(lab: str, step: int, solution: bool) -> bool:
+    mod, ref, problem = load(lab, solution)
+    if problem and not is_file_step(lab, step):
+        print(f"[FAIL] {lab} step {step}: " + "\n".join(problem))
         return False
-    for step in steps:
-        if not run_step(lab, step, mod, ref, solution):
-            return False
-    return True
+    result = check_step(lab, step, mod, ref, solution)
+    for line in result.detail or [f"[{result.status}] {lab} step {step}: {result.summary}"]:
+        if line:
+            print(line)
+    if step > 1 and not is_file_step(lab, step):
+        earlier = [(n, check_step(lab, n, mod, ref, solution).status) for n in range(1, step)
+                   if not is_file_step(lab, n)]
+        todo = [n for n, status in earlier if status != "PASS"]
+        if todo:
+            print("  Earlier steps: " + ", ".join(f"step {n} {status}" for n, status in earlier) + ".")
+            print(f"  Do the steps in order. Next:  {next_command(lab, todo[0])}")
+            return result.status == "PASS"
+    if result.status == "PASS":
+        total = len(CHECKS[lab])
+        print(f"  Next: {next_command(lab, step + 1)}" if step < total else
+              f"  That was the last step. Check the whole lab:  python check.py {lab}")
+    return result.status == "PASS"
+
+
+def start_here() -> int:
+    print("START HERE: five labs, each one Python file with numbered steps. You write one step, run the")
+    print("checker, and it says [PASS], [TODO] (not written yet), [WAIT] (needs an earlier step) or [FAIL].\n")
+    first_open = None
+    for lab in FILES:
+        results, problem = run_all_steps(lab, solution=False)
+        passed = sum(r.status == "PASS" for r in results)
+        state = "cannot load, see  python check.py " + lab if problem else f"{passed} of {len(results)} steps pass"
+        print(f"  {lab}  {TITLES[lab].split(': ', 1)[1].ljust(58)} {state}")
+        if first_open is None and (problem or passed < len(results)):
+            first_open = lab
+    if first_open is None:
+        print("\nEvery lab passes. Well done.")
+        return 0
+    print(f"\nStart with:  python check.py {first_open}")
+    print("It shows your progress and exactly which line to edit next. More: labs/README.md, 'Start here'.")
+    return 1
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check Module 9 lab steps.")
-    parser.add_argument("lab", choices=[*FILES, "all"])
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # never crash on a character the console can't show
+    parser = argparse.ArgumentParser(
+        description="Check Module 9 lab steps. Run with no arguments to see where to start.",
+        epilog="Examples:  python check.py lab1 --step 1     python check.py lab1     python check.py all")
+    parser.add_argument("lab", nargs="?", choices=[*FILES, "all"], help="lab1 ... lab5, or all")
     parser.add_argument("--step", type=int, help="check only this step")
     parser.add_argument("--solution", action="store_true", help="check the reference solutions (trainers)")
     args = parser.parse_args(argv)
+    print(f"Module 9 lab checker (Python {sys.version.split()[0]})", flush=True)
+    if args.lab is None:
+        if args.step:
+            parser.error("say which lab, for example:  python check.py lab1 --step 1")
+        return start_here()
     labs = list(FILES) if args.lab == "all" else [args.lab]
     ok = True
     for lab in labs:
         count = len(CHECKS[lab])
         if args.step and not 1 <= args.step <= count:
             parser.error(f"{lab} has steps 1 to {count}")
-        steps = [args.step] if args.step else list(range(1, count + 1))
-        ok = run_lab(lab, steps, args.solution) and ok
-    if ok and not args.step and args.lab != "all":
-        print(f"\nAll {args.lab} steps pass. Run  python {FILES[args.lab]}.py  to see the result.")
+        if args.step:
+            ok = print_single(lab, args.step, args.solution) and ok
+        else:
+            results, problem = run_all_steps(lab, args.solution)
+            print_board(lab, results, problem, detail=args.lab != "all", solution=args.solution)
+            ok = ok and not problem and all(r.status == "PASS" for r in results)
+    if args.lab == "all" and not args.step:
+        print("\nAll labs pass." if ok else "\nRun  python check.py labN  for the next step of a lab.")
     return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\nStopped (Ctrl+C).")
+        sys.exit(130)

@@ -43,7 +43,7 @@ The workshops and labs pair up: discuss the decision in Part C, then prove it in
 
 | Time | Topic | Block | Notes |
 |---|---|---|---|
-| 0:00 | Setup | Pro sign-in and `python labs/check.py lab1 --step 1` | It should print `[TODO]`, not an error. Draw the three surfaces (apps, Claude Code, API) on the whiteboard while people set up |
+| 0:00 | Setup | Pro sign-in, then `python check.py` in `labs/` | It should list the five labs with `0 of N steps pass`, not an error. Do [Start here](labs/README.md#start-here-your-first-10-minutes) step 5 (Lab 1 step 1) live together, so everyone sees a `[FAIL]` turn into a `[PASS]`. Draw the three surfaces (apps, Claude Code, API) on the whiteboard while people set up |
 | 0:10 | **9.1** | Concepts §6 (10), Workshop 9.1 (15), Pro Lab P1 (10), Lab 1 (25) | Workshop first (opinions), then P1 (feel), then Lab 1 (data). Ask who changed their mind. Take 3 minutes of the concepts slot for the Opus 5.6 and Sonnet 5.6 news ([updates, item 1](December_2026_Updates.md#1-new-models-claude-opus-56-and-sonnet-56-21-december)) |
 | 1:10 | **9.2** | Role table and case studies (15), Pro Lab P2 (15), discussion (10) | Pairs read one case study each and report back. P2 uses made-up data only |
 | 1:50 | Break | 10 min | |
@@ -112,7 +112,12 @@ Lab 3 step 5) still work on their own.
 | Symptom | Usually | Quick fix |
 |---|---|---|
 | `ModuleNotFoundError: labkit` | Ran from the wrong folder | `cd` into `labs/` first |
-| `[TODO] ... not written yet` after editing | Left the `raise NotImplementedError(...)` line in | Delete the `raise` line |
+| `[TODO] ... not written yet` at the start | Nothing wrong: the step isn't written yet | Write it at the line the checker names, delete the `raise` line |
+| `[TODO] ... not written yet` after editing | Left the `raise NotImplementedError(...)` line in, or didn't save | Delete the `raise` line and save |
+| `[WAIT] ... uses monthly_cost from step 2` | Wrote a later step before an earlier one | Finish the step it names; the later code may already be right |
+| `def pick_config(...): is missing or commented out` | Commented out the `def` line instead of the `raise` line | Put the `def` line back; only the `raise` line goes |
+| A command prints nothing, not even `Module 9 lab checker` | `python` is the Microsoft Store shortcut, or the venv isn't active in this terminal | `python --version` to see; use `py`, or activate the venv |
+| Lost, or joined late | Doesn't know which step is next | `python check.py` (no arguments) shows every lab's progress and where to start |
 | Lab 1 step 1 fails only for Haiku | Used `>=` for the long-prompt rule | It's "over 100,000", so `>` |
 | Lab 1 step 3 picks Sonnet for `architecture_draft` | Compared model names, not cost | Sort by `monthly_cost` |
 | Lab 2 step 2 gives built-in members nothing | Checked custom roles for everyone | Built-in roles: rule 2, before roles |
