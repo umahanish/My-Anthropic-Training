@@ -11,6 +11,11 @@
 >
 > Windows: if `python` is not found, use `py`. macOS: use `python3`.
 
+> **First time? Start here.** Run `python run_agent.py` (step 0 below), then `python check_step.py` with no
+> number. It lists the seven steps, shows `TODO` for each one (that's correct: nothing is written yet) and
+> names the exact line in `my_ops.py` to edit next. In each function, keep the `def` line and the docstring,
+> and replace only the line marked `# STARTER LINE`. More help: [the labs start page](../README.md).
+
 You get a working agent, **Contract Helper**, that answers questions about vendor contracts with three tools.
 It has no tracing and no guards. You add them in `my_ops.py`, one step at a time, and a checker tells you
 exactly what to fix after each step.
@@ -69,7 +74,9 @@ No spans recorded yet. Finish STEP 1 (Tracer) to see the dashboard.
 
 ## The steps
 
-Open `my_ops.py`. Each function has a docstring that says what to build. After each step run its check.
+Open `my_ops.py`. Each function has a docstring that says what to build, and one line marked
+`# STARTER LINE` for you to replace. After each step run its check. `python check_step.py` with no number
+shows all seven at once and the next one to do.
 
 | Step | You build | Check | Why it matters in production |
 |---|---|---|---|

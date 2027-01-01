@@ -36,7 +36,9 @@ def run(name: str, args: list[str], cwd: Path, expect: str, expect_exit: int = 0
 def main() -> int:
     a = LABS / "build_your_own"
     run("Lab A: solution passes every step", ["check_step.py", "all", "--file", SOLUTION], a, "PASS  end to end")
-    run("Lab A: starter fails step 1 with a fix", ["check_step.py", "1"], a, "Fix:", expect_exit=1)
+    run("Lab A: starter says TODO at step 1, with the line to edit", ["check_step.py", "1"], a, "TODO  STEP 1", expect_exit=1)
+    run("Lab A: no step given shows progress and where to start", ["check_step.py"], a, "Next:  python check_step.py 1",
+        expect_exit=1)
     traces = a / "traces.jsonl"
     saved = traces.read_bytes() if traces.exists() else None  # keep a student's own trace
     run("Lab A: run_agent dashboard", ["run_agent.py", "--ops", SOLUTION], a, "attack success rate 0% of 5")

@@ -60,7 +60,11 @@ flowchart LR
 
 ## Quick start
 
-You need Python 3.10 or newer. Check every lab works (about 30 seconds, no network):
+**First time with these labs?** Start at [labs/README.md](labs/README.md): the order of the four labs,
+the first command for each and what you should see.
+
+You need Python 3.10 or newer. On Windows, `python` and `py` both work: use `python` inside a virtual
+environment (venv), and `py` if `python` isn't found. Check every lab works (about 30 seconds, no network):
 
 ```bash
 python run_all_checks.py        # macOS: python3 run_all_checks.py   Windows: py run_all_checks.py
