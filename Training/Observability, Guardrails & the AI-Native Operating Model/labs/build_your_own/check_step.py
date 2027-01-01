@@ -1,20 +1,26 @@
 """Check your my_ops.py one step at a time. No API key, no network.
 
+    python check_step.py                             # your progress, and where to start
     python check_step.py 1                           # check STEP 1
     python check_step.py all                         # steps 1 to 7, then an end-to-end run
     python check_step.py 4 --file my_ops_solution.py # check another file
 
+TODO means a step isn't written yet (its "# STARTER LINE" is still there): that's normal at the start.
 Each failed check says what is wrong and how to fix it.
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import base64
+import inspect
 import json
 import os
 import re
 import sys
 import tempfile
+import textwrap
+import traceback
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -271,40 +277,149 @@ def end_to_end(ops) -> str:
 STEPS = {1: step1, 2: step2, 3: step3, 4: step4, 5: step5, 6: step6, 7: step7}
 
 
-def run(which: str, path: Path) -> bool:
+# What each step asks you to write in my_ops.py, and its one-line goal.
+TARGETS = {1: ("Tracer", "span", "nested spans in traces.jsonl"), 2: (None, "redact", "content off by default"),
+           3: (None, "record_usage", "tokens and cost on every model span"),
+           4: (None, "screen_input", "input guard"), 5: (None, "screen_output", "output guard"),
+           6: (None, "check_tool", "tool guard: allowlist plus human approval"),
+           7: (None, "scorecard", "attack success rate and false positive rate")}
+MARKER = "STARTER LINE"
+
+
+def target(ops, number: int):
+    owner, name, _ = TARGETS[number]
+    holder = getattr(ops, owner, None) if owner else ops
+    return getattr(holder, name, None), (f"{owner}.{name}" if owner else name)
+
+
+def not_started(ops, number: int, path: Path):
+    """The line number of the untouched STARTER LINE for this step, or None once the student has started."""
+    func, _ = target(ops, number)
     try:
-        ops = load_ops(path)
+        lines, first = inspect.getsourcelines(inspect.unwrap(func))
+    except (TypeError, OSError):
+        return None
+    marked = [first + i for i, line in enumerate(lines) if MARKER in line]
+    if not marked:
+        return None
+    try:  # still the starter only if the body is just the one starter statement (docstring aside)
+        node = next(n for n in ast.walk(ast.parse(textwrap.dedent("".join(lines))))
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)))
+    except (SyntaxError, StopIteration):
+        return None
+    body = [s for s in node.body if not (isinstance(s, ast.Expr) and isinstance(getattr(s, "value", None), ast.Constant)
+                                         and isinstance(s.value.value, str))]
+    return marked[0] if len(body) <= 1 else None
+
+
+def check(ops, number, fn, path: Path):
+    """Run one check. Returns (status, lines): status is PASS, TODO or FAIL."""
+    label = f"STEP {number}" if isinstance(number, int) else number
+    if isinstance(number, int):
+        func, name = target(ops, number)
+        if func is None:
+            return "FAIL", [f"FAIL  {label}: {name} is missing from {path.name}.",
+                            f"      Fix: put its def line back, with no # in front. Keep the def line and the "
+                            f"docstring; replace only the line marked # {MARKER}."]
+        line = not_started(ops, number, path)
+        if line:
+            return "TODO", [f"TODO  {label} ({name}): not written yet. That's normal before you start this step.",
+                            f"      Do this: open {path.name}, go to line {line} (marked # {MARKER}), replace that "
+                            f"line with your code, save.",
+                            f"      The STEP {number} comment and the docstring above that line say what to build. "
+                            f"Then run:  python check_step.py {number}"]
+    try:
+        return "PASS", [f"PASS  {label}: {fn(ops)}"]
+    except KeyboardInterrupt:
+        raise
+    except StepFailed as e:
+        return "FAIL", [f"FAIL  {label}: {e}"] + [f"      Fix: {fix}" for fix in e.fixes]
+    except SystemExit:
+        return "FAIL", [f"FAIL  {label}: your code called exit() or sys.exit(), which stops Python.",
+                        "      Fix: use return to hand back a value."]
+    except Exception as e:  # a crash in student code is a failed step, with the reason
+        frames = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).resolve() == path.resolve()]
+        where = f" (line {frames[-1].lineno}: {frames[-1].line})" if frames else ""
+        return "FAIL", [f"FAIL  {label}: your code raised {type(e).__name__}: {e}{where}",
+                        "      Fix: read that line and the error name, change the code, and check again."]
+
+
+def load(path: Path):
+    try:
+        return load_ops(path), None
+    except KeyboardInterrupt:
+        raise
     except SyntaxError as e:
-        print(f"FAIL  Python can't read {path.name}: {e.msg} (line {e.lineno}).")
+        return None, (f"FAIL  Python can't read {path.name}: {e.msg} (line {e.lineno}). No step can be checked "
+                      f"until it's fixed. Usual causes: a missing ':' at the end of a def line, a bracket not "
+                      f"closed, or spaces at the start of a line that don't line up.")
+    except BaseException as e:  # show the student what broke when the file loads
+        return None, (f"FAIL  {path.name} fails when it loads: {type(e).__name__}: {e}. Code outside the "
+                      f"functions runs as soon as the file loads: look at what you added there.")
+
+
+def progress(path: Path) -> bool:
+    """No step given: every step's status, then the next one to work on."""
+    ops, problem = load(path)
+    print(f"Lab A progress   ({path.name})")
+    if problem:
+        print(problem)
         return False
-    except Exception as e:  # show the student what broke when the file loads
-        print(f"FAIL  {path.name} fails when it loads: {type(e).__name__}: {e}")
+    results = [(n, *check(ops, n, fn, path)) for n, fn in STEPS.items()]
+    for n, status, lines in results:
+        _, name = target(ops, n)
+        print(f"  {status}  STEP {n}  {name.ljust(13)} {TARGETS[n][2]}")
+    passed = sum(status == "PASS" for _, status, _ in results)
+    print(f"  {passed} of {len(results)} steps pass.")
+    if passed == len(results):
+        print("  All steps pass. Now run:  python check_step.py all   then   python run_agent.py")
+        return True
+    n, _, lines = next(r for r in results if r[1] != "PASS")
+    print("\nNext step to work on:")
+    print("\n".join(lines))
+    print(f"\nNext:  python check_step.py {n}")
+    return False
+
+
+def run(which: str, path: Path) -> bool:
+    ops, problem = load(path)
+    if problem:
+        print(problem)
         return False
     todo = list(STEPS.items()) if which == "all" else [(int(which), STEPS[int(which)])]
     if which == "all":
         todo.append(("end to end", end_to_end))
-    for number, check in todo:
-        label = f"STEP {number}" if isinstance(number, int) else number
-        try:
-            print(f"PASS  {label}: {check(ops)}")
-        except StepFailed as e:
-            print(f"FAIL  {label}: {e}")
-            for fix in e.fixes:
-                print(f"      Fix: {fix}")
+    for number, fn in todo:
+        status, lines = check(ops, number, fn, path)
+        print("\n".join(lines))
+        if status != "PASS":
+            if which == "all" and isinstance(number, int):
+                print(f"      Fix this step first, then run  python check_step.py {number}  or  all  again.")
             return False
-        except Exception as e:  # a crash in student code is a failed step, with the reason
-            print(f"FAIL  {label}: your code raised {type(e).__name__}: {e}")
-            return False
+    if which != "all":
+        nxt = int(which) + 1
+        print(f"      Next: python check_step.py {nxt}" if nxt in STEPS else
+              "      That was the last step. Now run:  python check_step.py all")
     return True
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=[str(n) for n in STEPS] + ["all"])
+    ap.add_argument("step", nargs="?", choices=[str(n) for n in STEPS] + ["all"],
+                    help="1 to 7, or all. Leave it out to see your progress and where to start.")
     ap.add_argument("--file", default="my_ops.py")
     args = ap.parse_args()
-    sys.exit(0 if run(args.step, HERE / args.file) else 1)
+    print(f"Lab A checker (Python {sys.version.split()[0]})", flush=True)
+    path = HERE / args.file
+    ok = progress(path) if args.step is None else run(args.step, path)
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nStopped (Ctrl+C).")
+        sys.exit(130)
