@@ -17,7 +17,12 @@ The rules (from Anthropic's help article "Set up role-based permissions on Enter
 Work through the steps, checking each one:
 
     python check.py lab2 --step 1      (then 2 ... 6)
+    python check.py lab2               (your progress, and the line to edit next)
     python lab2_governance.py          (prints an access matrix once step 5 passes)
+
+How to do a step: keep the def line, write your code where it says YOUR CODE FOR STEP N GOES HERE,
+then delete the raise NotImplementedError(...) line under it. [TODO] from the checker just means
+"not written yet".
 """
 from __future__ import annotations
 
@@ -29,36 +34,41 @@ BUILT_IN = {"User", "Owner", "Primary Owner"}
 # STEP 1: list a member's custom roles.
 # org["members"][name]["groups"] lists group names; org["groups"][group]["roles"] lists role names.
 # Return a sorted list with no duplicates. Built-in members (no groups) return [].
-def roles_of(org: dict, name: str) -> list[str]:
-    raise NotImplementedError("STEP 1: collect the roles of every group the member is in")
+def roles_of(org: dict, name: str) -> list[str]:  # keep this line
+    # YOUR CODE FOR STEP 1 GOES HERE. Then delete the raise line below.
+    raise NotImplementedError("STEP 1: collect the roles of every group the member is in")  # <- DELETE this line
 
 
 # STEP 2: does this member have this feature (for example "claude_code")?
 # Apply rules 1, 2 and 3 above, in that order.
-def has_feature(org: dict, name: str, feature: str) -> bool:
-    raise NotImplementedError("STEP 2: org ceiling first, then built-in roles, then the union of custom roles")
+def has_feature(org: dict, name: str, feature: str) -> bool:  # keep this line
+    # YOUR CODE FOR STEP 2 GOES HERE. Then delete the raise line below.
+    raise NotImplementedError("STEP 2: org ceiling first, then built-in roles, then the union of custom roles")  # <- DELETE this line
 
 
 # STEP 3: the connector policy that applies: "blocked", "always_ask" or "always_allow".
 # labkit.CONNECTOR_ORDER lists them from least to most permissive; use .index() to compare.
 # A connector missing from org["org"]["connectors"] counts as blocked.
 # Built-in members get the org policy. Custom members: rule 4.
-def connector_policy(org: dict, name: str, connector: str) -> str:
-    raise NotImplementedError("STEP 3: most permissive role grant, capped at the org policy")
+def connector_policy(org: dict, name: str, connector: str) -> str:  # keep this line
+    # YOUR CODE FOR STEP 3 GOES HERE. Then delete the raise line below.
+    raise NotImplementedError("STEP 3: most permissive role grant, capped at the org policy")  # <- DELETE this line
 
 
 # STEP 4: admin access to an area such as "Billing": "none", "view" or "manage".
 # Owner and Primary Owner: "manage" everywhere. User: "none". Custom: the highest level any of
 # their roles grants (a role's "permissions" dict); missing means "none". Use labkit.ACCESS_ORDER.
-def admin_access(org: dict, name: str, area: str) -> str:
-    raise NotImplementedError("STEP 4: owners manage everything, custom roles take the highest grant")
+def admin_access(org: dict, name: str, area: str) -> str:  # keep this line
+    # YOUR CODE FOR STEP 4 GOES HERE. Then delete the raise line below.
+    raise NotImplementedError("STEP 4: owners manage everything, custom roles take the highest grant")  # <- DELETE this line
 
 
 # STEP 5: the member's monthly spend limit in USD.
 # Own limit if they have one (rule 5). Otherwise the group limit; if several of their groups set
 # one, this lab uses the lowest. Otherwise the org limit. Never above the org limit.
-def spend_limit(org: dict, name: str) -> float:
-    raise NotImplementedError("STEP 5: own limit, else group limit, capped by the org limit")
+def spend_limit(org: dict, name: str) -> float:  # keep this line
+    # YOUR CODE FOR STEP 5 GOES HERE. Then delete the raise line below.
+    raise NotImplementedError("STEP 5: own limit, else group limit, capped by the org limit")  # <- DELETE this line
 
 
 # STEP 6 is not code. Open labs/data/rollout_design.json and fix the design until
@@ -69,4 +79,5 @@ def spend_limit(org: dict, name: str) -> float:
 if __name__ == "__main__":
     import sys
 
-    labkit.report_lab2(sys.modules[__name__], labkit.load_json("org_acme.json"))
+    # Shows your result once every step is written. Until then it says which step is still to do.
+    labkit.run_lab_file(sys.modules[__name__], "lab2", labkit.report_lab2, labkit.load_json("org_acme.json"))

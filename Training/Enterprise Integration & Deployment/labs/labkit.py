@@ -172,3 +172,47 @@ def report_lab5(lab) -> None:
     print()
     for action in LAB5_ACTIONS:
         print(f"  {lab.decision(settings, action):5}  {action}")
+
+
+def unwritten_steps(lab, exc: Exception) -> list[int]:
+    """The steps whose raise NotImplementedError line is still in the lab file."""
+    import re
+
+    try:
+        text = Path(lab.__file__).read_text(encoding="utf-8")
+    except (OSError, TypeError, AttributeError):
+        text = ""
+    todo = sorted({int(n) for n in re.findall(r'raise NotImplementedError\("STEP (\d+)', text)})
+    if not todo:
+        match = re.match(r"STEP (\d+)", str(exc))
+        todo = [int(match.group(1))] if match else []
+    return todo
+
+
+def steps_phrase(todo: list[int]) -> str:
+    if len(todo) > 1:
+        return "Steps " + ", ".join(str(n) for n in todo[:-1]) + f" and {todo[-1]} aren't"
+    return f"Step {todo[0]} isn't" if todo else "A step isn't"
+
+
+def run_lab_file(lab, lab_id: str, report, *args) -> None:
+    """Run a lab's report, or say plainly which step is still to do (no long traceback).
+
+    Used by `python labN_*.py`. The checker, `python check.py labN`, shows the same thing step by step.
+    """
+    import sys
+    import traceback
+
+    try:
+        report(lab, *args)
+    except NotImplementedError as exc:
+        print(f"Not ready yet: {steps_phrase(unwritten_steps(lab, exc))} written, so there's no result to show. "
+              "That's normal while you work.")
+        print(f"See how far you are and what to do next:  python check.py {lab_id}")
+        sys.exit(1)
+    except Exception as exc:  # a short, readable message instead of a long traceback
+        own = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == getattr(lab, "__file__", "")]
+        where = f" (line {own[-1].lineno}: {own[-1].line})" if own else ""
+        print(f"Your code raised {type(exc).__name__}: {exc}{where}")
+        print(f"The checker names the step and what to fix:  python check.py {lab_id}")
+        sys.exit(1)

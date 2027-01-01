@@ -40,26 +40,31 @@ flowchart LR
 You need a Claude Pro account and Python 3.10 or later. No `pip install`, no API key, no internet
 for the Python labs.
 
+**First time with the Python labs?** Go straight to
+[Start here: your first 10 minutes](labs/README.md#start-here-your-first-10-minutes) in the labs
+README. It walks you from opening the folder to your first `[PASS]`.
+
 **Windows (PowerShell)**
 ```powershell
-cd "Training\Enterprise Integration & Deployment"
-py --version                       # 3.10 or later
-py run_all_checks.py               # every line should say PASS
-cd labs
-py check.py lab1 --step 1          # should print [TODO], not an error
+cd "Training\Enterprise Integration & Deployment\labs"
+python --version                   # 3.10 or later
+python check.py                    # says where to start and how far you are in each lab
+python check.py lab1 --step 1      # [TODO] here is correct: step 1 isn't written yet
 ```
 
 **macOS (Terminal)**
 ```bash
-cd "Training/Enterprise Integration & Deployment"
+cd "Training/Enterprise Integration & Deployment/labs"
 python3 --version                  # 3.10 or later
-python3 run_all_checks.py          # every line should say PASS
-cd labs
-python3 check.py lab1 --step 1     # should print [TODO], not an error
+python3 check.py                   # says where to start and how far you are in each lab
+python3 check.py lab1 --step 1     # [TODO] here is correct: step 1 isn't written yet
 ```
 
 The quotes around the folder name matter: it has spaces and an `&`. In the rest of this module,
-commands are written as `python ...`. On Windows type `py`, on macOS type `python3`.
+commands are written as `python ...`. On Windows, `python` and `py` both work: use `python` inside a
+virtual environment (venv) or whenever `python --version` prints a version, and `py` if `python` isn't
+found. On macOS, type `python3`. Trainers: `python run_all_checks.py`, from this folder, checks every
+lab, the student paths and the links before class (every line should say PASS).
 
 ## Files
 

@@ -2,36 +2,128 @@
 
 Five labs that turn the enterprise topics into code you can run and check. Each lab is one Python
 file with numbered steps. You fill in a step, run the checker, and it tells you PASS, or what it
-tried, what it got and what to fix.
+tried, what it got and what to fix. **First time? Do [Start here](#start-here-your-first-10-minutes)
+below before anything else.**
 
 **You need:** Python 3.10 or later. Nothing else: no `pip install`, no API key, no internet, no
 cloud account. That's on purpose, so the labs run on a locked-down corporate laptop.
 
-**Windows (PowerShell)**
+## Start here: your first 10 minutes
+
+New to these labs? Do these steps once, in order. After that, every step of every lab works the same way.
+
+**1. Open a terminal in the `labs` folder.** In VS Code: File > Open Folder, pick
+`Training/Enterprise Integration & Deployment/labs`, then Terminal > New Terminal. Or type the `cd`
+yourself. Keep the quotes: the folder name has spaces and an `&`.
+
 ```powershell
+# Windows (PowerShell)
 cd "Training\Enterprise Integration & Deployment\labs"
-py check.py lab1 --step 1          # check one step
-py check.py lab1                   # check every step of a lab
-py lab1_model_choice.py            # see your result once every step passes
 ```
-
-**macOS (Terminal)**
 ```bash
+# macOS or Linux
 cd "Training/Enterprise Integration & Deployment/labs"
-python3 check.py lab1 --step 1     # check one step
-python3 check.py lab1              # check every step of a lab
-python3 lab1_model_choice.py       # see your result once every step passes
 ```
 
-Below, commands are written as `python ...`: type `py` on Windows and `python3` on macOS.
+**2. Check Python.** Run `python --version`. You need 3.10 or later.
+- `python` and `py` both work on Windows. Use `python` if you're in a virtual environment (a venv)
+  or if `python --version` prints a version. Use `py` if `python` isn't found.
+- macOS usually needs `python3`. Below, every command says `python`: type what works on your machine.
+- If `python --version` prints **nothing at all**, Windows is using its Microsoft Store shortcut, not
+  a real Python. Use `py`, or activate your venv first (`.\.venv\Scripts\Activate.ps1`).
 
-**How every lab works**
-1. Open the lab file in any editor (VS Code, Notepad, TextEdit).
-2. Find `STEP 1`. Its comment says what to return. Write the code, and delete the
-   `raise NotImplementedError(...)` line under it.
-3. Run `python check.py labN --step 1`. `[PASS]` means move on. `[FAIL]` tells you what it tried,
-   what it got and how to fix it. `[TODO]` means you haven't deleted the `raise` line yet.
-4. Repeat for each step, then run the lab file to see the result.
+**3. Ask the checker where to start.** Run `python check.py` with nothing after it. It always prints
+a first line, `Module 9 lab checker (Python 3.x)`. If you don't see that line, the command didn't
+run Python (see step 2). Then it shows each lab and how many steps pass:
+
+```text
+Module 9 lab checker (Python 3.12.4)
+START HERE: five labs, each one Python file with numbered steps. ...
+
+  lab1  choose the model with data                                 0 of 4 steps pass
+  lab2  who gets what in an Enterprise org                         0 of 6 steps pass
+  ...
+Start with:  python check.py lab1
+```
+
+**4. See your progress in Lab 1.** Run `python check.py lab1`:
+
+```text
+Lab 1: choose the model with data   (lab1_model_choice.py)
+  [TODO] step 1  cost_per_call        not written yet (line 32)
+  [TODO] step 2  monthly_cost         not written yet (line 42)
+  ...
+  Next: step 1  ->  python check.py lab1 --step 1
+```
+
+`[TODO]` at the start is **correct**. It means "you haven't written this step yet", not "something
+is broken".
+
+**5. Write step 1 (do this one together with your trainer).** Open `lab1_model_choice.py` and go to
+the line the checker named. Each step looks like this:
+
+```python
+def cost_per_call(model: str, input_tokens: int, output_tokens: int) -> float:  # keep this line
+    """Return the USD cost of one call."""
+    # YOUR CODE FOR STEP 1 GOES HERE. Then delete the raise line below.
+    raise NotImplementedError("STEP 1: ...")  # <- DELETE this line
+```
+
+Keep the `def` line and the docstring. Replace only the two lines under them. A first try:
+
+```python
+def cost_per_call(model: str, input_tokens: int, output_tokens: int) -> float:  # keep this line
+    """Return the USD cost of one call."""
+    price_in, price_out = labkit.PRICES[model]
+    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+```
+
+**6. Check it.** Save the file and run `python check.py lab1 --step 1`. This first try gives:
+
+```text
+[FAIL] lab1 step 1 (cost_per_call): cost_per_call('claude-haiku-5-5', 150000, 1000)
+    got:      0.0155
+    expected: 0.0775
+  Fix: Haiku 5.5 uses HAIKU_LONG_PROMPT_PRICES only when the prompt is OVER 100,000 tokens ...
+```
+
+A `[FAIL]` says what it tried, what your code returned and what to change. Here we forgot the twist
+in the STEP 1 comment. Add it after the first line of the function:
+
+```python
+    if model == "claude-haiku-5-5" and input_tokens > labkit.HAIKU_LONG_PROMPT_TOKENS:
+        price_in, price_out = labkit.HAIKU_LONG_PROMPT_PRICES
+```
+
+Run the check again: `[PASS] lab1 step 1 (cost_per_call)`, then `Next: python check.py lab1 --step 2`.
+That's the whole loop. Steps 2 to 4 are yours.
+
+### What the checker's words mean
+
+| You see | It means | Do this |
+|---|---|---|
+| `[PASS]` | The step works | Go to the next step it names |
+| `[TODO]` | The step isn't written yet: its `raise NotImplementedError` line is still there | Write the step at the line it names, then delete the `raise` line |
+| `[WAIT]` | Your step uses an earlier step that isn't written yet (step 3 of Lab 1 uses step 2) | Finish the step it names first. Your code may already be fine |
+| `[FAIL]` | The step runs but gives a wrong answer, or your code raised an error | Read `got`, `expected` and `Fix`, change the code, check again |
+| `def ... is missing or commented out` | The `def` line was deleted or has a `#` in front | Put the `def` line back. Only the `raise` line goes |
+| `has a mistake on line N` | Python can't read the file (a missing `:`, a bracket, or the spaces at the start of a line) | Fix that line. No step can be checked until you do |
+| `isn't valid JSON` | A JSON file you edited has a typo | No comma after the last item, no comments, double quotes only |
+
+**Work in order.** Each step builds on the ones before it, so a later step often fails only because an
+earlier one does. `python check.py lab1` always names the next step to work on.
+
+**Running the lab file too early is fine.** `python lab1_model_choice.py` prints the result table once
+every step is written. Before that it says which steps are still to do, and nothing breaks.
+
+### The commands, all in one place
+
+```text
+python check.py                    where to start, and how far you are in every lab
+python check.py lab1               your progress in Lab 1, and the next step to work on
+python check.py lab1 --step 1      check one step
+python lab1_model_choice.py        see the result, once every step passes
+```
 
 **Not a coder?** Three steps need no code, only a JSON file edit, and they work on their own:
 Lab 2 step 6, Lab 3 step 5 and Lab 5 step 5. In the 5-hour class everyone does Lab 2 step 6 and
@@ -66,6 +158,7 @@ API list prices, checked again on 19 December 2026 (unchanged since 13 December)
 ## Lab 1: choose the model with data (25 min)
 
 **Goal:** pick the cheapest model and effort that still meets each task's accuracy bar. **Topic:** 9.1. **Done when:** `python check.py lab1` passes and your table matches the expected output.
+**Start:** `python check.py lab1` shows your progress and the line to edit next in `lab1_model_choice.py`.
 
 
 Seven teams want to call Claude through the API. `data/benchmark_results.json` has, for each task,
@@ -103,6 +196,7 @@ Your policy: $345.62/month.  Everything on Opus at high effort: $2,278.40/month.
 ## Lab 2: who gets what in an Enterprise org (40 min)
 
 **Goal:** work out who gets which feature, connector and spend limit, then fix a pilot design. **Topic:** 9.5. **Done when:** `python check.py lab2 --step 6` passes (and steps 1 to 5 if you code).
+**Start:** `python check.py lab2` shows your progress and the line to edit next in `lab2_governance.py`.
 
 
 `data/org_acme.json` is a small organization. You write the rules the admin console applies:
@@ -146,6 +240,7 @@ Run `python check.py lab2 --step 6`, fix what it names, and run it again.
 ## Lab 3: why Ask Your Org gives different people different answers (30 min)
 
 **Goal:** see why enterprise search shows each person only what they can already read, and fix a leak. **Topic:** 9.3. **Done when:** `python check.py lab3 --step 5` passes (and steps 1 to 4 if you code).
+**Start:** `python check.py lab3` shows your progress and the line to edit next in `lab3_enterprise_search.py`.
 
 
 Enterprise search signs each person in to each connected source with their own account, so it can
@@ -184,6 +279,7 @@ so everybody can find the salary bands. **Step 5:** fix `data/search_connectors.
 ## Lab 4: review a skill before people install it (30 min)
 
 **Goal:** build a scanner that gives each skill Pass, Warn or Fail. **Topic:** 9.4. **Done when:** `python check.py lab4` passes steps 1 to 4 (step 5 is a challenge).
+**Start:** `python check.py lab4` shows your progress and the line to edit next in `lab4_skill_review.py`.
 
 
 Claude scans uploaded skills and plugins on Enterprise (Organization settings > Plugins & skills >
@@ -219,6 +315,7 @@ writes to a shell startup file. Add a rule in `extra_rules`, then `python check.
 ## Lab 5 (stretch): Claude Code managed settings (30 min)
 
 **Goal:** see how IT's settings beat a developer's, then write a managed policy. **Topic:** Claude Code at scale (homework). **Done when:** `python check.py lab5 --step 5` passes.
+**Start:** `python check.py lab5` shows your progress and the line to edit next in `lab5_managed_settings.py`.
 
 
 Claude Code reads settings from managed (IT), command line, local project, shared project and user
