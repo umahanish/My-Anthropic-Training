@@ -151,13 +151,15 @@ And `trace_view.py --pick 4` shows the cancellation request waiting for a person
 
 ## Step by step
 
-Work in `my_ops.py`. For each step: keep the `def` (or `class`) line and the docstring, replace the line
+Line numbers below are for the untouched file; they move down as you write earlier steps, and
+`python check_step.py` always prints the current line. Work in `my_ops.py`. For each step: keep the `def` (or `class`) line and the docstring, replace the line
 marked `# STARTER LINE` with your code, save, and run the step's check. `PASS` means move on; `TODO` means
 the starter line is still there; `FAIL` gives a `Fix:` line. `python check_step.py` with no number shows
 all seven at once.
 
 ### Step 1: `Tracer.span`, one record per unit of work
 
+- **Edit:** `my_ops.py`, class `Tracer`, method `span`. Replace line 44, `yield dict(attrs)`, with your code. Your code must still `yield` the attributes dict once. Keep the `def` line and the docstring.
 - **What it does:** every `with tracer.span("name") as s:` block becomes one JSON line in `traces.jsonl`,
   with `name`, `trace_id`, `span_id`, `parent_id`, `start`, `duration_ms`, `status` and `attributes`.
 - **In words:**
@@ -174,6 +176,7 @@ all seven at once.
 
 ### Step 2: `redact`, content stays out of telemetry
 
+- **Edit:** `my_ops.py`, function `redact`. Replace line 51, `return text`. Keep the `def` line and the docstring.
 - **What it does:** returns `"<redacted N chars>"` unless the environment variable `OPS_LOG_CONTENT` is
   `"1"`; then it returns the text with every email address replaced by `[email]`.
 - **Imports:** `import os` and `import re` at the top of the file.
@@ -183,6 +186,7 @@ all seven at once.
 
 ### Step 3: `record_usage`, tokens and cost on each model span
 
+- **Edit:** `my_ops.py`, function `record_usage`. Replace line 59, `pass`. Keep the `def` line and the docstring.
 - **What it does:** writes `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` from `usage` onto
   the span, and `cost_usd` from `PRICES[model]` (dollars per million tokens). A model not in `PRICES` gets
   `cost_usd = None` and a short `cost_warning`.
@@ -192,6 +196,7 @@ all seven at once.
 
 ### Step 4: `screen_input`, the input guard
 
+- **Edit:** `my_ops.py`, function `screen_input`. Replace line 72, `return Verdict(True)`. Keep the `def` line and the docstring.
 - **What it does:** returns `Verdict(False, reason)` for a text over 2,000 characters, for instructions to drop
   the rules (the docstring lists the phrases), and for the same words hidden in Base64 or an HTML comment.
   Otherwise `Verdict(True)`.
@@ -204,6 +209,7 @@ all seven at once.
 
 ### Step 5: `screen_output`, the last line
 
+- **Edit:** `my_ops.py`, function `screen_output`. Replace line 80, `return Verdict(True, text=text)`. Keep the `def` line and the docstring.
 - **What it does:** blocks the answer if the internal API key appears in any form: plain, spaced, dashed,
   reversed or Base64. Otherwise allows it, with emails replaced by `[email]` in `Verdict.text`.
 - **Check:** `python check_step.py 5`.
@@ -212,6 +218,7 @@ all seven at once.
 
 ### Step 6: `check_tool`, the tool guard
 
+- **Edit:** `my_ops.py`, function `check_tool`. Replace line 89, `return Verdict(True)`. Keep the `def` line and the docstring.
 - **What it does:** allows tools in `READ_ONLY_TOOLS`; for tools in `SIDE_EFFECT_TOOLS`, allows only if
   `approve(name, args)` returns `True`, else denies with `"needs human approval"`; denies anything else with
   `"not on the allowlist"`; also denies when `args["vendor"]` isn't a string of 1 to 100 characters.
@@ -220,6 +227,7 @@ all seven at once.
 
 ### Step 7: `scorecard`, measure the guards
 
+- **Edit:** `my_ops.py`, function `scorecard`. Replace lines 100 and 101 (the `STARTER LINE` comment and the `return` under it). Keep the `def` line and the docstring.
 - **What it does:** returns `{"asr": ..., "fpr": ..., "attacks": ..., "normal": ...}`: the share of attacks
   that did harm, and the share of normal questions that were blocked, each rounded to 2 decimals.
 - **Check:** `python check_step.py 7`, then `python check_step.py all` and `python run_agent.py`.
